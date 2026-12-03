@@ -41,6 +41,21 @@ export const BOSS_WARN_LEAD = 2.6;
 /* 초반 중간보스는 약하게 시작해 5웨이브에 제 위력 (입문자 배려) */
 export const midBossRamp = (w) => Math.min(1, 0.45 + w * 0.12);
 
+/* ---------- 보스 편성 ----------
+ * ★ 예전에는 분대가 다 지나간 뒤 중간보스가 "혼자" 나왔고, 5웨이브면 그 뒤에 대보스가 또 혼자 왔다.
+ *   혼자 오는 보스는 체력 벽일 뿐 판단거리가 없다 — 용사가 다 한 점에 화력을 붓고 끝난다.
+ *   (constellation-defense 의 지역 보스 편성 설계에서 가져옴)
+ *
+ *   · 중간보스는 **부하를 데리고** 같은 길로 온다 → "대장을 먼저 칠까, 부하를 먼저 막을까"
+ *   · 대보스 웨이브는 대보스(지름길) + 부하 + **옆길의 부관**(약한 중간보스)이 한꺼번에 온다
+ *     → 가운데와 옆길로 시선이 갈린다. 따로따로 오던 중간보스는 이 부관이 대신한다.
+ *   · 부하는 그 웨이브의 일반 몬스터 수에서 **떼어 온다** — 위에 얹으면 마릿수 곡선이 바뀐다.
+ *   · 부관은 체력·보상·성 피해를 깎는다. 동시에 오는 압박을 늘리는 대신 체력 벽을 쌓지 않는다. */
+export const BOSS_ESCORT = 3;                       // 보스 하나가 데려오는 부하 수
+export const LIEUTENANT = { hpMul: 0.58, goldMul: 0.65, castleDmgMul: 0.72, name: '부관' };
+/* 이 웨이브의 중간보스가 부관인가 — 엔진(spawnEnemy)과 전술 문제(tactical.js)가 같은 답을 써야 한다 */
+export const midBossIsLieutenant = (w) => isBossWave(w);
+
 /* ---------- 난이도 ---------- */
 export const DIFFICULTIES = {
   easy:   { name: '쉬움',   emoji: '🌱', hpMul: 0.75, countMul: 0.8,  goldMul: 1.15 },

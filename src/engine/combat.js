@@ -26,16 +26,19 @@ function pickRoute(state) {
   return 0;
 }
 
-/* 분대 단위로 몰려오는 웨이브를 만든다 (+ 웨이브 말미의 보스들) */
+/* 분대 단위로 몰려오는 웨이브를 만든다 (+ 웨이브 말미의 보스 편성 — balance/enemies.js 의 BOSS_ESCORT) */
 export function buildWave(state) {
   const w = state.wave;
   const total = Math.round(D.waveCount(w) * state.diff.countMul);
   const mix = D.waveMix(w);
+  const boss = D.isBossWave(w);
+  /* 부하는 일반 몬스터 수에서 떼어 둔다 (대보스 웨이브는 대보스 몫만 — 부관은 혼자 온다) */
+  const escorts = Math.min(D.BOSS_ESCORT, Math.max(0, total - D.squadSize(w)));
   const list = [];
   let t = 1.2;
   let spawned = 0;
-  while (spawned < total) {
-    const size = Math.min(D.squadSize(w), total - spawned);
+  while (spawned < total - escorts) {
+    const size = Math.min(D.squadSize(w), total - escorts - spawned);
     /* 분대는 같은 종류가 뭉쳐 나오되, 30%는 섞인 혼성 분대 */
     const uniform = state.rng() < 0.7;
     const squadType = pickWeighted(state, mix);
@@ -51,19 +54,32 @@ export function buildWave(state) {
     t += size * D.SQUAD_INNER_GAP + D.squadGap(w) * (0.8 + state.rng() * 0.4);
   }
 
-  /* 중간보스: 매 웨이브 마지막을 장식한다 */
-  const midT = t + 1.6;
+  /* 보스 뒤를 따르는 부하 — 보스가 먼저 길을 열고 부하가 바짝 붙는다 */
+  const escort = (at, route) => {
+    for (let i = 0; i < escorts; i++) {
+      list.push({ t: at + 0.5 + i * D.SQUAD_INNER_GAP, type: pickWeighted(state, mix), route, escort: true });
+    }
+  };
+  const bossT = t + 1.6;
   const midType = D.midBossType(w);
-  list.push({ t: midT - D.BOSS_WARN_LEAD, warnOnly: true, tier: 'mid', etype: midType });
-  list.push({ t: midT, type: midType, route: pickRoute(state) });
 
-  /* 대보스: 5웨이브마다, 중간보스 뒤에 지름길로 돌진 */
-  if (D.isBossWave(w)) {
-    const bossT = midT + 4.5;
-    const bType = D.greatBossType(w);
-    list.push({ t: bossT - D.BOSS_WARN_LEAD, warnOnly: true, tier: 'great', etype: bType });
-    list.push({ t: bossT, type: bType });
+  if (!boss) {
+    /* 중간보스: 매 웨이브 마지막을 부하와 함께 장식한다 */
+    const route = pickRoute(state);
+    list.push({ t: bossT - D.BOSS_WARN_LEAD, warnOnly: true, tier: 'mid', etype: midType });
+    list.push({ t: bossT, type: midType, route });
+    escort(bossT, route);
+    return list;
   }
+
+  /* 대보스 웨이브: 대보스(지름길)와 부하 + 옆길의 부관이 함께 온다.
+   * 경고·등장 배너는 대보스 것 하나만 — 겹치면 둘 다 못 읽는다. */
+  const bType = D.greatBossType(w);
+  list.push({ t: bossT - D.BOSS_WARN_LEAD, warnOnly: true, tier: 'great', etype: bType });
+  list.push({ t: bossT, type: bType });
+  escort(bossT, D.BOSS_ROUTE);
+  const side = state.rng() < 0.5 ? 0 : 2;
+  list.push({ t: bossT + 1.2, type: midType, route: side, lieutenant: true });
   return list;
 }
 
@@ -99,10 +115,12 @@ export function startWave(state) {
   return { ok: true, boss: D.isBossWave(state.wave) };
 }
 
-function spawnEnemy(state, type, events, presetRoute) {
+function spawnEnemy(state, type, events, presetRoute, lieutenant = false) {
   const E = D.ENEMY_TYPES[type];
   const w = state.wave;
-  const rampMul = E.midBoss ? D.midBossRamp(w) : 1;
+  /* 부관 — 대보스 웨이브의 중간보스. 체력·보상·성 피해를 깎는다 (balance/enemies.js LIEUTENANT) */
+  const lt = lieutenant && E.midBoss ? D.LIEUTENANT : null;
+  const rampMul = (E.midBoss ? D.midBossRamp(w) : 1) * (lt ? lt.hpMul : 1);
   /* 엘리트 — 일반 몬스터 중 일부가 "성난" 개체로 나온다.
    * 등급을 여러 단계로 쪼개는 대신 보통/특별 두 가지로만 나눠 한눈에 읽히게 했다. */
   const elite = !E.boss && !E.midBoss && state.rng() < D.eliteChance(w);
@@ -121,11 +139,11 @@ function spawnEnemy(state, type, events, presetRoute) {
     x: start.x, y: start.y,
     spd: E.spd * (0.92 + state.rng() * 0.16),
     gold: Math.round(E.gold * D.enemyGoldScale(w) * state.diff.goldMul
-      * (elite ? D.ELITE.goldMul : 1) * D.mythicGoldMul(press) * D.loopGoldMul(loop)),
-    castleDmg: E.castleDmg * D.loopCastleDmgMul(loop),
+      * (elite ? D.ELITE.goldMul : 1) * D.mythicGoldMul(press) * D.loopGoldMul(loop) * (lt ? lt.goldMul : 1)),
+    castleDmg: E.castleDmg * D.loopCastleDmgMul(loop) * (lt ? lt.castleDmgMul : 1),
     size: E.size * (elite ? D.ELITE.sizeMul : 1), boss: !!E.boss, midBoss: !!E.midBoss,
-    elite,
-    name: elite ? `${D.ELITE.name} ${E.name}` : E.name,
+    elite, lieutenant: !!lt,
+    name: elite ? `${D.ELITE.name} ${E.name}` : lt ? `${lt.name} ${E.name}` : E.name,
     enrageAt: E.enrageAt || 0, enrageSpd: E.enrageSpd || 1, enraged: false,
     heal: E.heal || 0, healPeriod: E.healPeriod || 0, healRange: E.healRange || 0,
     healCd: E.healPeriod || 0,
@@ -135,7 +153,8 @@ function spawnEnemy(state, type, events, presetRoute) {
   state.enemies.push(e);
   events.push({ type: 'spawn', etype: type, x: e.x, y: e.y, boss: e.boss, midBoss: e.midBoss });
   if (e.boss) events.push({ type: 'bossSpawn', tier: 'great', name: E.name, emoji: E.emoji });
-  else if (e.midBoss) events.push({ type: 'bossSpawn', tier: 'mid', name: E.name, emoji: E.emoji });
+  /* 부관은 대보스와 함께 오므로 배너를 따로 띄우지 않는다 (대보스 배너를 덮어쓴다) */
+  else if (e.midBoss && !lt) events.push({ type: 'bossSpawn', tier: 'mid', name: E.name, emoji: E.emoji });
 }
 
 /* ---------- 전투 ---------- */
@@ -684,7 +703,7 @@ export function tick(state, dt) {
       events.push({ type: 'bossWarn', tier: s.tier, name: D.ENEMY_TYPES[s.etype].name, emoji: D.ENEMY_TYPES[s.etype].emoji });
       continue;
     }
-    spawnEnemy(state, s.type, events, s.route);
+    spawnEnemy(state, s.type, events, s.route, s.lieutenant);
   }
 
   updateHeroes(state, dt, events);

@@ -264,6 +264,32 @@ for (const difficulty of ['easy', 'normal', 'hard']) {
     }
   }
 }
+/* ①-2 보스 편성까지 끝까지 돌려서 대조 — 위의 대조는 앞쪽 분대만 본다.
+ * 대보스 웨이브의 중간보스는 "부관"이라 약하다. 전술 문제가 그걸 모르면 체력을 부풀려 말한다. */
+for (const wave of [4, 10]) {
+  const { state } = makeCtx(wave, 'normal');
+  const expect = {};
+  for (const [type] of Object.entries(E.waveSummary(state))) {
+    expect[type] = { hp: T.enemyHp(state, type), gold: T.enemyGold(state, type), dmg: T.enemyCastleDmg(state, type) };
+  }
+  state.castleHp = state.castleMax = 1e9;                 // 끝까지 다 나오게
+  E.startWave(state);
+  const seen = new Set();
+  for (let i = 0; i < 60 * 400 && state.phase === 'wave'; i++) {
+    E.tick(state, 1 / 20);
+    for (const e of state.enemies) {
+      if (seen.has(e.id) || e.elite || !(e.midBoss || e.boss)) continue;
+      seen.add(e.id);
+      const x = expect[e.type];
+      if (!x) { tacFail(`w${wave} ${e.type}: 미리보기에 없는 보스`); continue; }
+      if (e.maxHp !== x.hp) tacFail(`w${wave} ${e.type}: 체력 ${x.hp} 라고 냈는데 실제는 ${e.maxHp}`);
+      if (e.gold !== x.gold) tacFail(`w${wave} ${e.type}: 골드 ${x.gold} 라고 냈는데 실제는 ${e.gold}`);
+      if (Math.round(e.castleDmg * D.castleDmgScale(state.wave)) !== x.dmg) tacFail(`w${wave} ${e.type}: 성 피해 불일치`);
+    }
+  }
+  if (seen.size < (D.isBossWave(wave) ? 2 : 1)) tacFail(`w${wave}: 보스를 끝까지 못 봤다 (${seen.size})`);
+}
+
 /* 초당 피해도 화면 툴팁(engine.heroDps)과 같은 값이어야 한다 */
 {
   const { state } = makeCtx(5);

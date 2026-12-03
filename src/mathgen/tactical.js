@@ -35,19 +35,23 @@ const at = (over, lo, hi) => Math.round(lo + (hi - lo) * over);
 /* 신화의 압력(enemies.js) — 다음 웨이브는 **지금** 데리고 있는 신화 수에 반응한다.
  * state.mythicPress 는 지난 웨이브의 값이라 준비 단계에서 쓰면 한 박자 늦는다. */
 const press = (ctx) => mythicCount(ctx);
+/* 대보스 웨이브의 중간보스는 부관이라 약하다 (balance/enemies.js LIEUTENANT) */
+const lieutenant = (ctx, type, key) =>
+  (D.ENEMY_TYPES[type].midBoss && D.midBossIsLieutenant(ctx.wave) ? D.LIEUTENANT[key] : 1);
 export function enemyHp(ctx, type) {
   const E = D.ENEMY_TYPES[type];
-  const ramp = E.midBoss ? D.midBossRamp(ctx.wave) : 1;
+  const ramp = E.midBoss ? D.midBossRamp(ctx.wave) * lieutenant(ctx, type, 'hpMul') : 1;
   return Math.round(E.hp * D.hpScale(ctx.wave) * ctx.diff.hpMul * ramp
     * D.mythicHpMul(press(ctx)) * D.loopHpMul(ctx.loop));
 }
 export function enemyGold(ctx, type) {
   const E = D.ENEMY_TYPES[type];
   return Math.round(E.gold * D.enemyGoldScale(ctx.wave) * ctx.diff.goldMul
-    * D.mythicGoldMul(press(ctx)) * D.loopGoldMul(ctx.loop));
+    * D.mythicGoldMul(press(ctx)) * D.loopGoldMul(ctx.loop) * lieutenant(ctx, type, 'goldMul'));
 }
 export function enemyCastleDmg(ctx, type) {
-  return Math.round(D.ENEMY_TYPES[type].castleDmg * D.loopCastleDmgMul(ctx.loop) * D.castleDmgScale(ctx.wave));
+  return Math.round(D.ENEMY_TYPES[type].castleDmg * D.loopCastleDmgMul(ctx.loop)
+    * lieutenant(ctx, type, 'castleDmgMul') * D.castleDmgScale(ctx.wave));
 }
 
 const label = (type) => `${D.ENEMY_TYPES[type].emoji} ${D.ENEMY_TYPES[type].name}`;

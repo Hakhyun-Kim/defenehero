@@ -429,5 +429,66 @@ function padIndexSane(st, label) {
   ok('판매: 표 밖 등급도 NaN 아님', Number.isFinite(D.sellPrice(D.MAX_TIER + 1)) && Number.isFinite(D.sellPrice(undefined)));
 }
 
+/* ---------- ⑩ 보스 편성: 보스는 부하와 함께, 대보스 웨이브엔 옆길 부관 ----------
+ * 부하는 일반 몬스터 수에서 떼어 온다 — 마릿수 곡선(waveCount)이 바뀌면 안 된다. */
+{
+  const make = (w, difficulty = 'normal') => {
+    const st = E.createGame({ difficulty });
+    st.wave = w;
+    return { st, list: E.buildWave(st) };
+  };
+  for (const w of [1, 4, 7, 12, 23]) {
+    const { st, list } = make(w);
+    const real = list.filter(s => !s.warnOnly);
+    const normals = real.filter(s => !D.ENEMY_TYPES[s.type].midBoss && !D.ENEMY_TYPES[s.type].boss);
+    const mid = real.filter(s => D.ENEMY_TYPES[s.type].midBoss);
+    const esc = real.filter(s => s.escort);
+    ok(`편성 w${w}: 일반 몬스터 수 = waveCount (부하 포함)`, normals.length === Math.round(D.waveCount(w) * st.diff.countMul),
+      `${normals.length}`);
+    ok(`편성 w${w}: 중간보스 하나 + 부하 ${D.BOSS_ESCORT}`, mid.length === 1 && esc.length === D.BOSS_ESCORT);
+    ok(`편성 w${w}: 부하는 중간보스와 같은 길, 바로 뒤에`,
+      esc.every(e => e.route === mid[0].route && e.t > mid[0].t && e.t - mid[0].t < 2));
+    ok(`편성 w${w}: 부하는 마지막 분대보다 뒤에 온다`,
+      Math.max(...normals.filter(s => !s.escort).map(s => s.t)) < Math.min(...esc.map(s => s.t)));
+  }
+  for (const w of [5, 10, 30]) {
+    const { list } = make(w, 'hard');
+    const real = list.filter(s => !s.warnOnly);
+    const great = real.filter(s => D.ENEMY_TYPES[s.type].boss);
+    const mid = real.filter(s => D.ENEMY_TYPES[s.type].midBoss);
+    const esc = real.filter(s => s.escort);
+    const warns = list.filter(s => s.warnOnly);
+    ok(`대보스 w${w}: 대보스 하나 + 부관 하나 + 부하 ${D.BOSS_ESCORT}`,
+      great.length === 1 && mid.length === 1 && mid[0].lieutenant && esc.length === D.BOSS_ESCORT);
+    ok(`대보스 w${w}: 부하는 지름길, 부관은 옆길`,
+      esc.every(e => e.route === D.BOSS_ROUTE) && mid[0].route !== D.BOSS_ROUTE);
+    ok(`대보스 w${w}: 경고는 대보스 것 하나뿐`, warns.length === 1 && warns[0].tier === 'great');
+  }
+  /* 실제 스폰: 부관은 약하고, 등장 배너를 따로 띄우지 않는다 */
+  {
+    const st = E.createGame({ difficulty: 'normal', rng: (() => { let a = 99; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })() });
+    st.wave = 10;
+    st.pendingWave = E.buildWave(st);
+    E.startWave(st);
+    const events = [];
+    let lt = null, great = null;
+    for (let i = 0; i < 60 * 240 && !lt; i++) {
+      events.push(...E.tick(st, 1 / 60));
+      lt = st.enemies.find(e => e.lieutenant);
+      great = great || st.enemies.find(e => e.boss);
+      if (st.phase !== 'wave') break;
+    }
+    const T = D.ENEMY_TYPES[D.midBossType(10)];
+    const fullHp = Math.round(T.hp * D.hpScale(10) * st.diff.hpMul * D.midBossRamp(10));
+    ok('부관: 실제로 스폰된다', !!lt);
+    ok('부관: 체력이 LIEUTENANT.hpMul 만큼 깎인다', lt && Math.abs(lt.maxHp - Math.round(fullHp * D.LIEUTENANT.hpMul)) <= 1,
+      lt && `${lt.maxHp} vs ${Math.round(fullHp * D.LIEUTENANT.hpMul)}`);
+    ok('부관: 이름에 부관이 붙는다', lt && lt.name.startsWith(D.LIEUTENANT.name));
+    ok('부관: 대보스 배너만 뜬다 (중간보스 배너 없음)',
+      events.filter(e => e.type === 'bossSpawn' && e.tier === 'mid').length === 0
+      && events.filter(e => e.type === 'bossSpawn' && e.tier === 'great').length === 1);
+  }
+}
+
 console.log(failed ? `\n❌ 불변식 ${failed}건 실패` : '\n✅ 엔진 불변식 모두 통과');
 process.exit(failed ? 1 : 0);
