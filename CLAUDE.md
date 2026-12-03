@@ -10,9 +10,10 @@
 npm run build          # esbuild: src/main.js → dist/game.js (IIFE 번들)
 npm run watch          # 같은 번들을 파일 변경마다
 npm run serve          # 정적 서버 (PORT 환경변수, 기본 8642)
-npm run check          # ↓ 세 가지를 순서대로 — 커밋 전 필수
+npm run check          # ↓ 아래를 순서대로 — 커밋 전 필수
 npm run engine:check   #   엔진 불변식 (배치/조합/교환/잔치 규약)
 npm run math:check     #   문제 생성기 (3000문제: 답 성립·학년 한도·상태 불변)
+npm run visual:check   #   화면 안전 (전체 화면 번쩍임 빈도 · 반복 깜빡임 주기 · 흔들림 상한)
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 ```
@@ -23,7 +24,7 @@ npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 `__game.jump(10)`, `__game.hurt(50)`.
 
 URL 플래그: `?mute`(소리 끔) · `?gfx=high|lite|min` · `?decor=on|off`(배경 장식) ·
-`?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
+`?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
 
 ## 아키텍처 — 계층은 아래로만 의존한다
 
@@ -110,6 +111,10 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
   세로는 `@media (orientation: portrait)` 로 예전처럼 한 줄로 쌓는다 — **회전할 때 DOM 을
   도로 옮기지 말 것.** 옮긴 채로 두고 화면만 미디어 쿼리로 가르면 되돌릴 것이 없다.
 - **폰용 편의는 폰에서만** — 5초 자동 선택 해제 같은 것. 마우스에서는 고르고 고민하는 사이에 풀린다.
+- **화면 전체 번쩍임은 문 하나를 지난다** — 어린이가 보는 화면이라 넓은 면적의 점멸은 초당 3회
+  이하여야 한다(WCAG 2.3.1). 새 전체 화면 오버레이는 `ui._flashAllowed()`를 거치고, 반복 깜빡임은
+  주기 1초 이상, 카메라 흔들림은 `addShake`로만. 기기의 "동작 줄이기"(`body.calm`)에서는 전부 끈다.
+  규칙과 이유는 `app/visual-safety.js`, 회귀는 `npm run visual:check`.
 - 주석은 **왜**를 적는다 — 무엇을 하는지는 코드가 말한다. 기존 주석의 설계 배경
   (실패했던 시도 포함)은 지우지 말 것.
 

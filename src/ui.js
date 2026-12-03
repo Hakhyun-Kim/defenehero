@@ -3,6 +3,7 @@
  * ===================================================== */
 import * as D from './data.js';
 import * as E from './engine.js';
+import { createFlashGate } from './app/visual-safety.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1520,6 +1521,7 @@ export class UI {
   flashCombine(tier) { this.flashScreen(tier >= 4 ? 'mythic' : tier === 3 ? 'legend' : 'hero'); }
 
   flashScreen(kind) {
+    if (!this._flashAllowed()) return;
     const el = this.el.rarityFlash;
     el.className = kind;
     void el.offsetWidth;
@@ -1536,7 +1538,15 @@ export class UI {
     this.el.toasts.appendChild(d);
     setTimeout(() => d.remove(), 2700);
   }
+  /* 화면 전체 번쩍임은 전부 이 문을 지난다 — 겹쳐서 초당 여러 번 번쩍이지 않게.
+   * (app/visual-safety.js 에 이유) 차분한 화면에서는 아예 번쩍이지 않는다. */
+  _flashAllowed() {
+    if (this.calm) return false;
+    this._flashGate ||= createFlashGate();
+    return this._flashGate.allow(performance.now());
+  }
   flashHit() {
+    if (!this._flashAllowed()) return;
     const el = this.el.hitFlash;
     el.classList.remove('on');
     void el.offsetWidth;

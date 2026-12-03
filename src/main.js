@@ -17,6 +17,7 @@ import {
 } from './app/store.js';
 import { createMathFlow } from './app/mathflow.js';
 import { useAppLayout, applyAppLayout } from './app/layout.js';
+import { wantsCalm } from './app/visual-safety.js';
 import { SplashScreen } from '@capacitor/splash-screen';
 import Analytics from './analytics.js';
 
@@ -36,6 +37,11 @@ if (typeof window !== 'undefined') {
 /* URL로 강제 지정 가능: ?gfx=high|lite|min (min은 테스트/초저사양용) */
 const urlParams = new URLSearchParams(location.search);
 const urlGfx = urlParams.get('gfx');
+/* 차분한 화면 — 기기의 "동작 줄이기" 설정을 따른다 (?calm 으로 강제).
+ * 번쩍임·반복 깜빡임·카메라 흔들림을 끈다. CSS 는 body.calm 으로 가른다. */
+const calm = wantsCalm(urlParams);
+ui.calm = calm;
+document.body.classList.toggle('calm', calm);
 
 /* 손안 화면(앱 · 폰/태블릿 브라우저)에서만 설정 모달 + 4탭 배치로 접는다 —
  * 넓은 화면은 예전 그대로 펼쳐 둔다.
@@ -77,6 +83,7 @@ const renderer = new Renderer3D(ui.el.scene3d, {
   preserve: urlParams.has('rafshim') || urlGfx === 'min',
   decor: useDecor,
   touch: isMobile,
+  calm,
 });
 
 /* Capacitor 안드로이드 뒤로가기 버튼 처리 */

@@ -12,7 +12,8 @@
     "balance:check": "node scripts/balance-check.mjs 60",
     "math:check": "node scripts/math-check.mjs 3000",
     "engine:check": "node scripts/engine-check.mjs",
-    "check": "npm run engine:check && npm run math:check && npm run balance:check"
+    "check": "npm run engine:check && npm run math:check && npm run visual:check && npm run balance:check",
+    "visual:check": "node scripts/visual-safety-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

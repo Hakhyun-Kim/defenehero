@@ -170,7 +170,10 @@ input, textarea {
   transition: opacity 0.4s;
   z-index: 4;
 }
-#lowHpVignette.on { animation: lowhp 1s ease-in-out infinite; }
+/* 화면 전체를 덮는 반복 깜빡임은 주기 1초 이상 + 밝기 폭을 좁게 (scripts/visual-safety-check).
+ * 예전 값(1s, 0.25↔0.75)은 성 체력이 낮은 내내 화면 가장자리가 크게 맥동했다. */
+#lowHpVignette.on { animation: lowhpvig 2.2s ease-in-out infinite; }
+@keyframes lowhpvig { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.65; } }
 @keyframes lowhp { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.75; } }
 
 #bossBanner {
@@ -242,8 +245,10 @@ input, textarea {
 .stage.warning #bossVignette {
   opacity: 1;
   background: radial-gradient(ellipse at center, transparent 45%, rgba(255, 120, 0, 0.5) 100%);
-  animation: warnblink 0.65s ease-in-out infinite;
+  /* 화면 전체라서 배너(0.65s)보다 느리게 — 1초에 한 번 미만 */
+  animation: warnvig 1.4s ease-in-out infinite;
 }
+@keyframes warnvig { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @keyframes bosspulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 
 #comboChip {
@@ -2488,3 +2493,11 @@ body.app-mobile #summonBtn { padding: 8px; font-size: 14px; }
   body.app-mobile .tabbody  { order: 6; }
   body.app-mobile #statCard { order: 7; }
 }
+
+/* ===== 차분한 화면 (기기의 "동작 줄이기" · ?calm) =====
+ * 화면 전체 번쩍임은 JS 가 막고(ui._flashAllowed), 반복 깜빡임은 여기서 멈춘다.
+ * 정보는 남긴다 — 위험 신호(붉은 가장자리)는 깜빡이지 않고 켜진 채로 있다. */
+body.calm #hitFlash.on, body.calm #rarityFlash.on { animation: none; }
+body.calm #lowHpVignette.on { animation: none; opacity: 0.5; }
+body.calm .stage.boss-great #bossVignette,
+body.calm .stage.warning #bossVignette { animation: none; }

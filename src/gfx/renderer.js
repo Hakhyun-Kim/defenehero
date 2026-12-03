@@ -29,6 +29,8 @@ export class Renderer3D {
     this.decor = opts.decor !== false;
     /* 발판 클릭 허용 반경(PAD_RADIUS 배수). 터치는 넉넉하게. */
     this.padSlop = opts.touch ? 2.4 : 1.5;
+    /* 차분한 화면(동작 줄이기) — 카메라를 흔들지 않는다. */
+    this.calm = !!opts.calm;
     this.time = 0;
     this.shake = 0;
 

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import * as D from '../data.js';
 import { wx, wz, glowTexture } from './common.js';
+import { SHAKE_CAP } from '../app/visual-safety.js';
 
 export const fxMethods = {
   /* ---------- 파티클 ---------- */
@@ -453,7 +454,8 @@ export const fxMethods = {
     this.burst(0, 2.2, 2, color, big ? 40 : 20, big ? 5 : 3.4, { grav: 3 });
   },
 
-  addShake(v) { this.shake = Math.min(0.8, this.shake + v); },
+  /* 흔들림은 전부 여기로 — 상한(SHAKE_CAP)과 차분한 화면 가드가 한 곳에 있다. */
+  addShake(v) { this.shake = this.calm ? 0 : Math.min(SHAKE_CAP, this.shake + v); },
 
   /* 성을 강화한 순간 — 성벽을 따라 빛이 번지고 흔들린다 */
   castleUpgradeFx(kind) {
