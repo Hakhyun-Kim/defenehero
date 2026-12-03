@@ -75,7 +75,14 @@
           </button>
         </div>
       </div>
-      <div id="waveInfo" class="hidden">👾 <span id="remainN"></span></div>
+      <div id="waveInfo" class="hidden">👾 <span id="remainN"></span>
+        <!-- 길별 압박: 어느 길이 급한지 (app/combat-focus.js) -->
+        <span id="lanePressure" aria-label="세 길의 위험도">
+          <span data-route="0"><b>왼쪽</b><em></em><i><i></i></i></span>
+          <span data-route="1"><b>가운데</b><em></em><i><i></i></i></span>
+          <span data-route="2"><b>오른쪽</b><em></em><i><i></i></i></span>
+        </span>
+      </div>
       <div id="wavePreview" class="hidden"></div>
       <button id="waveBtn" class="wave-btn">▶ 1웨이브 시작!</button>
       <div id="coachChip" class="hidden">

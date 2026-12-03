@@ -3,6 +3,7 @@
  * ===================================================== */
 import * as D from './data.js';
 import * as E from './engine.js';
+import { combatLanePressure } from './app/combat-focus.js';
 import { createFlashGate } from './app/visual-safety.js';
 
 const $ = (id) => document.getElementById(id);
@@ -91,7 +92,7 @@ export class UI {
     this.el = {};
     [
       'bestWave', 'shards', 'metaBtn', 'castleText', 'castleFill', 'castleGhost',
-      'scene3d', 'hitFlash', 'lowHpVignette', 'bossBanner', 'comboChip', 'waveInfo', 'remainN',
+      'scene3d', 'hitFlash', 'lowHpVignette', 'bossBanner', 'comboChip', 'waveInfo', 'remainN', 'lanePressure',
       'waveBtn', 'coachChip', 'toasts', 'gold', 'waveNo', 'speedBtn', 
       'grades', 'summonBtn', 'benchHint', 'bench', 'combineRows', 'sfxBtn', 'bgmBtn',
       'placeBar', 'placeBarText', 'placeBarCancel',
@@ -381,6 +382,7 @@ export class UI {
       el.wavePreview.classList.add('hidden');
       el.waveInfo.classList.remove('hidden');
       el.remainN.textContent = `남은 몬스터 ${E.remainingEnemies(state)}`;
+      this.setLanePressure(state);
     } else {
       el.waveBtn.classList.add('hidden');
       el.wavePreview.classList.add('hidden');
@@ -392,6 +394,21 @@ export class UI {
       b.disabled = !canDiff;
       b.classList.toggle('on', b.dataset.d === state.difficulty);
     });
+  }
+
+  /* 길별 압박 — 매 프레임 불리므로 "값이 바뀔 때만" DOM을 만진다 (comboChip과 같은 규칙).
+   * 길 하나하나의 시그니처를 따로 비교해서, 바뀐 길의 칩만 고친다. */
+  setLanePressure(state) {
+    const sigs = this._laneSigs ||= [];
+    for (const lane of combatLanePressure(state)) {
+      const sig = `${lane.tier}|${lane.label}|${lane.fill}`;
+      if (sigs[lane.route] === sig) continue;
+      sigs[lane.route] = sig;
+      const chip = this.el.lanePressure.children[lane.route];
+      chip.className = lane.tier;
+      chip.children[1].textContent = lane.label;
+      chip.lastElementChild.firstElementChild.style.width = `${lane.fill}%`;
+    }
   }
 
   /* 콤보 칩 — 매 프레임 호출되므로 "값이 바뀔 때만" 다시 그린다.

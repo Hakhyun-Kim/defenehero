@@ -14,6 +14,7 @@ npm run check          # ↓ 아래를 순서대로 — 커밋 전 필수
 npm run engine:check   #   엔진 불변식 (배치/조합/교환/잔치 규약)
 npm run math:check     #   문제 생성기 (3000문제: 답 성립·학년 한도·상태 불변)
 npm run visual:check   #   화면 안전 (전체 화면 번쩍임 빈도 · 반복 깜빡임 주기 · 흔들림 상한)
+npm run hud:check      #   길별 압박 판독 (전투 HUD 투영)
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 ```
@@ -52,6 +53,8 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/app/mathflow.js` | **수학 관문 흐름** — 난이도 뽑기·제한 시간·재도전·힌트·환급. `createMathFlow(ctx)` 팩토리로 main이 조립 |
 | `src/analytics.js` | **데이터 분석** — GameAnalytics 래퍼 (프로그레션, 수학 결과, 커스텀 이벤트). `src/analytics.config.js`에서 키를 로드 |
 | `src/analytics.config.js` | GameKey/SecretKey (**커밋됨** — 공개 전제 값). 수집 허용 위치는 `analytics.js`의 `COLLECT_HOSTS` |
+| `src/app/combat-focus.js` | **길별 압박** — 세 길의 위험도를 HUD용으로 요약하는 순수 함수 (엔진 상태를 읽기만 한다) |
+| `src/app/visual-safety.js` | **화면 안전** — 전체 화면 번쩍임 문 · 차분한 화면 판정 |
 | `src/app/layout.js` | **앱 전용 레이아웃** — 앱에서만 컨트롤을 ⚙️ 설정 모달로 옮기고 벤치를 탭으로 만든다 |
 | `src/gfx/renderer.js` | Renderer3D 본체 (씬·뷰 동기화·이벤트→연출·프레임) |
 | `src/gfx/world.js` `fx.js` | Renderer3D에 **프로토타입 믹스인**으로 붙는 지형/성 · 이펙트 |
