@@ -16,7 +16,8 @@
     "visual:check": "node scripts/visual-safety-check.mjs",
     "hud:check": "node scripts/combat-focus-check.mjs",
     "demo:check": "node scripts/demo-check.mjs",
-    "storage:check": "node scripts/storage-check.mjs"
+    "storage:check": "node scripts/storage-check.mjs",
+    "balance:report": "node scripts/balance-report.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

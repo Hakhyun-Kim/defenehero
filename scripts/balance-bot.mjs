@@ -83,8 +83,10 @@ function prepActions(state, P) {
 }
 
 /* ---------- 한 판 실행 ---------- */
-function playRun(profileName, difficulty, seed, waveCap = 40) {
-  const P = PROFILES[profileName];
+/* profileName 대신 프로필 객체를 넘겨도 된다 — 정책 비교 리포트(balance-report.mjs)가
+ * 한 가지 값(정답률 등)만 바꾼 프로필로 같은 시드를 돌린다. */
+export function playRun(profileName, difficulty, seed, waveCap = 40) {
+  const P = typeof profileName === 'string' ? PROFILES[profileName] : profileName;
   const state = E.createGame({ rng: mulberry32(seed), difficulty });
   /* 시작 용사 2명 (게임 본체와 동일) */
   state.bench.push(E.makeHero(state, 'knight', 0));
@@ -123,6 +125,9 @@ function playRun(profileName, difficulty, seed, waveCap = 40) {
     kills: state.kills,
     castleLog,
     solved: state.solved,
+    goldEarned: state.goldEarned,
+    mythics: [...state.bench, ...state.field].filter(h => h.tier >= 4).length,
+    best: Math.max(0, ...[...state.bench, ...state.field].map(h => h.tier)),
   };
 }
 
@@ -153,7 +158,12 @@ function runProfile(profileName, difficulty, runs) {
 /* ---------- 메인 ---------- */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+
+/* 다른 스크립트가 playRun 만 빌려 갈 때는 아래 메인을 돌리지 않는다 */
+const isMain = resolve(process.argv[1] || '') === fileURLToPath(import.meta.url);
+if (isMain) main();
+function main() {
 
 const args = process.argv.slice(2);
 const checkMode = args.includes('check');
@@ -198,4 +208,5 @@ for (const d of diffs) {
 if (checkMode) {
   console.log(drift ? '❌ 밸런스가 기준선에서 벗어났습니다. 수치를 확인하세요.' : '✅ 모든 항목이 기준선 안에 있습니다.');
   if (drift) process.exitCode = 1;
+}
 }

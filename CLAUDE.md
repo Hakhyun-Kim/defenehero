@@ -19,6 +19,7 @@ npm run demo:check     #   데모를 Node 에서 끝까지 — api 계약 · 헛
 npm run storage:check  #   기기 저장소 — 깨진 localStorage 값으로도 켜지고, 기록이 왕복한다
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
+npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 정답률만 바꿔 "수학이 성을 지키나"를 잰다
 ```
 
 브라우저 스모크 테스트: `?demo=고수&mute` 로 열면 (같은 데모를 Node 에서 돌리는 것이 `demo:check`) 봇이 실제 UI 경로로 게임을 한다
