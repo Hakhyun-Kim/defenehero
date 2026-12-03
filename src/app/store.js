@@ -47,6 +47,9 @@ export const store = {
   /* 서른 번째 아침(승리) 횟수 — [n]번째 원소 = n회차에서의 클리어 수가 아니라 총합만 센다 */
   get victories() { return readCount('mathdef_victories'); },
   set victories(v) { localStorage.setItem('mathdef_victories', String(v)); },
+  /* 주간 도전 최고 기록 — 이번 주 것 하나만 남긴다 (지난주 기록은 새 주의 첫 판이 덮는다) */
+  get weekly() { return readJson('mathdef_weekly', null); },
+  set weekly(v) { localStorage.setItem('mathdef_weekly', JSON.stringify(v)); },
   get trialClears() { return readCount('mathdef_trial_clears'); },
   set trialClears(v) { localStorage.setItem('mathdef_trial_clears', String(v)); },
 };

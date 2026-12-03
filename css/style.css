@@ -91,6 +91,19 @@ input, textarea {
   font-family: inherit;
 }
 #metaBtn:active { transform: translateY(2px); box-shadow: none; }
+#weeklyBtn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #5a3d00;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffe48a, #f5b93a);
+  box-shadow: 0 2px 0 #c98a12;
+  font-family: inherit;
+}
+#weeklyBtn:active { transform: translateY(2px); box-shadow: none; }
 
 /* ===== 성 체력바 (잔상 포함) ===== */
 .castlebar-wrap { margin-bottom: 8px; }
@@ -2288,6 +2301,9 @@ body.demo-on #scene3d { box-shadow: inset 0 0 0 3px rgba(255, 123, 123, 0.55); }
 
 /* 설정 버튼은 손안 화면에만 — 넓은 화면에는 학년·소리·난이도가 그대로 놓여 있다 */
 #optBtn.app-only { display: none; }
+/* 주간 도전 — 시작 메뉴에서는 이어하기·새 게임보다 한 단계 낮게 */
+#startWeeklyBtn { margin-top: 8px; background: #fff7e0; border: 2px solid #f1c75b; color: #7a5a00; }
+body.app-mobile [data-mount="weekly"] #weeklyBtn { width: 100%; }
 body.app-mobile #optBtn.app-only {
   display: inline-block;
   border: none;

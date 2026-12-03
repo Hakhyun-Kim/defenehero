@@ -67,6 +67,7 @@ export function applyAppLayout() {
   into('mini', q('.minibtns'));
   into('diff', q('#diffRow'));
   into('help', q('#helpBtn'), q('#helpBox'));
+  into('weekly', q('#weeklyBtn'));          // 위쪽 버튼 줄에 넷째 버튼을 둘 자리가 없다
 
   /* 알맹이를 다 옮긴 뒤 남는 빈 줄은 치운다 (여백만 잡아먹는다) */
   const under = q('.under-row');

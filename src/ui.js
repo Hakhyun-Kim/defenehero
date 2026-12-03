@@ -108,6 +108,7 @@ export class UI {
       'sellModeBtn', 'sellInfo', 'sellAllBtn', 'sellGoBtn',
       'startModal', 'continueInfo', 'continueBtn', 'newGameBtn',
       'overModal', 'overStats', 'overShards', 'restartBtn', 'shareBtn', 'overMetaBtn',
+      'overTitle', 'overMsg', 'overWeeklyBtn', 'overNormalBtn', 'weeklyBtn', 'startWeeklyBtn',
       'metaModal', 'metaShards', 'metaRows', 'metaClose', 'tooltip',
       'bookBtn', 'bookDot', 'bookModal', 'bookTabs', 'bookBody', 'bookClose',
       'optBtn', 'optModal', 'optClose',
@@ -212,6 +213,8 @@ export class UI {
     el.victoryShareBtn.addEventListener('click', h.onShare);
     el.restartBtn.addEventListener('click', h.onRestart);
     el.shareBtn.addEventListener('click', h.onShare);
+    for (const b of [el.weeklyBtn, el.overWeeklyBtn, el.startWeeklyBtn]) b.addEventListener('click', h.onWeekly);
+    el.overNormalBtn.addEventListener('click', h.onNormalGame);
     el.recallBtn.addEventListener('click', () => h.onRecall());
     el.sellBtn.addEventListener('click', () => h.onSell());
     /* 저장/불러오기 — "간단한 파일" 하나로 오간다 */
@@ -374,7 +377,9 @@ export class UI {
   setWaveUI(state) {
     const el = this.el;
     if (state.phase === 'prep') {
-      el.waveBtn.textContent = `▶ ${state.wave}웨이브 시작!${D.isBossWave(state.wave) ? ' 🐉' : ''} (Space)`;
+      /* 주간 도전은 끝이 정해져 있다 — 몇 웨이브 남았는지 늘 보이게 */
+      const of = state.challenge ? `/${state.challenge.endWave}` : '';
+      el.waveBtn.textContent = `▶ ${state.challenge ? '📅 ' : ''}${state.wave}${of}웨이브 시작!${D.isBossWave(state.wave) ? ' 🐉' : ''} (Space)`;
       el.waveBtn.classList.remove('hidden');
       el.waveInfo.classList.add('hidden');
     } else if (state.phase === 'wave') {
@@ -1503,7 +1508,24 @@ export class UI {
   }
 
   /* ---------- 게임 오버 ---------- */
-  showOver(state) {
+  /* weekly = { result, best, isBest } — 주간 도전 판이면 결과 화면의 말이 바뀐다 */
+  showOver(state, weekly = null) {
+    const el = this.el;
+    if (weekly) {
+      const r = weekly.result, b = weekly.best;
+      el.overTitle.textContent = r.cleared ? `📅 주간 도전 완주! (${r.id})` : `📅 주간 도전 — ${r.wave}웨이브에서 멈췄어요`;
+      el.overMsg.textContent = (weekly.isBest ? '🏅 이번 주 내 최고 기록이에요! ' : '')
+        + `이번 주 최고: ${b.cleared ? `완주 · 성 ${b.castlePct}%` : `${b.wave}웨이브`} · 한 번에 맞힌 문제 ${b.firstTry}개 — 같은 판으로 다시 도전할 수 있어요`;
+      el.restartBtn.textContent = '🔁 같은 판으로 다시 도전 (Enter)';
+      el.overWeeklyBtn.classList.add('hidden');
+      el.overNormalBtn.classList.remove('hidden');
+    } else {
+      el.overTitle.textContent = '💥 성이 함락되었어요…';
+      el.overMsg.innerHTML = '별조각으로 <b>별의 축복</b>을 받으면 다음 도전이 쉬워져요!';
+      el.restartBtn.textContent = '🔄 처음부터 다시 도전! (Enter)';
+      el.overWeeklyBtn.classList.remove('hidden');
+      el.overNormalBtn.classList.add('hidden');
+    }
     const rate = state.solved ? Math.round((state.correct / state.solved) * 100) : 0;
     this.el.overStats.innerHTML =
       `🌊 도달한 웨이브: <b>${state.wave}웨이브</b> (${D.DIFFICULTIES[state.difficulty].name})<br>

@@ -28,7 +28,7 @@ npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 �
 `__game.jump(10)`, `__game.hurt(50)`.
 
 URL 플래그: `?mute`(소리 끔) · `?gfx=high|lite|min` · `?decor=on|off`(배경 장식) ·
-`?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
+`?weekly`·`?weekly=2026-W49`(주간 도전으로 바로) · `?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
 
 ## 아키텍처 — 계층은 아래로만 의존한다
 
@@ -53,6 +53,7 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/engine/economy.js` | 성 업그레이드 · 수학 환급/재도전/힌트 회계 |
 | `src/engine/combat.js` | 웨이브 생성 · `tick(state, dt)` 전투 시뮬 · 별똥별/은하수 |
 | `src/engine/effects.js` | 피해 · 상태이상(화상/감속/기절) · 처치 보상 — combat 아래층 (허브로 내보내지 않음) |
+| `src/engine/weekly.js` | 주간 도전 — 주차 id · 씨앗 · 결과 비교 (규칙 수치는 `balance/weekly.js`). 주간 판은 자동 저장·최고 웨이브를 건드리지 않는다 |
 | `src/engine/run-memory.js` | 판 기억 — 가장 위험했던 순간 · 바빴던 길 · 센 적 · 빠른 풀이 (결과 화면용, 게임에 영향 없음) |
 | `src/app/store.js` | localStorage (별조각·축복·자동저장·꾸미기) + 누적 기록(도감 `codex`·수학 `mathLog`·업적 `earned` — 메모리 캐시, `flushRecords()`로 지연 저장) |
 | `src/app/mathflow.js` | **수학 관문 흐름** — 난이도 뽑기·제한 시간·재도전·힌트·환급. `createMathFlow(ctx)` 팩토리로 main이 조립 |

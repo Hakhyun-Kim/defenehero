@@ -16,6 +16,7 @@
  *   enemies.js  몬스터·보스·난이도 곡선                   ★ 성장 곡선의 축
  *   castle.js   성·포탑
  *   economy.js  골드·조합 비용·메타 진행                  ★ 성장 곡선의 축
+ *   weekly.js   주간 도전 (10웨이브 · 같은 씨앗 · 축복 없음)
  *   mathgate.js 수학 관문 규칙 (문제 자체는 src/mathgen/) ★ 성인판 재설계 대상
  * ===================================================== */
 
@@ -27,3 +28,4 @@ export * from './balance/economy.js';
 export * from './balance/mathgate.js';
 export * from './balance/champion.js';
 export * from './balance/achievements.js';
+export * from './balance/weekly.js';

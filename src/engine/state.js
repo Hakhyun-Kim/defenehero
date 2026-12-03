@@ -6,21 +6,27 @@ import { champStats } from './champion.js';
 import { makeHero, empowerHero, padOccupant, placeHero } from './roster.js';
 import { buildWave } from './combat.js';
 import { createRunMemory, restoreRunMemory } from './run-memory.js';
+import { createWeeklyChallenge } from './weekly.js';
 
 const riFor = (rng) => (a, b) => Math.floor(rng() * (b - a + 1)) + a;
 const pickFor = (rng) => (arr) => arr[Math.floor(rng() * arr.length)];
 
 export function createGame(opts = {}) {
   const rng = opts.rng || Math.random;
+  /* 주간 도전은 축복 없이 — 모두가 같은 판이어야 비교가 된다 (balance/weekly.js) */
+  const challenge = opts.challenge && opts.challenge.id
+    ? { kind: 'weekly', id: String(opts.challenge.id), endWave: Math.max(1, Math.min(99, Math.round(opts.challenge.endWave || D.WEEKLY.waves))) }
+    : null;
   const meta = Object.assign(
     { startGold: 0, castleHp: 0, heroDmg: 0, mathBonus: 0, champHp: 0, champDmg: 0, champUlt: 0 },
-    opts.metaLevels);
+    challenge ? {} : opts.metaLevels);
   const diff = D.DIFFICULTIES[opts.difficulty] || D.DIFFICULTIES.normal;
   const castleMax = D.META_UPGRADES.castleHp.apply(meta.castleHp);
   const state = {
     rng, ri: riFor(rng), pick: pickFor(rng),
     difficulty: opts.difficulty || 'normal', diff,
     meta,
+    challenge, challengeDone: false,
     /* 별의 시련 회차 — 0 = 첫 여정. 몬스터 체력·골드가 회차만큼 강해진다 (enemies.js) */
     loop: Math.max(0, Math.min(99, Math.round(opts.loop || 0))),
     dmgMul: D.META_UPGRADES.heroDmg.apply(meta.heroDmg),
@@ -142,6 +148,7 @@ export function serialize(state) {
     seenStory: state.seenStory ? [...state.seenStory] : [],
     revealed: state.revealed ? [...state.revealed] : [],
     runMemory: state.runMemory,          // 이어하기 후 결과 화면이 앞쪽 웨이브를 잊지 않게
+    challenge: state.challenge ? { id: state.challenge.id } : null,
   };
 }
 
@@ -155,7 +162,12 @@ export function deserialize(data, opts = {}) {
     (Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : dflt);
   const difficulty = D.DIFFICULTIES[data.difficulty] ? data.difficulty : 'normal';
   const meta = (data.meta && typeof data.meta === 'object') ? data.meta : {};
-  const state = createGame({ difficulty, metaLevels: meta, rng: opts.rng, loop: data.loop });
+  /* 주간 도전 파일 — id 만 믿고 나머지(웨이브 수·난이도)는 지금 규칙에서 다시 만든다 */
+  const challenge = data.challenge && createWeeklyChallenge(data.challenge.id);
+  const state = createGame({
+    difficulty: challenge ? challenge.difficulty : difficulty, metaLevels: meta, rng: opts.rng, loop: data.loop,
+    challenge,
+  });
 
   state.wave = clamp(data.wave, 1, 999, 1);
   state.gold = clamp(data.gold, 0, 1e9, state.gold);

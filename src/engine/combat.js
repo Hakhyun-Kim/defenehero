@@ -682,6 +682,14 @@ function endWave(state, events) {
       shards: D.victoryShards(state.loop || 0),
     });
   }
+  /* 주간 도전 — 정해진 웨이브를 버텨 내면 거기서 끝난다. 게임오버가 아니라 완주다. */
+  if (state.challenge && state.wave >= state.challenge.endWave) {
+    state.phase = 'over';
+    state.challengeDone = true;
+    state.shardsEarned = D.shardReward(state.wave + 1, state.bossKills);
+    events.push({ type: 'challengeDone', id: state.challenge.id, wave: state.wave, shards: state.shardsEarned });
+    return;
+  }
   state.wave++;
   state.phase = 'prep';
   state.pendingWave = buildWave(state);

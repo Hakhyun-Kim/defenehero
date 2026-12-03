@@ -519,5 +519,41 @@ function padIndexSane(st, label) {
   ok('판 기억: 빈 판은 문장이 없다', E.summarizeRun(E.createGame({})).length === 0);
 }
 
+/* ---------- ⑫ 주간 도전: 같은 주 = 같은 판, 축복 없음, 정해진 웨이브에서 완주 ---------- */
+{
+  ok('주간: ISO 주차', E.weeklyId(new Date(Date.UTC(2026, 11, 3))) === '2026-W49' && E.weeklyId(new Date(Date.UTC(2027, 0, 1))) === '2026-W53');
+  ok('주간: id 정규화', E.normalizeWeeklyId('2026-W49') === '2026-W49' && E.normalizeWeeklyId('nope') === null
+    && /^\d{4}-W\d{2}$/.test(E.normalizeWeeklyId('1')));
+  const start = (id, meta) => {
+    const ch = E.createWeeklyChallenge(id);
+    return E.createGame({ difficulty: ch.difficulty, challenge: ch, rng: E.seededRandom(ch.seed), metaLevels: meta });
+  };
+  const a = start('2026-W49'), b = start('2026-W49', { startGold: 5, castleHp: 5, heroDmg: 5 }), c = start('2026-W50');
+  ok('주간: 같은 주는 같은 첫 웨이브', JSON.stringify(a.pendingWave) === JSON.stringify(b.pendingWave));
+  ok('주간: 다른 주는 다른 첫 웨이브', JSON.stringify(a.pendingWave) !== JSON.stringify(c.pendingWave));
+  ok('주간: 별의 축복을 무시한다', b.gold === a.gold && b.castleMax === a.castleMax && b.dmgMul === a.dmgMul);
+  /* 끝까지 — 튼튼한 성으로 정해진 웨이브를 넘기면 완주 이벤트, 다음 웨이브로 가지 않는다 */
+  a.castleHp = a.castleMax = 1e9;
+  const evs = [];
+  for (let w = 0; w < 20 && a.phase !== 'over'; w++) {
+    E.startWave(a);
+    for (let i = 0; i < 60 * 400 && a.phase === 'wave'; i++) evs.push(...E.tick(a, 1 / 20));
+  }
+  const done = evs.find(e => e.type === 'challengeDone');
+  ok('주간: 정해진 웨이브에서 완주한다', done && done.wave === D.WEEKLY.waves && a.phase === 'over' && a.challengeDone && a.wave === D.WEEKLY.waves);
+  ok('주간: 완주는 게임오버가 아니다', !evs.some(e => e.type === 'gameOver') && a.shardsEarned > 0);
+  const r = E.weeklyResult(a);
+  ok('주간: 결과', r.cleared && r.wave === D.WEEKLY.waves && r.castlePct === 100 && r.id === '2026-W49');
+  ok('주간: 비교 순서', E.betterWeekly({ cleared: true, wave: 10, castlePct: 10, firstTry: 0 }, { cleared: false, wave: 9, castlePct: 0, firstTry: 50 })
+    && E.betterWeekly({ cleared: true, wave: 10, castlePct: 50, firstTry: 0 }, { cleared: true, wave: 10, castlePct: 40, firstTry: 9 })
+    && !E.betterWeekly({ cleared: false, wave: 4, castlePct: 0, firstTry: 9 }, { cleared: false, wave: 5, castlePct: 0, firstTry: 0 })
+    && E.betterWeekly({ cleared: false, wave: 1, castlePct: 0, firstTry: 0 }, null));
+  const back = E.deserialize(JSON.parse(JSON.stringify(E.serialize(start('2026-W49')))));
+  ok('주간: 저장 파일이 도전을 기억한다 (웨이브 수는 지금 규칙에서)', back.challenge && back.challenge.id === '2026-W49' && back.challenge.endWave === D.WEEKLY.waves);
+  const forged = E.serialize(start('2026-W49')); forged.challenge = { id: '../../x', endWave: 1 };
+  ok('주간: 고친 도전 id 는 버린다', E.deserialize(forged).challenge === null);
+  ok('주간: 보통 판은 도전이 아니다', E.createGame({}).challenge === null);
+}
+
 console.log(failed ? `\n❌ 불변식 ${failed}건 실패` : '\n✅ 엔진 불변식 모두 통과');
 process.exit(failed ? 1 : 0);

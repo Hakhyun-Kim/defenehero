@@ -210,6 +210,35 @@ function newGame(difficulty, opts = {}) {
   if (!opts.holdStory) playStory('prologue', () => playStory('champIntro'));
 }
 
+/* ---------- 주간 도전 ----------
+ * 이번 주 씨앗으로 시작하는 10웨이브 판 (balance/weekly.js). 축복 없이 · 보통 난이도.
+ * 보통 판의 이어하기(자동 저장)는 건드리지 않는다 — 주간 도전 한 판 했다고
+ * 30웨이브짜리 모험이 지워지면 안 된다. */
+function startWeekly(id) {
+  const ch = E.createWeeklyChallenge(id || E.weeklyId());
+  if (!ch) return;
+  gameOverToken++;
+  state = E.createGame({ difficulty: ch.difficulty, challenge: ch, rng: E.seededRandom(ch.seed) });
+  giveStarters();
+  resetSession();
+  ui.hideOver();
+  ui.hideStart();
+  refreshAll();
+  music.setWave(1);
+  SFX.waveStart();
+  ui.toast(`📅 주간 도전 ${ch.id} — ${ch.endWave}웨이브를 버텨요! 이번 주엔 모두가 같은 판으로 시작해요 (별의 축복 없음)`, 'good');
+}
+
+/* 주간 도전 한 판이 끝났다 (완주든 함락이든) — 이번 주 최고 기록과 비교해 남긴다 */
+function finishWeekly() {
+  const result = E.weeklyResult(state);
+  const prev = store.weekly;
+  const best = prev && prev.id === result.id ? prev : null;
+  const isBest = E.betterWeekly(result, best);
+  if (isBest) store.weekly = result;
+  return { result, best: isBest ? result : best, isBest };
+}
+
 /* ---------- 별의 시련 — 승리 후 다음 회차 ----------
  * 별지기의 성장은 그대로, 용사·골드·성은 처음부터, 몬스터는 회차만큼 세게. */
 function startTrial() {
@@ -601,6 +630,7 @@ function flushAutosave() {
 }
 function autoSave() {
   if (state.phase !== 'prep') return;
+  if (state.challenge) return;           // 주간 도전은 짧은 판이라 이어하기 슬롯을 쓰지 않는다 (보통 판을 지키려고)
   const data = E.serialize(state);
   data.grade = grade;
   data.savedAt = Date.now();
@@ -670,12 +700,14 @@ function handleEvents(events) {
         Analytics.trackWaveComplete(ev.wave, state.difficulty, ev.bonus || 0);
         refreshAll();
         /* 클리어 토스트/효과음과 겹치지 않게 살짝 늦춘다. 준비 단계라 시뮬레이션 손실은 없다 */
-        if (!hasVictory) {
+        /* 주간 도전은 10~15분짜리 짧은 판이라 막간 이야기를 끼우지 않는다 */
+        if (!hasVictory && !state.challenge) {
           const key = Story.beatForWave(ev.wave);
           if (key) setTimeout(() => playStory(key), 700);
         }
         break;
       case 'gameOver': onGameOver(); break;
+      case 'challengeDone': onWeeklyDone(); break;
 
       /* ---------- 서른 번째 아침 ----------
        * 엔진은 알렸고, 여기서 갚는다: 별조각·기록·연출·다음 회차 제안.
@@ -739,20 +771,43 @@ function onGameOver() {
   Analytics.trackGameFail(state.wave, state.difficulty, state.shardsEarned || 0);
   SFX.gameOver();
   music.stop();
-  pendingAutosave = null;              // 쓰기 대기 중이던 스냅샷도 되살아나면 안 된다
-  store.autosave = null;               // 함락된 판은 이어하기에서 지운다
+  /* 주간 도전 판이 무너졌다고 보통 판의 이어하기를 지우면 안 된다 */
+  if (!state.challenge) {
+    pendingAutosave = null;            // 쓰기 대기 중이던 스냅샷도 되살아나면 안 된다
+    store.autosave = null;             // 함락된 판은 이어하기에서 지운다
+  }
   store.shards = store.shards + state.shardsEarned;
   checkAchievements();
   flushRecords();                      // 게임 오버는 확실한 저장 시점 — 도감·수학 기록을 남긴다
   const best = store.best(state.difficulty);
-  if (state.wave > best) store.setBest(state.difficulty, state.wave);
+  if (!state.challenge && state.wave > best) store.setBest(state.difficulty, state.wave);
+  const weekly = state.challenge ? finishWeekly() : null;
   /* 900ms 연출 대기 중에 사용자가 Enter로 새 게임을 시작할 수 있다.
    * 가드가 없으면 새 판 위에 게임오버 화면이 뒤늦게 덮인다. */
   const overToken = ++gameOverToken;
   setTimeout(() => {
     if (overToken !== gameOverToken || state.phase !== 'over') return;
     SFX.shard();
-    ui.showOver(state);
+    ui.showOver(state, weekly);
+    ui.updateHud(state, store.shards, store.best(state.difficulty));
+  }, 900);
+}
+
+/* 주간 도전 완주 — 게임오버가 아니라 끝까지 버틴 것. 같은 결과 화면에 말만 바꿔 보여 준다 */
+function onWeeklyDone() {
+  if (overHandled) return;
+  overHandled = true;
+  SFX.waveClear();
+  store.shards = store.shards + state.shardsEarned;
+  checkAchievements();
+  flushRecords();
+  const weekly = finishWeekly();
+  const token = ++gameOverToken;
+  setTimeout(() => {
+    if (token !== gameOverToken || state.phase !== 'over') return;
+    SFX.shard();
+    renderer.celebrate(0xffd93d, true);
+    ui.showOver(state, weekly);
     ui.updateHud(state, store.shards, store.best(state.difficulty));
   }, 900);
 }
@@ -988,7 +1043,18 @@ const handlers = {
   },
   onRestart() {
     SFX.tap();
-    newGame(store.diff);
+    if (state.challenge) startWeekly(state.challenge.id);   // 같은 판으로 다시
+    else newGame(store.diff);
+  },
+  onWeekly() {
+    SFX.tap();
+    startWeekly();
+  },
+  /* 주간 도전에서 보통 판으로 — 자동 저장이 남아 있으면 그 모험을 이어 간다 */
+  onNormalGame() {
+    SFX.tap();
+    const save = store.autosave;
+    if (!(save && loadGame(save))) newGame(store.diff);
   },
   onShare() { ui.makeShareCard(state, store.best(state.difficulty)); },
   onDragStart, onDragMove, onDragEnd,
@@ -1439,8 +1505,12 @@ const bootSave = (() => {
   const s = store.autosave;
   return s && Number.isFinite(s.wave) && Array.isArray(s.bench) ? s : null;
 })();
-newGame(store.diff, { holdStory: !!bootSave });
-if (bootSave) ui.showStart(bootSave);
+/* ?weekly(=2026-W49) 로 열면 주간 도전으로 바로 — 같은 주 링크를 형제·친구에게 보낼 수 있다 */
+const bootWeekly = urlParams.has('weekly') && !urlParams.has('demo')
+  ? E.normalizeWeeklyId(urlParams.get('weekly')) : null;
+newGame(store.diff, { holdStory: !!bootSave || !!bootWeekly });
+if (bootWeekly) startWeekly(bootWeekly);
+else if (bootSave) ui.showStart(bootSave);
 /* 별지기 꾸미기 적용 — 옷장에서 고른 모습·이름으로 시작한다 (초상 실패 시 이모지) */
 {
   const cfg = store.champCfg;
