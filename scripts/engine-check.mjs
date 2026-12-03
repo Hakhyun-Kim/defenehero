@@ -490,5 +490,34 @@ function padIndexSane(st, label) {
   }
 }
 
+/* ---------- ⑪ 판 기억: 게임에 영향 없이 기록만, 저장 파일에서 의심하며 복원 ---------- */
+{
+  const rng = () => { let a = 7; return () => ((a = (a * 48271) % 2147483647) / 2147483647); };
+  const st = E.createGame({ difficulty: 'hard', rng: rng() });
+  st.bench.push(E.makeHero(st, 'knight', 0));
+  E.placeHero(st, st.bench[0].id, 0);
+  for (let w = 0; w < 3 && st.phase !== 'over'; w++) {
+    E.startWave(st);
+    for (let i = 0; i < 60 * 200 && st.phase === 'wave'; i++) E.tick(st, 1 / 30);
+  }
+  const m = st.runMemory;
+  ok('판 기억: 처치를 길별로 센다', m.killsByLane.reduce((a, b) => a + b, 0) === st.kills, `${m.killsByLane} vs ${st.kills}`);
+  ok('판 기억: 성이 맞으면 최저 체력을 기억한다', !m.lowestCastle || (m.lowestCastle.pct >= 0 && m.lowestCastle.pct < 100));
+  ok('판 기억: 가장 센 적', m.toughest && m.toughest.hp > 0);
+  E.recordFastSolve(st, 7.34, '분수'); E.recordFastSolve(st, 9, '나눗셈'); E.recordFastSolve(st, -1, 'x');
+  ok('판 기억: 가장 빠른 풀이만 남는다', m.fastest.sec === 7.3 && m.fastest.label === '분수');
+  const lines = E.summarizeRun(st);
+  ok('판 기억: 결과 문장이 나온다', lines.length >= 3 && lines.every(l => typeof l === 'string' && l.length > 4), lines.join(' | '));
+  const back = E.deserialize(JSON.parse(JSON.stringify(E.serialize(st))));
+  ok('판 기억: 저장/불러오기 왕복', JSON.stringify(back.runMemory) === JSON.stringify(m));
+  const evil = E.serialize(st);
+  evil.runMemory = { killsByLane: [-5, 'x', 1e12], lowestCastle: { pct: 900, wave: -2 }, toughest: { name: 3, hp: 5 }, fastest: { sec: NaN } };
+  const r = E.deserialize(evil).runMemory;
+  ok('판 기억: 고친 저장 파일은 범위로 자른다',
+    r.killsByLane.join() === '0,0,1000000000' && r.lowestCastle.pct === 100 && r.lowestCastle.wave === 1
+    && r.toughest === null && r.fastest === null);
+  ok('판 기억: 빈 판은 문장이 없다', E.summarizeRun(E.createGame({})).length === 0);
+}
+
 console.log(failed ? `\n❌ 불변식 ${failed}건 실패` : '\n✅ 엔진 불변식 모두 통과');
 process.exit(failed ? 1 : 0);

@@ -5,6 +5,7 @@ import * as D from '../data.js';
 import { champStats } from './champion.js';
 import { makeHero, empowerHero, padOccupant, placeHero } from './roster.js';
 import { buildWave } from './combat.js';
+import { createRunMemory, restoreRunMemory } from './run-memory.js';
 
 const riFor = (rng) => (a, b) => Math.floor(rng() * (b - a + 1)) + a;
 const pickFor = (rng) => (arr) => arr[Math.floor(rng() * arr.length)];
@@ -49,6 +50,7 @@ export function createGame(opts = {}) {
     mathLocked: new Set(),      // 포기했거나 세 번 틀린 조합 — 이번 준비 단계 동안 잠긴다
     mythicPress: 0,             // 이번 웨이브가 반응하는 신화 용사 수 (enemies.js)
     combo: { count: 0, timer: 0 },
+    runMemory: createRunMemory(),   // 이번 판의 순간들 (run-memory.js) — 결과 화면용, 게임에 영향 없음
     discovered: new Set(),      // 이번 판에 만들어 본 조합 결과 (도감 ✓)
     time: 0,
   };
@@ -139,6 +141,7 @@ export function serialize(state) {
     mathLocked: [...(state.mathLocked || [])],   // 저장했다 불러오는 것으로 잠금을 풀 수 없게
     seenStory: state.seenStory ? [...state.seenStory] : [],
     revealed: state.revealed ? [...state.revealed] : [],
+    runMemory: state.runMemory,          // 이어하기 후 결과 화면이 앞쪽 웨이브를 잊지 않게
   };
 }
 
@@ -209,6 +212,7 @@ export function deserialize(data, opts = {}) {
   state.mathLocked = new Set((Array.isArray(data.mathLocked) ? data.mathLocked : [])
     .filter(v => typeof v === 'string').slice(0, 64));
 
+  state.runMemory = restoreRunMemory(data.runMemory);
   state.pendingWave = buildWave(state);
   return state;
 }

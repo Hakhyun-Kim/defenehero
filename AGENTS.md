@@ -53,6 +53,7 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/engine/economy.js` | 성 업그레이드 · 수학 환급/재도전/힌트 회계 |
 | `src/engine/combat.js` | 웨이브 생성 · `tick(state, dt)` 전투 시뮬 · 별똥별/은하수 |
 | `src/engine/effects.js` | 피해 · 상태이상(화상/감속/기절) · 처치 보상 — combat 아래층 (허브로 내보내지 않음) |
+| `src/engine/run-memory.js` | 판 기억 — 가장 위험했던 순간 · 바빴던 길 · 센 적 · 빠른 풀이 (결과 화면용, 게임에 영향 없음) |
 | `src/app/store.js` | localStorage (별조각·축복·자동저장·꾸미기) + 누적 기록(도감 `codex`·수학 `mathLog`·업적 `earned` — 메모리 캐시, `flushRecords()`로 지연 저장) |
 | `src/app/mathflow.js` | **수학 관문 흐름** — 난이도 뽑기·제한 시간·재도전·힌트·환급. `createMathFlow(ctx)` 팩토리로 main이 조립 |
 | `src/app/combat-focus.js` | **길별 압박** — 세 길의 위험도를 HUD용으로 요약하는 순수 함수 (엔진 상태를 읽기만 한다) |

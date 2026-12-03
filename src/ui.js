@@ -1013,6 +1013,7 @@ export class UI {
        👾 물리친 몬스터 <b>${state.kills}</b> · 🌌 신화 <b>${state.mythicsMade}</b> ·
        🧮 수학 <b>${state.solved}문제 중 ${state.correct}개</b><br>
        🌠 별지기 <b>Lv ${state.champ ? state.champ.level : 1}</b> — 다음 여정에도 그대로 함께해요`;
+    el.victoryStats.innerHTML += this._memoryHtml(state);
     el.victoryShards.textContent = `✨ 별조각 +${shards} 획득!`;
     el.victoryTrialBtn.textContent = `🌟 별의 시련 — ${run + 1}회차 도전!`;
     el.victoryModal.classList.remove('hidden');
@@ -1512,10 +1513,28 @@ export class UI {
        ${state.persisted ? `💪 포기하지 않고 끝내 푼 문제: <b>${state.persisted}개</b><br>` : ''}
        🔥 최고 연승: <b>${state.bestStreak || 0}연속</b> (한 번에 맞히기)${state.timeOuts ? ` · ⏰ 시간 초과 ${state.timeOuts}회` : ''}${state.mathShards ? `<br>🔴 센 문제를 뚫고 번 별조각: <b>✨${state.mathShards}</b>` : ''}
        ${state.champ ? `<br>🌠 별지기: <b>Lv ${state.champ.level}</b> · 직접 처치 <b>${state.champKills || 0}</b> · ☄️ 별똥별 ${state.starCasts || 0}회${state.ultCasts ? ` · 🌌 은하수 ${state.ultCasts}회` : ''}${state.perfectWaves ? ` · 🛡️ 완벽 방어 ${state.perfectWaves}번` : ''}${state.feasts ? ` · 🎉 잔치 ${state.feasts}번` : ''}` : ''}`;
+    this.el.overStats.innerHTML += this._memoryHtml(state);
     this.el.overShards.textContent = `✨ 별조각 +${state.shardsEarned} 획득!`;
     this.el.overModal.classList.remove('hidden');
   }
   hideOver() { this.el.overModal.classList.add('hidden'); }
+  /* 판 기억 — 합계 말고 이번 판에만 있던 순간들 (engine/run-memory.js).
+   * 문장에 몬스터 이름 · 문제 유형이 들어가므로 textContent 로 넣는다. */
+  _memoryHtml(state) {
+    const lines = E.summarizeRun(state);
+    if (!lines.length) return '';
+    const box = document.createElement('div');
+    box.className = 'run-memory';
+    const h = document.createElement('b');
+    h.textContent = '✨ 이번 판의 순간들';
+    box.appendChild(h);
+    for (const line of lines) {
+      const d = document.createElement('div');
+      d.textContent = line;
+      box.appendChild(d);
+    }
+    return box.outerHTML;
+  }
 
   /* ---------- 소환/조합 연출 ---------- */
   summonReveal(hero, tier) {

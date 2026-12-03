@@ -9,6 +9,7 @@
  * ===================================================== */
 import * as D from '../data.js';
 import { champKillXp, gainChampXp, chargeUlt } from './champion.js';
+import { recordKill } from './run-memory.js';
 
 export function damageEnemy(state, e, dmg, events, kind = 'hit', healOnKill = 0) {
   if (e.dead) return;
@@ -30,6 +31,7 @@ export function damageEnemy(state, e, dmg, events, kind = 'hit', healOnKill = 0)
       boss: e.boss, midBoss: e.midBoss, name: e.name,
       combo: state.combo.count, mul,
     });
+    recordKill(state, e);
     /* 성기사: 처치 시 성 회복 */
     if (healOnKill > 0 && state.castleHp < state.castleMax) {
       state.castleHp = Math.min(state.castleMax, state.castleHp + healOnKill);

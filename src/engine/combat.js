@@ -7,6 +7,7 @@ import * as D from '../data.js';
 import { champStats, champKillXp, gainChampXp, chargeUlt } from './champion.js';
 import { heroMods } from './roster.js';
 import { damageEnemy, applyBurn, applySlow, applyStun } from './effects.js';
+import { recordCastleHit } from './run-memory.js';
 
 /* ---------- 웨이브 생성 ---------- */
 function pickWeighted(state, mix) {
@@ -550,6 +551,7 @@ function updateEnemies(state, dt, events) {
       state.castleHp = Math.max(0, state.castleHp - dmg);
       state.waveDmgTaken = (state.waveDmgTaken || 0) + dmg;
       events.push({ type: 'castleHit', dmg, x: e.x, y: e.y });
+      recordCastleHit(state, e);
       if (state.castleHp <= 0) {
         gameOver(state, events);
         return;

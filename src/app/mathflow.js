@@ -266,6 +266,7 @@ export function createMathFlow(ctx) {
       modal.allClean = modal.allClean && clean;
       modal.minLeft = Math.min(modal.minLeft, modal.timeMax ? modal.time / modal.timeMax : 0);
       if (clean) {
+        if (modal.timeMax) E.recordFastSolve(state, modal.timeMax - modal.time, modal.prob.label);   // 판 기억
         streak = Math.min(D.STREAK_MAX, streak + 1);
         state.bestStreak = Math.max(state.bestStreak, streak);
         if (streak >= 2) SFX.streak(streak);

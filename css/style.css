@@ -2234,6 +2234,9 @@ body.demo-on #scene3d { box-shadow: inset 0 0 0 3px rgba(255, 123, 123, 0.55); }
 @keyframes vicsun { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .victory-sun { animation: none; } }
 .modal-card.victory h2 { font-size: 24px; color: #b8860b; }
+/* 판 기억 — 결과 화면 아래쪽, 합계와 구별되게 옅은 상자 */
+.run-memory { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 217, 61, 0.14); text-align: left; font-size: 13px; line-height: 1.6; }
+.run-memory > b { display: block; margin-bottom: 2px; color: #8a6a00; }
 .victory-stats {
   background: #fdf6e4;
   border-radius: 12px;
