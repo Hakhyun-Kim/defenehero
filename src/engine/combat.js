@@ -6,6 +6,7 @@
 import * as D from '../data.js';
 import { champStats, champKillXp, gainChampXp, chargeUlt } from './champion.js';
 import { heroMods } from './roster.js';
+import { damageEnemy, applyBurn, applySlow, applyStun } from './effects.js';
 
 /* ---------- 웨이브 생성 ---------- */
 function pickWeighted(state, mix) {
@@ -138,58 +139,6 @@ function spawnEnemy(state, type, events, presetRoute) {
 }
 
 /* ---------- 전투 ---------- */
-function damageEnemy(state, e, dmg, events, kind = 'hit', healOnKill = 0) {
-  if (e.dead) return;
-  e.hp -= dmg;
-  events.push({ type: 'enemyHit', x: e.x, y: e.y - e.size / 2, dmg, kind });
-  if (e.hp <= 0) {
-    e.dead = true;
-    state.kills++;
-    if (e.boss) state.bossKills++;
-    if (e.midBoss) state.midBossKills++;
-    state.combo.count++;
-    state.combo.timer = D.COMBO.window;
-    const mul = state.combo.count >= D.COMBO.x3At ? 3 : state.combo.count >= D.COMBO.x2At ? 2 : 1;
-    const gold = e.gold * mul;
-    state.gold += gold;
-    state.goldEarned += gold;
-    events.push({
-      type: 'kill', x: e.x, y: e.y, gold, etype: e.type,
-      boss: e.boss, midBoss: e.midBoss, name: e.name,
-      combo: state.combo.count, mul,
-    });
-    /* 성기사: 처치 시 성 회복 */
-    if (healOnKill > 0 && state.castleHp < state.castleMax) {
-      state.castleHp = Math.min(state.castleMax, state.castleHp + healOnKill);
-      events.push({ type: 'castleHeal', amount: healOnKill, x: e.x, y: e.y });
-    }
-    /* 별지기 — 모든 처치가 경험치와 은하수 충전이 된다 (직접 처치 보너스는 champStrike가 얹는다) */
-    if (state.champ) {
-      gainChampXp(state, champKillXp(e), events);
-      chargeUlt(state,
-        e.boss ? D.ULT.boss : e.midBoss ? D.ULT.mid : e.elite ? D.ULT.elite : D.ULT.kill, events);
-    }
-  }
-}
-
-function applyBurn(e, dmg, ratio) {
-  e.burn = { dps: Math.max(1, Math.round(dmg * ratio)), t: D.BURN_DUR };
-}
-function applySlow(e, s) {
-  if (e.slowT > 0) e.slowMul = Math.min(e.slowMul, s.mul);
-  else e.slowMul = s.mul;
-  e.slowT = Math.max(e.slowT, s.dur);
-}
-
-/* 방패 장벽: 적을 완전히 멈춘다 (보스는 강하게 저항, 직후 잠시 면역) */
-function applyStun(e, dur) {
-  if (e.stunImmuneT > 0) return false;
-  const d = dur * ((e.boss || e.midBoss) ? D.STUN_BOSS_MUL : 1);
-  e.stunT = d;
-  e.stunImmuneT = d + D.STUN_IMMUNE;
-  return true;
-}
-
 function firstInRange(state, x, y, range) {
   let target = null, best = -1;
   for (const e of state.enemies) {
