@@ -15,11 +15,13 @@ npm run engine:check   #   엔진 불변식 (배치/조합/교환/잔치 규약)
 npm run math:check     #   문제 생성기 (3000문제: 답 성립·학년 한도·상태 불변)
 npm run visual:check   #   화면 안전 (전체 화면 번쩍임 빈도 · 반복 깜빡임 주기 · 흔들림 상한)
 npm run hud:check      #   길별 압박 판독 (전투 HUD 투영)
+npm run demo:check     #   데모를 Node 에서 끝까지 — api 계약 · 헛돌기 · 함락 후 새 판 · 결정성
+npm run storage:check  #   기기 저장소 — 깨진 localStorage 값으로도 켜지고, 기록이 왕복한다
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 ```
 
-브라우저 스모크 테스트: `?demo=고수&mute` 로 열면 봇이 실제 UI 경로로 게임을 한다
+브라우저 스모크 테스트: `?demo=고수&mute` 로 열면 (같은 데모를 Node 에서 돌리는 것이 `demo:check`) 봇이 실제 UI 경로로 게임을 한다
 (소환→배치→수학 문제 풀이→웨이브). **데모가 살아 있는 회귀 테스트다** — 어딘가
 망가지면 데모가 먼저 멈춘다. 콘솔 훅: `__game.state`, `__game.gold(1000)`,
 `__game.jump(10)`, `__game.hurt(50)`.

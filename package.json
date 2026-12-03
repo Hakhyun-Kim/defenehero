@@ -12,9 +12,11 @@
     "balance:check": "node scripts/balance-check.mjs 60",
     "math:check": "node scripts/math-check.mjs 3000",
     "engine:check": "node scripts/engine-check.mjs",
-    "check": "npm run engine:check && npm run math:check && npm run visual:check && npm run hud:check && npm run balance:check",
+    "check": "npm run engine:check && npm run math:check && npm run visual:check && npm run hud:check && npm run demo:check && npm run storage:check && npm run balance:check",
     "visual:check": "node scripts/visual-safety-check.mjs",
-    "hud:check": "node scripts/combat-focus-check.mjs"
+    "hud:check": "node scripts/combat-focus-check.mjs",
+    "demo:check": "node scripts/demo-check.mjs",
+    "storage:check": "node scripts/storage-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
