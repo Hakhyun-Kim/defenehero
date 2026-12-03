@@ -14,7 +14,13 @@ import { champHpMul, champDmgMul, champUltMul } from './champion.js';
 export const START_GOLD = 150;
 export const SUMMON_COST = 50;
 export const BENCH_MAX = 12;
-export const SELL_PRICE = [12, 30, 70, 160];
+/* 인덱스 = 등급(0..MAX_TIER). 신화(4)는 조합비 2800 대비 1/8 남짓 — 여전히 확실한 손해.
+ * 모든 직업이 신화까지 오르게 된 뒤 이 표가 [0..3]뿐이라 신화를 팔면 골드가 NaN이 됐다. */
+export const SELL_PRICE = [12, 30, 70, 160, 360];
+/* 판매가는 반드시 이 함수로 읽는다 — 등급이 표보다 늘어나도 NaN 대신 마지막 값으로 막는다.
+ * (표 길이 = MAX_TIER+1 은 engine-check가 따로 확인한다) */
+export const sellPrice = (tier) =>
+  SELL_PRICE[Math.max(0, Math.min(SELL_PRICE.length - 1, tier | 0))];
 /* 수학 문제로 골드를 벌던 창구가 없어졌으니 전투 보상이 주 수입원 */
 export const WAVE_BONUS = (w) => 30 + w * 9;
 

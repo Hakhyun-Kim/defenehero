@@ -451,7 +451,7 @@ export class UI {
         `<div class="em">${C.emoji}${badges ? `<span class="bdgs">${badges}</span>` : ''}</div>` +
         `<div class="nm">${C.name}</div>` +
         (sell
-          ? `<div class="sellprice">💰${D.SELL_PRICE[hero.tier]}</div>`
+          ? `<div class="sellprice">💰${D.sellPrice(hero.tier)}</div>`
           : `<div class="rg ${rl.cls}">🎯${m.range}</div>`) +
         `<div class="tr">${T.name}</div>` +
         (selling ? '<div class="sellcheck">✓</div>' : '');
@@ -475,7 +475,7 @@ export class UI {
     el.sellGoBtn.classList.toggle('hidden', !on);
     if (!on) return;
     const picked = state.bench.filter(h => sel.has(h.id));
-    const total = picked.reduce((s, h) => s + D.SELL_PRICE[h.tier], 0);
+    const total = picked.reduce((s, h) => s + D.sellPrice(h.tier), 0);
     el.sellInfo.textContent = picked.length
       ? `${picked.length}명 선택 · 💰${total}`
       : '카드를 눌러 골라요';
@@ -736,7 +736,7 @@ export class UI {
     el.hpInfo.innerHTML = describeHero(hero, state);
     el.recallBtn.textContent = '↩ 회수 (R / 우클릭)';
     el.recallBtn.classList.toggle('hidden', !onField);
-    el.sellBtn.textContent = `💰 판매 +${D.SELL_PRICE[hero.tier]} (X)`;
+    el.sellBtn.textContent = `💰 판매 +${D.sellPrice(hero.tier)} (X)`;
     el.moveHint.classList.toggle('hidden', !onField);
   }
 

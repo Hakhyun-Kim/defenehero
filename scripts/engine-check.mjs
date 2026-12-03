@@ -412,5 +412,22 @@ function padIndexSane(st, label) {
   ok('시련: 저장/불러오기가 회차 유지', back.loop === 1);
 }
 
+/* ---------- ⑨ 판매: 모든 등급(0..MAX_TIER)이 유한한 골드를 준다 ----------
+ * 신화가 모든 직업에 열렸을 때 SELL_PRICE가 [0..3]뿐이라 신화를 팔면 gold가 NaN이 됐다. */
+{
+  ok('판매: SELL_PRICE가 모든 등급을 덮는다', D.SELL_PRICE.length === D.MAX_TIER + 1,
+    `length=${D.SELL_PRICE.length}, MAX_TIER=${D.MAX_TIER}`);
+  for (let t = 0; t <= D.MAX_TIER; t++) {
+    const cls = D.CLASS_KEYS.find(k => D.minTierOf(k) <= t && D.maxTierOf(k) >= t);
+    const st = fresh(100);
+    const h = put(st, cls, t);
+    const r = E.sellHero(st, h.id);
+    ok(`판매: ${t}등급 → 골드 유한`, r.ok && Number.isFinite(st.gold) && st.gold > 100,
+      `price=${r.price} gold=${st.gold}`);
+    ok(`판매: ${t}등급은 손해`, r.price < D.SUMMON_COST + D.COMBINE_COST.slice(0, t + 1).reduce((a, b) => a + b, 0));
+  }
+  ok('판매: 표 밖 등급도 NaN 아님', Number.isFinite(D.sellPrice(D.MAX_TIER + 1)) && Number.isFinite(D.sellPrice(undefined)));
+}
+
 console.log(failed ? `\n❌ 불변식 ${failed}건 실패` : '\n✅ 엔진 불변식 모두 통과');
 process.exit(failed ? 1 : 0);
