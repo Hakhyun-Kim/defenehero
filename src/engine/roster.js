@@ -371,7 +371,7 @@ export function sellHero(state, heroId) {
   if (!h) return { ok: false };
   state.field = state.field.filter(v => v !== h);
   state.bench = state.bench.filter(v => v !== h);
-  const price = D.SELL_PRICE[h.tier];
+  const price = D.sellPrice(h.tier);
   state.gold += price;
   return { ok: true, price };
 }
