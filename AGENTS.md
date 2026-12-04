@@ -17,6 +17,7 @@ npm run visual:check   #   화면 안전 (전체 화면 번쩍임 빈도 · 반�
 npm run hud:check      #   길별 압박 판독 (전투 HUD 투영)
 npm run demo:check     #   데모를 Node 에서 끝까지 — api 계약 · 헛돌기 · 함락 후 새 판 · 결정성
 npm run storage:check  #   기기 저장소 — 깨진 localStorage 값으로도 켜지고, 기록이 왕복한다
+npm run i18n:check     #   영어판 — 영어 화면에 한국어가 새지 않는다 (소스 · index.html · 이야기 · 데이터 · 수학 문제)
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 정답률만 바꿔 "수학이 성을 지키나"를 잰다
@@ -28,7 +29,7 @@ npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 �
 `__game.jump(10)`, `__game.hurt(50)`.
 
 URL 플래그: `?mute`(소리 끔) · `?gfx=high|lite|min` · `?decor=on|off`(배경 장식) ·
-`?weekly`·`?weekly=2026-W49`(주간 도전으로 바로) · `?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
+`?weekly`·`?weekly=2026-W49`(주간 도전으로 바로) · `?lang=en|ko`(언어 — 🌐 버튼이 기기에 저장) · `?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
 
 ## 아키텍처 — 계층은 아래로만 의존한다
 
@@ -55,6 +56,8 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/engine/effects.js` | 피해 · 상태이상(화상/감속/기절) · 처치 보상 — combat 아래층 (허브로 내보내지 않음) |
 | `src/engine/weekly.js` | 주간 도전 — 주차 id · 씨앗 · 결과 비교 (규칙 수치는 `balance/weekly.js`). 주간 판은 자동 저장·최고 웨이브를 건드리지 않는다 |
 | `src/engine/run-memory.js` | 판 기억 — 가장 위험했던 순간 · 바빴던 길 · 센 적 · 빠른 풀이 (결과 화면용, 게임에 영향 없음) |
+| `src/i18n.js` | **언어** — `tr(ko, en)` 으로 두 언어를 쓰는 자리에 나란히 적는다. 언어는 부팅 때 한 번 정해진다(`?lang` > 저장 > 브라우저) |
+| `src/app/i18n-dom.js` | index.html 고정 글자의 영어 표 — 부팅 때 `new UI()` 보다 먼저 한 번 바꾼다 |
 | `src/app/store.js` | localStorage (별조각·축복·자동저장·꾸미기) + 누적 기록(도감 `codex`·수학 `mathLog`·업적 `earned` — 메모리 캐시, `flushRecords()`로 지연 저장) |
 | `src/app/mathflow.js` | **수학 관문 흐름** — 난이도 뽑기·제한 시간·재도전·힌트·환급. `createMathFlow(ctx)` 팩토리로 main이 조립 |
 | `src/app/combat-focus.js` | **길별 압박** — 세 길의 위험도를 HUD용으로 요약하는 순수 함수 (엔진 상태를 읽기만 한다) |
@@ -99,6 +102,12 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 - **교환·이동은 공격 쿨다운을 유지한다** — 자리를 바꿔 쿨다운을 초기화하는 꼼수 방지.
 - **수학 관문의 골드 원칙**: 재도전·힌트를 사서 조합 골드가 모자라지는 일이 없어야 한다
   (사기 전에 조합 비용을 떼어 놓고 판단). "정답인데 골드 부족"이 최악의 결말.
+- **화면 글자는 `tr('한국어', 'English')` 안에만** — 한글 문자열 리터럴이 tr 첫 인자 밖에 있으면
+  `i18n:check` 가 실패한다. 화면에 안 나가는 한글(봇 프로필 열쇠 '고수', 키 자모 표)은 그 줄에 `i18n-ok`.
+  기록 열쇠(수학 유형 이름 · 도감)는 한국어로 저장하고 보여 줄 때 사전(`T()`)으로 바꾼다 — 언어를
+  바꿨다고 누적 기록이 둘로 갈라지면 안 된다. 이야기는 `_KO`/`_EN` 표를 같은 열쇠로 나란히 둔다.
+  데이터 표는 import 순간에 글자가 정해지므로 실행 중 언어 전환은 저장 후 다시 불러오기로만 한다.
+  Node 는 늘 한국어로 돈다(영어로 돌리려면 `DEFENEHERO_LANG=en`).
 - **화면 전체 번쩍임은 문 하나를 지난다** — 어린이가 보는 화면이라 넓은 면적의 점멸은 초당 3회
   이하여야 한다(WCAG 2.3.1). 새 전체 화면 오버레이는 `ui._flashAllowed()`를 거치고, 반복 깜빡임은
   주기 1초 이상, 카메라 흔들림은 `addShake`로만. 기기의 "동작 줄이기"(`body.calm`)에서는 전부 끈다.

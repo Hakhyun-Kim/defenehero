@@ -17,6 +17,7 @@ export function scanSource(src) {
   /* 열린 괄호 스택: { trArg: 0|1|2..., isTr } — tr( 안에서 몇 번째 인자인지 센다 */
   const stack = [];
   const inTrFirst = () => stack.some(f => f.isTr && f.arg === 0);
+  const inTrSecond = () => stack.some(f => f.isTr && f.arg === 1);
   const prevSig = () => { let j = i - 1; while (j >= 0 && /\s/.test(src[j])) j--; return src[j] || ''; };
 
   function readString(q) {
@@ -27,7 +28,7 @@ export function scanSource(src) {
       s += src[i++];
     }
     i++;
-    out.push({ line: startLine, text: s, inTr: inTrFirst() });
+    out.push({ line: startLine, text: s, inTr: inTrFirst(), inEn: inTrSecond() });
   }
   function readTemplate() {
     const startLine = line; let s = ''; i++;
@@ -35,14 +36,14 @@ export function scanSource(src) {
       if (src[i] === '\\') { s += src[i] + src[i + 1]; i += 2; continue; }
       if (src[i] === '\n') line++;
       if (src[i] === '$' && src[i + 1] === '{') {
-        out.push({ line: startLine, text: s, inTr: inTrFirst() }); s = '';
+        out.push({ line: startLine, text: s, inTr: inTrFirst(), inEn: inTrSecond() }); s = '';
         i += 2; readCode('}');
         i++; continue;
       }
       s += src[i++];
     }
     i++;
-    out.push({ line: startLine, text: s, inTr: inTrFirst() });
+    out.push({ line: startLine, text: s, inTr: inTrFirst(), inEn: inTrSecond() });
   }
   function readCode(until) {
     let depth = 0;
@@ -73,6 +74,11 @@ export function scanSource(src) {
   }
   readCode(null);
   return out;
+}
+
+/** tr(ko, en) 의 영어 쪽에 한글이 섞인 자리 — 복사해 놓고 안 고친 흔적 */
+export function hangulInEnglish(file) {
+  return scanSource(fs.readFileSync(file, 'utf8')).filter(p => p.inEn && !p.inTr && HANGUL.test(p.text));
 }
 
 /** 파일에서 tr() 밖에 있는 한글 문자열 — [{ line, text }] */

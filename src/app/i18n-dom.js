@@ -13,8 +13,8 @@ import { isEn } from '../i18n.js';
 /* <b> 가 섞인 문단 — 조각마다 사전을 두면 어순이 안 맞는다. 문단째 바꾼다. */
 export const HTML_EN = {
   /* "🏆 12웨이브" 는 숫자가 앞이지만 영어는 뒤다 — 감싼 칸째 바꾼다 (id 는 그대로 살린다). */
-  '.top-right .record:not(.shard)': '🏆 Best <b id="bestWave">-</b>',
-  '#statCard .stat:nth-child(2)': '🌊 Wave <b id="waveNo">1</b><span id="loopChip" class="loopchip hidden"></span>',
+  '#bestBox': '🏆 Best <b id="bestWave">-</b>',
+  '#waveStat': '🌊 Wave <b id="waveNo">1</b><span id="loopChip" class="loopchip hidden"></span>',
   '#coachChip':
     '👋 <b>First time?</b> ① Summon a hero on the right → ② Tap the hero card → ③ Tap a <b>stone pad</b> beside the road!<br>' +
     '🧮 Solving math problems earns gold and raises the odds of better heroes!',
