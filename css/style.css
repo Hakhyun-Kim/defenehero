@@ -566,6 +566,7 @@ input, textarea {
   font-size: 15px;
 }
 .stat b { font-size: 17px; }
+.stat { white-space: nowrap; }
 /* 학년 선택은 카드 하나를 통째로 쓸 만큼 중요하진 않다 — 통계 줄 밑에 붙인다 */
 .gradebar {
   display: flex;
@@ -618,7 +619,8 @@ input, textarea {
 .pane.hidden { display: none; }
 /* 탭 바로 아래에 붙으므로 위쪽 모서리는 각지게 */
 .tabbody .pane { border-radius: 0 0 14px 14px; }
-.minibtns { margin-left: auto; display: flex; gap: 6px; }
+/* 버튼이 늘면(🌐 언어) 오른쪽 밖으로 밀려 잘렸다 — 줄을 넘겨 쌓는다 */
+.minibtns { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .minibtns button {
   border: 1px solid #cdd6e2;
   background: #f2f6fa;

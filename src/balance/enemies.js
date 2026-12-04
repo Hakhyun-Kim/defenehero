@@ -7,27 +7,28 @@
  * ===================================================== */
 
 /* 일반 / 중간보스(매 웨이브) / 대보스(5웨이브마다) 3층 구조 */
+import { tr } from '../i18n.js';
 export const ENEMY_TYPES = {
-  goblin:  { name: '고블린',     emoji: '👺', hp: 40,   spd: 62,  gold: 8,   castleDmg: 5,  size: 30 },
-  wolf:    { name: '늑대',       emoji: '🐺', hp: 26,   spd: 105, gold: 10,  castleDmg: 4,  size: 30 },
-  orc:     { name: '오크',       emoji: '👹', hp: 115,  spd: 44,  gold: 16,  castleDmg: 8,  size: 34 },
-  troll:   { name: '트롤',       emoji: '🧌', hp: 270,  spd: 32,  gold: 32,  castleDmg: 12, size: 40 },
-  shaman:  { name: '주술사',     emoji: '🧙', hp: 90,   spd: 38,  gold: 24,  castleDmg: 8,  size: 32, heal: 18, healPeriod: 1.6, healRange: 130 },
+  goblin:  { name: tr('고블린', 'Goblin'),     emoji: '👺', hp: 40,   spd: 62,  gold: 8,   castleDmg: 5,  size: 30 },
+  wolf:    { name: tr('늑대', 'Wolf'),       emoji: '🐺', hp: 26,   spd: 105, gold: 10,  castleDmg: 4,  size: 30 },
+  orc:     { name: tr('오크', 'Orc'),       emoji: '👹', hp: 115,  spd: 44,  gold: 16,  castleDmg: 8,  size: 34 },
+  troll:   { name: tr('트롤', 'Troll'),       emoji: '🧌', hp: 270,  spd: 32,  gold: 32,  castleDmg: 12, size: 40 },
+  shaman:  { name: tr('주술사', 'Shaman'),     emoji: '🧙', hp: 90,   spd: 38,  gold: 24,  castleDmg: 8,  size: 32, heal: 18, healPeriod: 1.6, healRange: 130 },
   /* 뒤로 갈수록 같은 다섯 마리만 보여 지루해진다. 수치를 올리는 대신
      "배치를 다시 생각하게 만드는" 두 종류를 더한다. */
-  bat:     { name: '박쥐떼',     emoji: '🦇', hp: 34,   spd: 150, gold: 12,  castleDmg: 3,  size: 26 },
-  golem:   { name: '바위골렘',   emoji: '🗿', hp: 330,  spd: 22,  gold: 40,  castleDmg: 15, size: 42 },
+  bat:     { name: tr('박쥐떼', 'Bat Swarm'),     emoji: '🦇', hp: 34,   spd: 150, gold: 12,  castleDmg: 3,  size: 26 },
+  golem:   { name: tr('바위골렘', 'Rock Golem'),   emoji: '🗿', hp: 330,  spd: 22,  gold: 40,  castleDmg: 15, size: 42 },
 
   /* 중간보스 — 매 웨이브 마지막에 등장, 3종이 순환 (일반 몬스터의 2~3배 체력) */
-  ogrelord:    { name: '오우거 군주', emoji: '👿', hp: 780, spd: 30, gold: 90, castleDmg: 22, size: 50, midBoss: true },
-  bonelord:    { name: '해골 장군',   emoji: '💀', hp: 600, spd: 42, gold: 85, castleDmg: 18, size: 47, midBoss: true },
-  spiderqueen: { name: '거미 여왕',   emoji: '🕷️', hp: 680, spd: 36, gold: 95, castleDmg: 20, size: 48, midBoss: true,
+  ogrelord:    { name: tr('오우거 군주', 'Ogre Lord'), emoji: '👿', hp: 780, spd: 30, gold: 90, castleDmg: 22, size: 50, midBoss: true },
+  bonelord:    { name: tr('해골 장군', 'Skeleton General'),   emoji: '💀', hp: 600, spd: 42, gold: 85, castleDmg: 18, size: 47, midBoss: true },
+  spiderqueen: { name: tr('거미 여왕', 'Spider Queen'),   emoji: '🕷️', hp: 680, spd: 36, gold: 95, castleDmg: 20, size: 48, midBoss: true,
                  heal: 22, healPeriod: 1.8, healRange: 160 },
 
   /* 대보스 — 5웨이브마다, 체력 절반에서 분노 */
-  boss:  { name: '보스 드래곤',   emoji: '🐉', hp: 2000, spd: 26, gold: 260, castleDmg: 45, size: 58, boss: true,
+  boss:  { name: tr('보스 드래곤', 'Boss Dragon'),   emoji: '🐉', hp: 2000, spd: 26, gold: 260, castleDmg: 45, size: 58, boss: true,
            enrageAt: 0.5, enrageSpd: 1.45 },
-  boss2: { name: '고대 파괴자',   emoji: '🦖', hp: 2350, spd: 23, gold: 300, castleDmg: 50, size: 60, boss: true,
+  boss2: { name: tr('고대 파괴자', 'Ancient Destroyer'),   emoji: '🦖', hp: 2350, spd: 23, gold: 300, castleDmg: 50, size: 60, boss: true,
            enrageAt: 0.5, enrageSpd: 1.4 },
 };
 
@@ -52,15 +53,15 @@ export const midBossRamp = (w) => Math.min(1, 0.45 + w * 0.12);
  *   · 부하는 그 웨이브의 일반 몬스터 수에서 **떼어 온다** — 위에 얹으면 마릿수 곡선이 바뀐다.
  *   · 부관은 체력·보상·성 피해를 깎는다. 동시에 오는 압박을 늘리는 대신 체력 벽을 쌓지 않는다. */
 export const BOSS_ESCORT = 3;                       // 보스 하나가 데려오는 부하 수
-export const LIEUTENANT = { hpMul: 0.58, goldMul: 0.65, castleDmgMul: 0.72, name: '부관' };
+export const LIEUTENANT = { hpMul: 0.58, goldMul: 0.65, castleDmgMul: 0.72, name: tr('부관', 'Lieutenant') };
 /* 이 웨이브의 중간보스가 부관인가 — 엔진(spawnEnemy)과 전술 문제(tactical.js)가 같은 답을 써야 한다 */
 export const midBossIsLieutenant = (w) => isBossWave(w);
 
 /* ---------- 난이도 ---------- */
 export const DIFFICULTIES = {
-  easy:   { name: '쉬움',   emoji: '🌱', hpMul: 0.75, countMul: 0.8,  goldMul: 1.15 },
-  normal: { name: '보통',   emoji: '⚔️', hpMul: 1.0,  countMul: 1.0,  goldMul: 1.0 },
-  hard:   { name: '어려움', emoji: '🔥', hpMul: 1.3,  countMul: 1.15, goldMul: 0.95 },
+  easy:   { name: tr('쉬움', 'Easy'),   emoji: '🌱', hpMul: 0.75, countMul: 0.8,  goldMul: 1.15 },
+  normal: { name: tr('보통', 'Normal'),   emoji: '⚔️', hpMul: 1.0,  countMul: 1.0,  goldMul: 1.0 },
+  hard:   { name: tr('어려움', 'Hard'), emoji: '🔥', hpMul: 1.3,  countMul: 1.15, goldMul: 0.95 },
 };
 
 /* 마릿수가 늘어난 만큼 개체 체력 곡선은 완화 — "많이 몰려오지만 하나하나는 잡힌다"
@@ -95,7 +96,7 @@ export function waveMix(w) {
 /* 엘리트 개체 — 몬스터 "등급"을 4단계로 나누면 아이가 못 읽는다(용사 등급 어휘와도 겹친다).
  * 대신 보통/특별 두 가지로만 나눈다. 금빛 테두리 하나면 즉시 알아본다. */
 export const eliteChance = (w) => Math.min(0.11, Math.max(0, (w - 5) * 0.015));
-export const ELITE = { hpMul: 2.2, goldMul: 2.5, sizeMul: 1.15, name: '성난' };
+export const ELITE = { hpMul: 2.2, goldMul: 2.5, sizeMul: 1.15, name: tr('성난', 'Raging') };
 
 export const isBossWave = (w) => w % 5 === 0;
 

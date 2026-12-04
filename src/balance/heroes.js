@@ -7,15 +7,16 @@
  * ===================================================== */
 
 /* 소환 확률(%) — 고정. 전설은 소환으로 거의 안 나오고 조합으로 얻는 게 정석 */
+import { tr } from '../i18n.js';
 export const SUMMON_PROBS = [64, 26.5, 8, 1.5];
 
 /* 등급 사다리. 레벨 개념은 없다 — 강해지는 길은 오직 "조합". */
 export const TIERS = [
-  { name: '일반', color: '#8a97a8', mult: 1 },
-  { name: '희귀', color: '#3b82f6', mult: 2.8 },
-  { name: '영웅', color: '#a855f7', mult: 7.2 },
-  { name: '전설', color: '#f59e0b', mult: 13 },
-  { name: '신화', color: '#ff4d9d', mult: 14 },
+  { name: tr('일반', 'Common'), color: '#8a97a8', mult: 1 },
+  { name: tr('희귀', 'Rare'), color: '#3b82f6', mult: 2.8 },
+  { name: tr('영웅', 'Epic'), color: '#a855f7', mult: 7.2 },
+  { name: tr('전설', 'Legendary'), color: '#f59e0b', mult: 13 },
+  { name: tr('신화', 'Mythic'), color: '#ff4d9d', mult: 14 },
 ];
 export const MAX_TIER = 4;
 /* ★ 등급 천장은 이제 하나다: **모든 직업이 신화(4)까지.**
@@ -40,74 +41,74 @@ export const minTierOf = (cls) => CLASSES[cls].mythic ? 2 : CLASSES[cls].special
 export const CLASSES = {
   /* --- 기본 --- */
   knight: {
-    name: '검사', emoji: '⚔️', atk: 'melee', dmg: 15, spd: 1.1, range: 100,
+    name: tr('검사', 'Swordsman'), emoji: '⚔️', atk: 'melee', dmg: 15, spd: 1.1, range: 100,
     crit: { chance: 0.3, mul: 2.5 },
-    desc: '짧은 사거리 대신 압도적 한 방! 치명타로 크게 벱니다',
+    desc: tr('짧은 사거리 대신 압도적 한 방! 치명타로 크게 벱니다', 'Short reach, huge blows! Critical hits cut deep'),
   },
   guard: {
-    name: '수호병', emoji: '🛡️', atk: 'melee', dmg: 8, spd: 0.9, range: 105,
+    name: tr('수호병', 'Guardian'), emoji: '🛡️', atk: 'melee', dmg: 8, spd: 0.9, range: 105,
     slowOnHit: { mul: 0.55, dur: 1.6 },
     block: { period: 5.5, dur: 1.3 },
-    desc: '방패 장벽으로 적을 잠시 멈춰 세워요! 때린 적은 느려집니다',
+    desc: tr('방패 장벽으로 적을 잠시 멈춰 세워요! 때린 적은 느려집니다', 'A shield wall stops enemies for a moment! Enemies it hits slow down'),
   },
-  archer: { name: '궁수',   emoji: '🏹', atk: 'arrow', dmg: 9,  spd: 1.6, range: 200, desc: '멀리까지 화살을 쏘아요' },
-  mage:   { name: '마법사', emoji: '🔮', atk: 'orb',   dmg: 14, spd: 0.7, range: 155, splash: 62, desc: '폭발 마법으로 여럿을 공격해요' },
+  archer: { name: tr('궁수', 'Archer'),   emoji: '🏹', atk: 'arrow', dmg: 9,  spd: 1.6, range: 200, desc: tr('멀리까지 화살을 쏘아요', 'Shoots arrows a long way') },
+  mage:   { name: tr('마법사', 'Mage'), emoji: '🔮', atk: 'orb',   dmg: 14, spd: 0.7, range: 155, splash: 62, desc: tr('폭발 마법으로 여럿을 공격해요', 'Explosive magic hits several enemies') },
 
   /* --- 특수 (레시피 조합 전용) --- */
   spellblade: {
-    name: '마검사', emoji: '🗡️', special: true, recipe: ['knight', 'mage'],
+    name: tr('마검사', 'Spellblade'), emoji: '🗡️', special: true, recipe: ['knight', 'mage'],
     atk: 'melee', dmg: 15, spd: 1.0, range: 105, burn: 0.22,
     crit: { chance: 0.22, mul: 2.2 },
-    desc: '불타는 검! 벤 적이 계속 불타고, 치명타도 터져요',
+    desc: tr('불타는 검! 벤 적이 계속 불타고, 치명타도 터져요', 'A burning sword! Enemies keep burning, and criticals land too'),
   },
   windblade: {
-    name: '질풍검객', emoji: '🌪️', special: true, recipe: ['knight', 'archer'],
+    name: tr('질풍검객', 'Gale Blade'), emoji: '🌪️', special: true, recipe: ['knight', 'archer'],
     atk: 'melee', dmg: 8, spd: 1.4, range: 105, hits: 2,
     crit: { chance: 0.25, mul: 2.0 },
-    desc: '2연속 베기! 각 타격마다 치명타 기회',
+    desc: tr('2연속 베기! 각 타격마다 치명타 기회', 'Two slashes in a row! Each one can crit'),
   },
   paladin: {
-    name: '성기사', emoji: '⚜️', special: true, recipe: ['knight', 'guard'],
+    name: tr('성기사', 'Paladin'), emoji: '⚜️', special: true, recipe: ['knight', 'guard'],
     atk: 'melee', dmg: 12, spd: 0.95, range: 105, healOnKill: 1,
     crit: { chance: 0.25, mul: 2.2 },
     block: { period: 7, dur: 1.0 },
-    desc: '치명타 + 방패 장벽 + 처치 시 성 회복까지! 최강 근접',
+    desc: tr('치명타 + 방패 장벽 + 처치 시 성 회복까지! 최강 근접', 'Crits + shield wall + heals the castle on kills! The best melee'),
   },
   frostmage: {
-    name: '빙결사', emoji: '❄️', special: true, recipe: ['guard', 'mage'],
+    name: tr('빙결사', 'Frost Mage'), emoji: '❄️', special: true, recipe: ['guard', 'mage'],
     atk: 'orb', dmg: 10, spd: 0.6, range: 150, splash: 62, splashSlow: { mul: 0.6, dur: 1.3 },
-    desc: '얼음 폭발로 여럿을 얼려요',
+    desc: tr('얼음 폭발로 여럿을 얼려요', 'Icy blasts freeze several enemies'),
   },
   sentinel: {
-    name: '파수꾼', emoji: '🎯', special: true, recipe: ['guard', 'archer'],
+    name: tr('파수꾼', 'Sentinel'), emoji: '🎯', special: true, recipe: ['guard', 'archer'],
     atk: 'arrow', dmg: 13, spd: 0.8, range: 260, slowOnHit: { mul: 0.65, dur: 1.2 },
-    desc: '아주 멀리서 저격! 맞은 적은 느려져요',
+    desc: tr('아주 멀리서 저격! 맞은 적은 느려져요', 'Snipes from very far away! Enemies hit slow down'),
   },
   spiritarcher: {
-    name: '정령궁수', emoji: '💫', special: true, recipe: ['archer', 'mage'],
+    name: tr('정령궁수', 'Spirit Archer'), emoji: '💫', special: true, recipe: ['archer', 'mage'],
     atk: 'arrow', dmg: 10, spd: 1.4, range: 190, splash: 40,
-    desc: '화살이 별빛으로 폭발해요',
+    desc: tr('화살이 별빛으로 폭발해요', 'Arrows burst into starlight'),
   },
 
   /* --- 신화 (특수 + 특수 = 3세대 조합의 정점) --- */
   swordsaint: {
-    name: '검성', emoji: '⚡', mythic: true, recipe: ['spellblade', 'windblade'],
+    name: tr('검성', 'Sword Saint'), emoji: '⚡', mythic: true, recipe: ['spellblade', 'windblade'],
     atk: 'melee', dmg: 20, spd: 1.3, range: 115, hits: 2, burn: 0.3,
     crit: { chance: 0.35, mul: 2.6 }, cleave: true,
-    desc: '사거리 안 모든 적을 2번씩 베고 불태운다! 치명타 35%',
+    desc: tr('사거리 안 모든 적을 2번씩 베고 불태운다! 치명타 35%', 'Slashes every enemy in range twice and sets them ablaze! 35% crit'),
   },
   archmage: {
-    name: '대마도사', emoji: '🌌', mythic: true, recipe: ['frostmage', 'spiritarcher'],
+    name: tr('대마도사', 'Archmage'), emoji: '🌌', mythic: true, recipe: ['frostmage', 'spiritarcher'],
     atk: 'orb', dmg: 22, spd: 0.85, range: 205, splash: 95,
     splashSlow: { mul: 0.5, dur: 1.8 }, burn: 0.2,
-    desc: '거대한 별의 폭발 — 얼리고 불태우며 광범위를 쓸어버린다',
+    desc: tr('거대한 별의 폭발 — 얼리고 불태우며 광범위를 쓸어버린다', 'A giant star blast — freezes, burns and sweeps a wide area'),
   },
   seraph: {
-    name: '수호천사', emoji: '😇', mythic: true, recipe: ['paladin', 'sentinel'],
+    name: tr('수호천사', 'Seraph'), emoji: '😇', mythic: true, recipe: ['paladin', 'sentinel'],
     atk: 'arrow', dmg: 24, spd: 0.95, range: 250,
     slowOnHit: { mul: 0.55, dur: 1.5 }, block: { period: 4.5, dur: 1.5 },
     healOnKill: 2, crit: { chance: 0.25, mul: 2.2 },
-    desc: '초장거리 저격 + 방패 장벽 + 처치마다 성 회복 2 — 완전체',
+    desc: tr('초장거리 저격 + 방패 장벽 + 처치마다 성 회복 2 — 완전체', 'Very long snipes + shield wall + heals the castle 2 per kill — complete'),
   },
 };
 
@@ -132,16 +133,16 @@ export const RECIPES = CLASS_KEYS
 
 /* 전설 등급 특수능력: 수치가 아니라 "행동"이 바뀐다 */
 export const LEGEND_ABILITIES = {
-  knight:       { name: '회전베기',   desc: '사거리 안 모든 적을 한 번에 벤다! 치명타 40%·3배' },
-  guard:        { name: '서리 결계',  desc: '주변이 계속 느려지고, 방패 장벽이 더 자주·더 길게!' },
-  archer:       { name: '관통 화살',  desc: '화살이 일직선의 적 3명을 꿰뚫는다!' },
-  mage:         { name: '화염 폭발',  desc: '폭발이 커지고 적을 3초간 불태운다!' },
-  spellblade:   { name: '화염 폭풍',  desc: '화상이 두 배로 강해진다!' },
-  windblade:    { name: '삼연격',     desc: '한 번에 3번 벤다!' },
-  paladin:      { name: '축복',       desc: '처치할 때마다 성이 3 회복! 장벽도 더 강하게' },
-  frostmage:    { name: '절대영도',   desc: '폭발이 커지고 더 강하게 얼린다!' },
-  sentinel:     { name: '이중 저격',  desc: '화살이 2명을 꿰뚫는다!' },
-  spiritarcher: { name: '유성우',     desc: '폭발이 커지고 적을 불태운다!' },
+  knight:       { name: tr('회전베기', 'Whirlwind'),   desc: tr('사거리 안 모든 적을 한 번에 벤다! 치명타 40%·3배', 'Cuts every enemy in range at once! 40% crit · ×3') },
+  guard:        { name: tr('서리 결계', 'Frost Barrier'),  desc: tr('주변이 계속 느려지고, 방패 장벽이 더 자주·더 길게!', 'Everything nearby stays slowed, and the shield wall comes more often and lasts longer!') },
+  archer:       { name: tr('관통 화살', 'Piercing Arrow'),  desc: tr('화살이 일직선의 적 3명을 꿰뚫는다!', 'Arrows pierce 3 enemies in a line!') },
+  mage:         { name: tr('화염 폭발', 'Fire Blast'),  desc: tr('폭발이 커지고 적을 3초간 불태운다!', 'Bigger blasts that burn enemies for 3 seconds!') },
+  spellblade:   { name: tr('화염 폭풍', 'Firestorm'),  desc: tr('화상이 두 배로 강해진다!', 'Burns are twice as strong!') },
+  windblade:    { name: tr('삼연격', 'Triple Strike'),     desc: tr('한 번에 3번 벤다!', 'Slashes 3 times at once!') },
+  paladin:      { name: tr('축복', 'Blessing'),       desc: tr('처치할 때마다 성이 3 회복! 장벽도 더 강하게', 'The castle heals 3 per kill! A stronger wall too') },
+  frostmage:    { name: tr('절대영도', 'Absolute Zero'),   desc: tr('폭발이 커지고 더 강하게 얼린다!', 'Bigger blasts that freeze harder!') },
+  sentinel:     { name: tr('이중 저격', 'Double Shot'),  desc: tr('화살이 2명을 꿰뚫는다!', 'Arrows pierce 2 enemies!') },
+  spiritarcher: { name: tr('유성우', 'Meteor Shower'),     desc: tr('폭발이 커지고 적을 불태운다!', 'Bigger blasts that burn enemies!') },
 };
 
 /* 전설이 되면 덮어씌워지는 수정자 */
@@ -182,19 +183,19 @@ export const MYTHIC_OVERRIDES = {
 /* 신화 등급 특수능력 이름 — 이제 모든 직업이 신화가 되므로 전원 몫이 있다.
  * 내용은 MYTHIC_OVERRIDES가 실제로 바꾸는 것과 일치해야 한다(과장 금지). */
 export const MYTHIC_ABILITIES = {
-  knight:       { name: '섬광 회전베기', desc: '사거리 안 전부 베고, 치명타 45%·3.4배!' },
-  guard:        { name: '절대 결계',     desc: '결계가 더 짙어지고 장벽이 더 자주·더 길게!' },
-  archer:       { name: '폭풍 관통',     desc: '화살이 일직선의 적 4명을 꿰뚫는다!' },
-  mage:         { name: '초신성',        desc: '폭발이 최대로 커지고 더 뜨겁게 불태운다!' },
-  spellblade:   { name: '겁화의 검무',   desc: '화상이 극에 달하고, 주변 전부를 벤다!' },
-  windblade:    { name: '사연격',        desc: '한 번에 4번 벤다!' },
-  paladin:      { name: '성역',          desc: '처치마다 성이 5 회복! 장벽도 더 강하게' },
-  frostmage:    { name: '영겁의 빙하',   desc: '폭발이 커지고 적이 거의 멈출 만큼 얼린다!' },
-  sentinel:     { name: '삼중 저격',     desc: '화살이 3명을 꿰뚫는다!' },
-  spiritarcher: { name: '별의 폭우',     desc: '폭발이 최대로 커지고 적을 불태운다!' },
-  swordsaint:   { name: '천검난무',   desc: '사거리 안 모든 적을 3번씩 베고 강하게 불태운다!' },
-  archmage:     { name: '별의 종말',  desc: '폭발이 최대로 커지고 얼리며 불태운다!' },
-  seraph:       { name: '천상의 심판', desc: '적 3명 관통 + 장벽 + 처치마다 성 회복 4!' },
+  knight:       { name: tr('섬광 회전베기', 'Flash Whirlwind'), desc: tr('사거리 안 전부 베고, 치명타 45%·3.4배!', 'Cuts everything in range, 45% crit · ×3.4!') },
+  guard:        { name: tr('절대 결계', 'Absolute Barrier'),     desc: tr('결계가 더 짙어지고 장벽이 더 자주·더 길게!', 'A thicker barrier, and the wall comes more often and lasts longer!') },
+  archer:       { name: tr('폭풍 관통', 'Storm Pierce'),     desc: tr('화살이 일직선의 적 4명을 꿰뚫는다!', 'Arrows pierce 4 enemies in a line!') },
+  mage:         { name: tr('초신성', 'Supernova'),        desc: tr('폭발이 최대로 커지고 더 뜨겁게 불태운다!', 'The biggest blasts, burning even hotter!') },
+  spellblade:   { name: tr('겁화의 검무', 'Inferno Dance'),   desc: tr('화상이 극에 달하고, 주변 전부를 벤다!', 'Burns at their peak, and it cuts everything around!') },
+  windblade:    { name: tr('사연격', 'Quad Strike'),        desc: tr('한 번에 4번 벤다!', 'Slashes 4 times at once!') },
+  paladin:      { name: tr('성역', 'Sanctuary'),          desc: tr('처치마다 성이 5 회복! 장벽도 더 강하게', 'The castle heals 5 per kill! A stronger wall too') },
+  frostmage:    { name: tr('영겁의 빙하', 'Eternal Glacier'),   desc: tr('폭발이 커지고 적이 거의 멈출 만큼 얼린다!', 'Bigger blasts that freeze enemies almost to a stop!') },
+  sentinel:     { name: tr('삼중 저격', 'Triple Shot'),     desc: tr('화살이 3명을 꿰뚫는다!', 'Arrows pierce 3 enemies!') },
+  spiritarcher: { name: tr('별의 폭우', 'Star Downpour'),     desc: tr('폭발이 최대로 커지고 적을 불태운다!', 'The biggest blasts, and they burn enemies!') },
+  swordsaint:   { name: tr('천검난무', 'Thousand Blades'),   desc: tr('사거리 안 모든 적을 3번씩 베고 강하게 불태운다!', 'Slashes every enemy in range 3 times and burns them hard!') },
+  archmage:     { name: tr('별의 종말', 'Starfall'),  desc: tr('폭발이 최대로 커지고 얼리며 불태운다!', 'The biggest blasts — they freeze and burn!') },
+  seraph:       { name: tr('천상의 심판', 'Heavenly Judgment'), desc: tr('적 3명 관통 + 장벽 + 처치마다 성 회복 4!', 'Pierces 3 enemies + wall + heals the castle 4 per kill!') },
 };
 
 export const PIERCE_WIDTH = 46;

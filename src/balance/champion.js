@@ -13,8 +13,9 @@
  *   - 모든 처치가 경험치를 주고, 웨이브 클리어가 보너스, 완벽 방어면 별조각까지
  * ===================================================== */
 
+import { tr } from '../i18n.js';
 export const CHAMP = {
-  name: '별지기 루나', short: '루나', emoji: '🌠',
+  name: tr('별지기 루나', 'Starkeeper Luna'), short: tr('루나', 'Luna'), emoji: '🌠',
   baseHp: 70, hpPerLv: 12,
   baseDmg: 9, dmgPerLv: 2.4,
   spd: 1.15,                    // 초당 공격 횟수
@@ -68,20 +69,20 @@ export const ULT = {
  * 값은 "행동이 바뀌는 별"이 각 별자리의 끝에 오도록 배열했다 —
  * 숫자 스킬은 계단, 마지막 별은 보상. */
 export const CHAMP_BRANCHES = {
-  blade: { name: '별빛 검술', emoji: '⚔️' },
-  star:  { name: '별똥별',   emoji: '☄️' },
-  guard: { name: '수호 별자리', emoji: '🛡️' },
+  blade: { name: tr('별빛 검술', 'Starlight Swordplay'), emoji: '⚔️' },
+  star:  { name: tr('별똥별', 'Shooting Star'),   emoji: '☄️' },
+  guard: { name: tr('수호 별자리', 'Guardian Stars'), emoji: '🛡️' },
 };
 export const CHAMP_SKILLS = {
-  blade1: { branch: 'blade', name: '별빛 검격', emoji: '⚔️', max: 3, need: 0, per: '공격력 +25%',        desc: '검이 별빛으로 벼려진다' },
-  blade2: { branch: 'blade', name: '유성 검무', emoji: '💨', max: 2, need: 1, per: '공격속도 +18%',      desc: '유성처럼 빠르게 벤다' },
-  blade3: { branch: 'blade', name: '회전 베기', emoji: '🌀', max: 1, need: 3, per: '주변 전체 타격',     desc: '한 번 벨 때 주변 모두를 벤다!' },
-  star1:  { branch: 'star',  name: '큰 별똥별', emoji: '☄️', max: 3, need: 0, per: '별똥별 피해 +35%',   desc: '더 크고 뜨거운 별이 떨어진다' },
-  star2:  { branch: 'star',  name: '빠른 부름', emoji: '⏱️', max: 2, need: 1, per: '별똥별 쿨다운 -20%', desc: '별이 부름에 빨리 응답한다' },
-  star3:  { branch: 'star',  name: '세쌍둥이 별', emoji: '✨', max: 1, need: 3, per: '별똥별 3개',        desc: '별똥별이 세 개씩 떨어진다!' },
-  guard1: { branch: 'guard', name: '별의 갑옷', emoji: '💖', max: 3, need: 0, per: '체력 +30%',          desc: '별빛이 갑옷이 된다' },
-  guard2: { branch: 'guard', name: '수호의 빛', emoji: '🕯️', max: 2, need: 1, per: '처치 시 성 +1 회복', desc: '별지기의 승리가 성을 치유한다' },
-  guard3: { branch: 'guard', name: '별의 결계', emoji: '❄️', max: 1, need: 3, per: '주변 적 20% 감속',   desc: '별지기 곁에서 적이 느려진다' },
+  blade1: { branch: 'blade', name: tr('별빛 검격', 'Starlight Strike'), emoji: '⚔️', max: 3, need: 0, per: tr('공격력 +25%', 'Attack +25%'),        desc: tr('검이 별빛으로 벼려진다', 'The blade is forged in starlight') },
+  blade2: { branch: 'blade', name: tr('유성 검무', 'Meteor Dance'), emoji: '💨', max: 2, need: 1, per: tr('공격속도 +18%', 'Attack speed +18%'),      desc: tr('유성처럼 빠르게 벤다', 'Slashes as fast as a meteor') },
+  blade3: { branch: 'blade', name: tr('회전 베기', 'Spin Slash'), emoji: '🌀', max: 1, need: 3, per: tr('주변 전체 타격', 'Hits everything around'),     desc: tr('한 번 벨 때 주변 모두를 벤다!', 'Each slash cuts everyone nearby!') },
+  star1:  { branch: 'star',  name: tr('큰 별똥별', 'Big Shooting Star'), emoji: '☄️', max: 3, need: 0, per: tr('별똥별 피해 +35%', 'Shooting Star damage +35%'),   desc: tr('더 크고 뜨거운 별이 떨어진다', 'A bigger, hotter star falls') },
+  star2:  { branch: 'star',  name: tr('빠른 부름', 'Quick Call'), emoji: '⏱️', max: 2, need: 1, per: tr('별똥별 쿨다운 -20%', 'Shooting Star cooldown -20%'), desc: tr('별이 부름에 빨리 응답한다', 'The stars answer faster') },
+  star3:  { branch: 'star',  name: tr('세쌍둥이 별', 'Triplet Stars'), emoji: '✨', max: 1, need: 3, per: tr('별똥별 3개', '3 Shooting Stars'),        desc: tr('별똥별이 세 개씩 떨어진다!', 'Shooting Stars fall in threes!') },
+  guard1: { branch: 'guard', name: tr('별의 갑옷', 'Star Armor'), emoji: '💖', max: 3, need: 0, per: tr('체력 +30%', 'HP +30%'),          desc: tr('별빛이 갑옷이 된다', 'Starlight becomes armor') },
+  guard2: { branch: 'guard', name: tr('수호의 빛', 'Guarding Light'), emoji: '🕯️', max: 2, need: 1, per: tr('처치 시 성 +1 회복', 'Castle +1 HP per kill'), desc: tr('별지기의 승리가 성을 치유한다', 'Each Starkeeper win heals the castle') },
+  guard3: { branch: 'guard', name: tr('별의 결계', 'Star Barrier'), emoji: '❄️', max: 1, need: 3, per: tr('주변 적 20% 감속', 'Nearby enemies 20% slower'),   desc: tr('별지기 곁에서 적이 느려진다', 'Enemies slow down near the Starkeeper') },
 };
 /* 봇/데모가 찍는 순서 — 사람 없이도 그럴듯하게 자라야 밸런스 봇이 실제 플레이와 같아진다 */
 export const SKILL_PLAN = ['blade1', 'guard1', 'star1', 'blade2', 'star2', 'blade3', 'guard2', 'star3', 'guard3'];
@@ -97,44 +98,44 @@ export const champUltMul = (lv) => 1 + 0.12 * (lv || 0);
  * 모델이 코드 생성이라 스킨도 데이터다: 축마다 고른 선택지가 색과 파츠를 정한다.
  * 능력치와 무관한 순수 치장이고, 이름과 함께 이 기기(localStorage)에 저장돼
  * 판이 끝나도 유지된다 — "내 캐릭터"는 판보다 오래 산다. */
-export const CHAMP_DEFAULT_NAME = '루나';
+export const CHAMP_DEFAULT_NAME = tr('루나', 'Luna');
 export const CHAMP_WARDROBE = {
   hair: {
-    name: '머리', emoji: '💇',
+    name: tr('머리', 'Hair'), emoji: '💇',
     options: {
-      silver: { name: '은빛', color: 0xe8e4f4 },
-      gold:   { name: '금빛', color: 0xf2d98a },
-      brown:  { name: '밤색', color: 0x7a5230 },
-      pink:   { name: '분홍', color: 0xf5a8c8 },
-      sky:    { name: '하늘', color: 0x9fd0f0 },
+      silver: { name: tr('은빛', 'Silver'), color: 0xe8e4f4 },
+      gold:   { name: tr('금빛', 'Gold'), color: 0xf2d98a },
+      brown:  { name: tr('밤색', 'Chestnut'), color: 0x7a5230 },
+      pink:   { name: tr('분홍', 'Pink'), color: 0xf5a8c8 },
+      sky:    { name: tr('하늘', 'Sky'), color: 0x9fd0f0 },
     },
   },
   outfit: {
-    name: '옷', emoji: '🧥',
+    name: tr('옷', 'Outfit'), emoji: '🧥',
     options: {
-      night:  { name: '별밤', tunic: 0x3b4a8f, sleeve: 0x2d3a74, pants: 0x252f5a, cape: 0x1e2a5e },
-      rose:   { name: '장미', tunic: 0xb84a6e, sleeve: 0x963a58, pants: 0x5a2438, cape: 0x7a2c48 },
-      forest: { name: '숲',   tunic: 0x3f8f57, sleeve: 0x2f7044, pants: 0x24462e, cape: 0x1e3a28 },
-      sunset: { name: '노을', tunic: 0xd97a3d, sleeve: 0xb85f2c, pants: 0x6e3a1e, cape: 0x8a4426 },
-      snow:   { name: '눈꽃', tunic: 0xe8ecf4, sleeve: 0xc8d2e2, pants: 0x8a94ac, cape: 0xaab6cc },
+      night:  { name: tr('별밤', 'Starry Night'), tunic: 0x3b4a8f, sleeve: 0x2d3a74, pants: 0x252f5a, cape: 0x1e2a5e },
+      rose:   { name: tr('장미', 'Rose'), tunic: 0xb84a6e, sleeve: 0x963a58, pants: 0x5a2438, cape: 0x7a2c48 },
+      forest: { name: tr('숲', 'Forest'),   tunic: 0x3f8f57, sleeve: 0x2f7044, pants: 0x24462e, cape: 0x1e3a28 },
+      sunset: { name: tr('노을', 'Sunset'), tunic: 0xd97a3d, sleeve: 0xb85f2c, pants: 0x6e3a1e, cape: 0x8a4426 },
+      snow:   { name: tr('눈꽃', 'Snowflake'), tunic: 0xe8ecf4, sleeve: 0xc8d2e2, pants: 0x8a94ac, cape: 0xaab6cc },
     },
   },
   weapon: {
-    name: '무기', emoji: '⚔️',
+    name: tr('무기', 'Weapon'), emoji: '⚔️',
     options: {
-      sword: { name: '별빛 검' },
-      dual:  { name: '쌍검' },
-      staff: { name: '별 지팡이' },
+      sword: { name: tr('별빛 검', 'Starlight Sword') },
+      dual:  { name: tr('쌍검', 'Twin Swords') },
+      staff: { name: tr('별 지팡이', 'Star Staff') },
     },
   },
   star: {
-    name: '별빛', emoji: '✨',
+    name: tr('별빛', 'Starlight'), emoji: '✨',
     options: {
-      gold:   { name: '금빛', color: 0xffe27a },
-      pink:   { name: '분홍', color: 0xff9ecb },
-      sky:    { name: '하늘', color: 0x9fe8ff },
-      violet: { name: '보라', color: 0xd8b4ff },
-      lime:   { name: '연두', color: 0xb6f09a },
+      gold:   { name: tr('금빛', 'Gold'), color: 0xffe27a },
+      pink:   { name: tr('분홍', 'Pink'), color: 0xff9ecb },
+      sky:    { name: tr('하늘', 'Sky'), color: 0x9fe8ff },
+      violet: { name: tr('보라', 'Violet'), color: 0xd8b4ff },
+      lime:   { name: tr('연두', 'Lime'), color: 0xb6f09a },
     },
   },
 };
@@ -152,5 +153,7 @@ export function champLookOf(raw) {
 }
 export function champNameOf(raw) {
   const name = (typeof raw === 'string' ? raw : '').trim().slice(0, 8);
-  return name || CHAMP_DEFAULT_NAME;
+  /* 기본 이름은 언어를 따라간다 — 한국어로 저장해 둔 "루나"가 영어 화면에 그대로 남지 않게 */
+  if (!name || name === '루나' || name === 'Luna') return CHAMP_DEFAULT_NAME; // i18n-ok
+  return name;
 }

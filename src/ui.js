@@ -5,15 +5,19 @@ import * as D from './data.js';
 import * as E from './engine.js';
 import { combatLanePressure } from './app/combat-focus.js';
 import { createFlashGate } from './app/visual-safety.js';
+import { tr, T as T_label } from './i18n.js';
+
+/* 데모 봇 프로필 이름은 스크립트 인자이기도 해서 한국어 그대로 두고, 보여 줄 때만 바꾼다 */
+const profileEn = (p) => ({ 초보: 'beginner', 보통: 'average', 고수: 'expert' })[p] || p;
 
 const $ = (id) => document.getElementById(id);
 
 /* 사거리 등급 라벨 — 숫자만으론 감이 안 오니 말로도 알려준다 */
 function rangeLabel(range) {
-  if (range >= 240) return { text: '초장거리', cls: 'r4' };
-  if (range >= 180) return { text: '장거리', cls: 'r3' };
-  if (range >= 140) return { text: '중거리', cls: 'r2' };
-  return { text: '근접', cls: 'r1' };
+  if (range >= 240) return { text: tr('초장거리', 'Very long'), cls: 'r4' };
+  if (range >= 180) return { text: tr('장거리', 'Long'), cls: 'r3' };
+  if (range >= 140) return { text: tr('중거리', 'Mid'), cls: 'r2' };
+  return { text: tr('근접', 'Close'), cls: 'r1' };
 }
 
 /* 조합 결과 미리보기용 가상 용사 (상태를 바꾸지 않는다) */
@@ -32,20 +36,29 @@ export function describeHero(hero, state, preview) {
   const m = E.heroMods(hero);
   const rl = rangeLabel(m.range);
   const rows = [];
-  rows.push(`⚔ 공격력 <b>${hero.dmg}</b>${m.hits > 1 ? ` × ${m.hits}타` : ''}`);
-  rows.push(`⏱ 공격속도 <b>${m.spd.toFixed(2)}</b>/초 · 초당 <b>${E.heroDps(hero)}</b>`);
-  if (m.crit) rows.push(`💥 <b>치명타 ${Math.round(m.crit.chance * 100)}%</b> · 피해 <b>×${m.crit.mul}</b>`);
-  if (m.block) rows.push(`🛡️ <b>방패 장벽</b>: ${m.block.period}초마다 사거리 안 적을 <b>${m.block.dur}초 정지</b>`);
-  if (m.slowOnHit) rows.push(`❄ 맞은 적 <b>${Math.round((1 - m.slowOnHit.mul) * 100)}% 감속</b> ${m.slowOnHit.dur}초`);
-  if (m.aura) rows.push(`❄ <b>결계</b>: 사거리 안 모든 적 상시 ${Math.round((1 - m.aura) * 100)}% 감속`);
-  if (m.splash) rows.push(`💥 <b>범위 폭발</b> 반경 ${Math.round(m.splash)}`);
-  if (m.splashSlow) rows.push(`🧊 폭발에 맞은 적 ${Math.round((1 - m.splashSlow.mul) * 100)}% 감속`);
-  if (m.burn) rows.push(`🔥 <b>화상</b>: 초당 공격력의 ${Math.round(m.burn * 100)}% (${D.BURN_DUR}초)`);
-  if (m.pierce > 1) rows.push(`🎯 <b>관통</b> ${m.pierce}명`);
-  if (m.cleave) rows.push(`🌀 <b>회전베기</b>: 사거리 안 전부 타격`);
-  if (m.healOnKill) rows.push(`💚 처치 시 성 회복 <b>+${m.healOnKill}</b>`);
+  rows.push(tr(`⚔ 공격력 <b>${hero.dmg}</b>${m.hits > 1 ? ` × ${m.hits}타` : ''}`,
+    `⚔ Attack <b>${hero.dmg}</b>${m.hits > 1 ? ` × ${m.hits} hits` : ''}`));
+  rows.push(tr(`⏱ 공격속도 <b>${m.spd.toFixed(2)}</b>/초 · 초당 <b>${E.heroDps(hero)}</b>`,
+    `⏱ Speed <b>${m.spd.toFixed(2)}</b>/s · <b>${E.heroDps(hero)}</b> per second`));
+  if (m.crit) rows.push(tr(`💥 <b>치명타 ${Math.round(m.crit.chance * 100)}%</b> · 피해 <b>×${m.crit.mul}</b>`,
+    `💥 <b>Critical ${Math.round(m.crit.chance * 100)}%</b> · damage <b>×${m.crit.mul}</b>`));
+  if (m.block) rows.push(tr(`🛡️ <b>방패 장벽</b>: ${m.block.period}초마다 사거리 안 적을 <b>${m.block.dur}초 정지</b>`,
+    `🛡️ <b>Shield Wall</b>: every ${m.block.period}s, <b>stops</b> enemies in range for <b>${m.block.dur}s</b>`));
+  if (m.slowOnHit) rows.push(tr(`❄ 맞은 적 <b>${Math.round((1 - m.slowOnHit.mul) * 100)}% 감속</b> ${m.slowOnHit.dur}초`,
+    `❄ Enemies hit are <b>${Math.round((1 - m.slowOnHit.mul) * 100)}% slower</b> for ${m.slowOnHit.dur}s`));
+  if (m.aura) rows.push(tr(`❄ <b>결계</b>: 사거리 안 모든 적 상시 ${Math.round((1 - m.aura) * 100)}% 감속`,
+    `❄ <b>Barrier</b>: every enemy in range is always ${Math.round((1 - m.aura) * 100)}% slower`));
+  if (m.splash) rows.push(tr(`💥 <b>범위 폭발</b> 반경 ${Math.round(m.splash)}`, `💥 <b>Splash</b> radius ${Math.round(m.splash)}`));
+  if (m.splashSlow) rows.push(tr(`🧊 폭발에 맞은 적 ${Math.round((1 - m.splashSlow.mul) * 100)}% 감속`,
+    `🧊 Enemies caught in the blast are ${Math.round((1 - m.splashSlow.mul) * 100)}% slower`));
+  if (m.burn) rows.push(tr(`🔥 <b>화상</b>: 초당 공격력의 ${Math.round(m.burn * 100)}% (${D.BURN_DUR}초)`,
+    `🔥 <b>Burn</b>: ${Math.round(m.burn * 100)}% of attack per second (${D.BURN_DUR}s)`));
+  if (m.pierce > 1) rows.push(tr(`🎯 <b>관통</b> ${m.pierce}명`, `🎯 <b>Pierce</b> ${m.pierce} enemies`));
+  if (m.cleave) rows.push(tr(`🌀 <b>회전베기</b>: 사거리 안 전부 타격`, `🌀 <b>Whirlwind</b>: hits everything in range`));
+  if (m.healOnKill) rows.push(tr(`💚 처치 시 성 회복 <b>+${m.healOnKill}</b>`, `💚 Heals the castle <b>+${m.healOnKill}</b> per kill`));
   /* 수학을 빨리 풀어 얻은 힘 — 어디서 온 공격력인지 보여야 다음에도 서두를 이유가 된다 */
-  if (hero.spark > 0) rows.push(`⚡ <b>빠른 풀이 +${Math.round(hero.spark * 100)}%</b> (수학을 빨리 맞혀 얻은 힘)`);
+  if (hero.spark > 0) rows.push(tr(`⚡ <b>빠른 풀이 +${Math.round(hero.spark * 100)}%</b> (수학을 빨리 맞혀 얻은 힘)`,
+    `⚡ <b>Quick solve +${Math.round(hero.spark * 100)}%</b> (power from answering fast)`));
 
   let ability = '';
   const MA = hero.tier >= 4 ? D.MYTHIC_ABILITIES[hero.cls] : null;
@@ -55,29 +68,30 @@ export function describeHero(hero, state, preview) {
   let recipe = '';
   if (C.recipe) {
     const [a, b] = C.recipe;
-    const label = C.mythic ? '🌌 신화 조합 전용' : '✨ 조합 전용 특수 용사';
+    const label = C.mythic ? tr('🌌 신화 조합 전용', '🌌 Mythic combine only') : tr('✨ 조합 전용 특수 용사', '✨ Special hero — combine only');
     recipe = `<div class="tt-recipe">${label} (${D.CLASSES[a].emoji}+${D.CLASSES[b].emoji})</div>`;
   }
   const barPct = Math.round((m.range / D.RANGE_MAX) * 100);
   const onField = hero.padIndex >= 0;
   const cap = D.maxTierOf(hero.cls);
   const capNote = hero.tier >= cap
-    ? `🔒 최고 등급(${D.TIERS[cap].name})`
-    : `⬆ ${D.TIERS[cap].name}까지 성장 가능`;
+    ? tr(`🔒 최고 등급(${D.TIERS[cap].name})`, `🔒 Top rank (${D.TIERS[cap].name})`)
+    : tr(`⬆ ${D.TIERS[cap].name}까지 성장 가능`, `⬆ Can grow to ${D.TIERS[cap].name}`);
   const foot = preview
-    ? '🔮 조합하면 이렇게 나와요 (미리보기)'
-    : `${onField ? '배치됨 · 발판 클릭으로 이동(다른 용사면 교환) · 우클릭 회수' : '벤치 · 발판을 눌러 배치(찬 자리면 교환)'} · ${capNote}`;
+    ? tr('🔮 조합하면 이렇게 나와요 (미리보기)', '🔮 Combining gives this (preview)')
+    : `${onField ? tr('배치됨 · 발판 클릭으로 이동(다른 용사면 교환) · 우클릭 회수', 'Placed · tap a pad to move (swap if taken) · right-click to recall')
+      : tr('벤치 · 발판을 눌러 배치(찬 자리면 교환)', 'Bench · tap a pad to place (swap if taken)')} · ${capNote}`;
 
   return `
     <div class="tt-head">
-      ${preview ? '<span class="tt-preview">미리보기</span>' : ''}
+      ${preview ? `<span class="tt-preview">${tr('미리보기', 'Preview')}</span>` : ''}
       <span class="tt-emoji">${C.emoji}</span>
       <span class="tt-name">${C.name}</span>
       <span class="tt-tier" style="background:${T.color}">${T.name}</span>
     </div>
     <div class="tt-range">
       <span class="tt-rlabel ${rl.cls}">${rl.text}</span>
-      <span class="tt-rnum">🎯 사거리 ${m.range}</span>
+      <span class="tt-rnum">🎯 ${tr('사거리', 'Range')} ${m.range}</span>
       <div class="tt-rbar"><div class="tt-rfill ${rl.cls}" style="width:${barPct}%"></div></div>
     </div>
     <div class="tt-rows">${rows.map(r => `<div>${r}</div>`).join('')}</div>
@@ -159,7 +173,7 @@ export class UI {
     this.el.placeBar.classList.toggle('on', on);
     this.el.placeBarText.textContent = on
       ? label
-      : '🎲 용사를 소환하고, 카드를 눌러 배치하세요';
+      : tr('🎲 용사를 소환하고, 카드를 눌러 배치하세요', '🎲 Summon a hero, then tap its card to place it');
   }
 
   /* 용사를 고르면 잠깐 용사 탭으로 넘어갔다가, 선택을 풀면 원래 보던 탭으로 돌아온다 */
@@ -353,8 +367,9 @@ export class UI {
     if (this._loopN !== loop) {
       this._loopN = loop;
       el.loopChip.classList.toggle('hidden', !loop);
-      el.loopChip.textContent = loop ? `🌟${loop + 1}회차` : '';
-      el.loopChip.title = loop ? `별의 시련 ${loop + 1}회차 — 몬스터 체력 ×${D.loopHpMul(loop).toFixed(2)}` : '';
+      el.loopChip.textContent = loop ? tr(`🌟${loop + 1}회차`, ` 🌟Run ${loop + 1}`) : '';
+      el.loopChip.title = loop ? tr(`별의 시련 ${loop + 1}회차 — 몬스터 체력 ×${D.loopHpMul(loop).toFixed(2)}`,
+        `Trial of Stars, run ${loop + 1} — monster HP ×${D.loopHpMul(loop).toFixed(2)}`) : '';
     }
     el.shards.textContent = shards;
     el.bestWave.textContent = best || '-';
@@ -368,9 +383,10 @@ export class UI {
     el.summonBtn.disabled = !canPay || benchFull || state.phase === 'over';
     el.summonBtn.classList.toggle('lack', !canPay && !benchFull);
     el.summonBtn.textContent = benchFull
-      ? '🧺 벤치가 가득 찼어요 — 배치하거나 팔아요'
-      : canPay ? `🎲 용사 소환 (💰 ${D.SUMMON_COST} · S)`
-        : `💰${D.SUMMON_COST - state.gold} 더 모으면 소환! (💰${D.SUMMON_COST} 필요 · 지금 💰${state.gold})`;
+      ? tr('🧺 벤치가 가득 찼어요 — 배치하거나 팔아요', '🧺 The bench is full — place or sell a hero')
+      : canPay ? tr(`🎲 용사 소환 (💰 ${D.SUMMON_COST} · S)`, `🎲 Summon hero (💰 ${D.SUMMON_COST} · S)`)
+        : tr(`💰${D.SUMMON_COST - state.gold} 더 모으면 소환! (💰${D.SUMMON_COST} 필요 · 지금 💰${state.gold})`,
+          `💰${D.SUMMON_COST - state.gold} more to summon! (need 💰${D.SUMMON_COST} · have 💰${state.gold})`);
 
   }
 
@@ -379,14 +395,15 @@ export class UI {
     if (state.phase === 'prep') {
       /* 주간 도전은 끝이 정해져 있다 — 몇 웨이브 남았는지 늘 보이게 */
       const of = state.challenge ? `/${state.challenge.endWave}` : '';
-      el.waveBtn.textContent = `▶ ${state.challenge ? '📅 ' : ''}${state.wave}${of}웨이브 시작!${D.isBossWave(state.wave) ? ' 🐉' : ''} (Space)`;
+      el.waveBtn.textContent = tr(`▶ ${state.challenge ? '📅 ' : ''}${state.wave}${of}웨이브 시작!`,
+        `▶ ${state.challenge ? '📅 ' : ''}Start wave ${state.wave}${of}!`) + `${D.isBossWave(state.wave) ? ' 🐉' : ''} (Space)`;
       el.waveBtn.classList.remove('hidden');
       el.waveInfo.classList.add('hidden');
     } else if (state.phase === 'wave') {
       el.waveBtn.classList.add('hidden');
       el.wavePreview.classList.add('hidden');
       el.waveInfo.classList.remove('hidden');
-      el.remainN.textContent = `남은 몬스터 ${E.remainingEnemies(state)}`;
+      el.remainN.textContent = tr(`남은 몬스터 ${E.remainingEnemies(state)}`, `${E.remainingEnemies(state)} left`);
       this.setLanePressure(state);
     } else {
       el.waveBtn.classList.add('hidden');
@@ -424,7 +441,7 @@ export class UI {
       if (this._comboCount !== count || this._comboMul !== mul) {
         this._comboCount = count;
         this._comboMul = mul;
-        el.textContent = mul > 1 ? `🔥 콤보 ${count} · 골드 ${mul}배!` : `🔥 콤보 ${count}`;
+        el.textContent = mul > 1 ? tr(`🔥 콤보 ${count} · 골드 ${mul}배!`, `🔥 Combo ${count} · gold ×${mul}!`) : tr(`🔥 콤보 ${count}`, `🔥 Combo ${count}`);
         el.classList.remove('hidden');
         el.classList.toggle('boost', mul > 1);
         /* 배율이 올라가는 순간에만 튀어오르게 */
@@ -449,7 +466,7 @@ export class UI {
   renderBench(state, selId, sell = null) {
     const el = this.el.bench;
     if (!state.bench.length) {
-      el.innerHTML = '<div class="empty-msg">벤치가 비어 있어요.<br>용사를 소환해 보세요!</div>';
+      el.innerHTML = `<div class="empty-msg">${tr('벤치가 비어 있어요.<br>용사를 소환해 보세요!', 'The bench is empty.<br>Try summoning a hero!')}</div>`;
       this.el.benchHint.classList.add('hidden');
       return;
     }
@@ -468,7 +485,7 @@ export class UI {
         m.block ? '<span class="bdg">🛡️</span>' : '',
         m.splash ? '<span class="bdg">✹</span>' : '',
         /* 빨리 푼 문제로 태어난 용사 — 카드에서 바로 알아보게 */
-        hero.spark > 0 ? '<span class="bdg spark" title="빠른 풀이 +' + Math.round(hero.spark * 100) + '%">⚡</span>' : '',
+        hero.spark > 0 ? `<span class="bdg spark" title="${tr('빠른 풀이', 'Quick solve')} +${Math.round(hero.spark * 100)}%">⚡</span>` : '',
       ].join('');
       d.innerHTML =
         `<div class="em">${C.emoji}${badges ? `<span class="bdgs">${badges}</span>` : ''}</div>` +
@@ -491,7 +508,7 @@ export class UI {
   /* 판매 모드 바 — 고른 인원과 받을 골드를 항상 보여 준다 */
   renderSellBar(state, on, sel) {
     const el = this.el;
-    el.sellModeBtn.textContent = on ? '✕ 판매 끝내기 (Esc)' : '💰 여러 명 판매';
+    el.sellModeBtn.textContent = on ? tr('✕ 판매 끝내기 (Esc)', '✕ Stop selling (Esc)') : tr('💰 여러 명 판매', '💰 Sell several');
     el.sellModeBtn.classList.toggle('on', on);
     el.sellInfo.classList.toggle('hidden', !on);
     el.sellAllBtn.classList.toggle('hidden', !on);
@@ -500,11 +517,11 @@ export class UI {
     const picked = state.bench.filter(h => sel.has(h.id));
     const total = picked.reduce((s, h) => s + D.sellPrice(h.tier), 0);
     el.sellInfo.textContent = picked.length
-      ? `${picked.length}명 선택 · 💰${total}`
-      : '카드를 눌러 골라요';
+      ? tr(`${picked.length}명 선택 · 💰${total}`, `${picked.length} picked · 💰${total}`)
+      : tr('카드를 눌러 골라요', 'Tap cards to pick');
     const allPicked = state.bench.length > 0 && picked.length === state.bench.length;
-    el.sellAllBtn.textContent = allPicked ? '전체 해제' : '전체 선택';
-    el.sellGoBtn.textContent = picked.length ? `💰${total} 받고 팔기` : '팔기';
+    el.sellAllBtn.textContent = allPicked ? tr('전체 해제', 'Clear all') : tr('전체 선택', 'Select all');
+    el.sellGoBtn.textContent = picked.length ? tr(`💰${total} 받고 팔기`, `Sell for 💰${total}`) : tr('팔기', 'Sell');
     el.sellGoBtn.disabled = !picked.length;
   }
 
@@ -534,7 +551,7 @@ export class UI {
     /* 포기했거나 세 번 틀린 조합은 "지금 바로"에서 빠진다 — 눌러도 안 되는 버튼을 위에 두면 안 된다 */
     const ready = combos.filter(c => c.affordable && !c.locked);
     if (ready.length) {
-      html += `<div class="combine-now"><div class="now-title">⚡ 지금 바로 조합!</div>`;
+      html += `<div class="combine-now"><div class="now-title">${tr('⚡ 지금 바로 조합!', '⚡ Ready to combine!')}</div>`;
       for (const c of ready) {
         const R = D.CLASSES[c.result];
         const what = c.kind === 'rankup'
@@ -553,18 +570,23 @@ export class UI {
     }
 
     /* 규칙을 화면에 못 박아 둔다 — 헷갈리면 조합을 안 하게 된다 */
-    html += `<div class="combine-rule">
+    html += `<div class="combine-rule">${tr(`
       <b>규칙</b> 조합은 <b>같은 등급 2명</b>끼리만! ① 같은 직업 = 등급 UP ② 다른 직업 = 새 직업(등급 UP)<br>
       <b>모든 직업이 신화까지</b> 올라요 — 전설 2명이면 신화! 그중에서도 ⚡😇🌌 신화 용사가 최강<br>
       <b>⭐ 표시</b> = 그 조합에서 나올 <b>수학 문제 난이도</b>. 센 용사일수록 문제도 세요!<br>
-      문제 난이도는 관문마다 <b>조금씩 흔들려요</b> (🟢순한 · 🔵보통 · 🔴센) — 센 문제가 나올수록 환급이 커요
+      문제 난이도는 관문마다 <b>조금씩 흔들려요</b> (🟢순한 · 🔵보통 · 🔴센) — 센 문제가 나올수록 환급이 커요`, `
+      <b>Rule</b> combine only <b>2 heroes of the same rank</b>! ① Same class = rank UP ② Different classes = a new class (rank UP)<br>
+      <b>Every class can reach Mythic</b> — two Legendaries make a Mythic! The ⚡😇🌌 Mythic heroes are the strongest<br>
+      <b>⭐ marks</b> = the <b>math difficulty</b> that combine will ask. Stronger heroes, harder problems!<br>
+      Difficulty <b>wobbles a little</b> at each gate (🟢gentle · 🔵normal · 🔴tough) — tougher problems refund more`)}
     </div>`;
 
     /* 돈이 모자란 줄이 "지금 된다"처럼 보이면 안 된다.
      * 얼마가 모자란지 동전으로 적어 주고(버튼 옆), 버튼은 아예 잠근다 —
      * 눌러 봤자 토스트만 뜨는 버튼은 "되는 줄 알았는데"라는 실망만 남긴다. */
     const shortBadge = (cost) => state.gold >= cost ? ''
-      : `<span class="gshort" title="골드가 💰${cost - state.gold} 모자라요 (필요 💰${cost} · 지금 💰${state.gold})">💰${cost - state.gold} 부족</span>`;
+      : `<span class="gshort" title="${tr(`골드가 💰${cost - state.gold} 모자라요 (필요 💰${cost} · 지금 💰${state.gold})`,
+          `💰${cost - state.gold} short (need 💰${cost} · have 💰${state.gold})`)}">💰${cost - state.gold} ${tr('부족', 'short')}</span>`;
 
     /* 조합 난이도 = 카드 3장의 한가운데. 누르기 전에 미리 보여 준다.
      * 적응형 보정까지 얹어야 미리보기와 실제 관문이 어긋나지 않는다. */
@@ -574,22 +596,25 @@ export class UI {
       const lv = Math.max(1, Math.min(5, raw + adapt));
       const L = D.MATH_LEVELS[lv];
       const [lo, , hi] = D.cardLevels(lv);
-      return `<span class="mlv" style="background:${L.color}" title="수학 난이도: ${L.name} — 룰렛으로 ${D.MATH_LEVELS[lo].name}~${D.MATH_LEVELS[hi].name} 중 하나가 걸려요">${L.stars}</span>`;
+      return `<span class="mlv" style="background:${L.color}" title="${tr(`수학 난이도: ${L.name} — 룰렛으로 ${D.MATH_LEVELS[lo].name}~${D.MATH_LEVELS[hi].name} 중 하나가 걸려요`,
+        `Math difficulty: ${L.name} — the roulette lands on one of ${D.MATH_LEVELS[lo].name}~${D.MATH_LEVELS[hi].name}`)}">${L.stars}</span>`;
     };
 
     /* ① 등급업 — 같은 용사 2명 */
     const rankups = combos.filter(c => c.kind === 'rankup');
-    html += `<div class="combine-sub">⬆ 등급업 <span class="cnt">같은 용사·같은 등급 2명 (배치된 용사도 재료 OK)</span></div>`;
+    html += tr(`<div class="combine-sub">⬆ 등급업 <span class="cnt">같은 용사·같은 등급 2명 (배치된 용사도 재료 OK)</span></div>`,
+      `<div class="combine-sub">⬆ Rank up <span class="cnt">2 of the same hero and rank (placed heroes count too)</span></div>`);
     if (!rankups.length) {
-      html += `<div class="combine-empty">같은 직업·같은 등급 용사 2명을 모아 보세요</div>`;
+      html += `<div class="combine-empty">${tr('같은 직업·같은 등급 용사 2명을 모아 보세요', 'Collect 2 heroes of the same class and rank')}</div>`;
     }
     /* 전설에서 막힌 용사가 있으면 왜 막혔는지 알려준다 */
     const capped = [...new Set([...state.bench, ...state.field]
       .filter(h => h.tier >= D.maxTierOf(h.cls) && !D.CLASSES[h.cls].mythic)
       .map(h => h.cls))];
     if (capped.length) {
-      html += `<div class="combine-empty">${capped.map(c => D.CLASSES[c].emoji).join('')} 전설은 최고 등급이에요 —
-        <b>신화</b>가 되려면 아래 <b>신화 조합</b>으로 신화 용사를 만들어야 해요</div>`;
+      html += `<div class="combine-empty">${capped.map(c => D.CLASSES[c].emoji).join('')} ${tr(`전설은 최고 등급이에요 —
+        <b>신화</b>가 되려면 아래 <b>신화 조합</b>으로 신화 용사를 만들어야 해요`,
+        `Legendary is their top rank — to reach <b>Mythic</b>, make a Mythic hero with a <b>Mythic combine</b> below`)}</div>`;
     }
     for (const c of rankups) {
       const C = D.CLASSES[c.cls];
@@ -599,7 +624,7 @@ export class UI {
         ${lvBadge(c)}${shortBadge(c.cost)}
         <button data-kind="rankup" data-cls="${c.cls}" data-tier="${c.tier}"
           class="${c.locked || !c.affordable ? 'lack' : ''}" ${c.locked || !c.affordable ? 'disabled' : ''}
-          title="${c.locked ? '이번 웨이브엔 못 해요 — 웨이브를 치르면 다시 열려요' : ''}">${c.locked ? '🔒 이번 웨이브엔 못 해요' : `⚗ ${D.TIERS[c.resultTier].name} 💰${c.cost}`}</button>
+          title="${c.locked ? tr('이번 웨이브엔 못 해요 — 웨이브를 치르면 다시 열려요', 'Not this wave — it reopens after you fight a wave') : ''}">${c.locked ? tr('🔒 이번 웨이브엔 못 해요', '🔒 Not this wave') : `⚗ ${D.TIERS[c.resultTier].name} 💰${c.cost}`}</button>
       </div>`;
     }
 
@@ -626,12 +651,14 @@ export class UI {
           right = `${c ? lvBadge(c) : ''}${shortBadge(st.cost)}<button data-kind="recipe" data-result="${r.result}"
             class="${broke ? 'lack' : ''}" ${broke ? 'disabled' : ''}>⚗ ${D.TIERS[rtier].name} 💰${st.cost}</button>`;
         } else if (st.state === 'cap') {
-          right = `<span class="cnt need">더 안 올라요 — 🌌 신화 조합으로</span>`;
+          right = `<span class="cnt need">${tr('더 안 올라요 — 🌌 신화 조합으로', 'Can\'t go higher — use a 🌌 Mythic combine')}</span>`;
         } else if (st.state === 'gap') {
           /* 두 직업 다 있는데 같은 등급 짝이 없다 — 무엇의 등급을 맞추면 되는지 알려준다 */
           const L = D.CLASSES[st.low];
-          right = `<span class="cnt need" title="조합은 같은 등급 2명끼리만 돼요 — 등급을 맞춰 주세요">
-            ⚖️ 같은 등급끼리만! ${L.emoji} ${L.name} 등급을 맞춰요</span>`;
+          right = tr(`<span class="cnt need" title="조합은 같은 등급 2명끼리만 돼요 — 등급을 맞춰 주세요">
+            ⚖️ 같은 등급끼리만! ${L.emoji} ${L.name} 등급을 맞춰요</span>`,
+            `<span class="cnt need" title="Only 2 heroes of the same rank can combine — match their ranks">
+            ⚖️ Same rank only! Raise ${L.emoji} ${L.name} to match</span>`);
         } else {
           /* 부족한 재료를 어떻게 구하는가로 버튼이 갈린다:
            *   기본 4직업 → 소환하면 나온다 · 조합으로만 나오는 직업 → 그 레시피로 보낸다 */
@@ -641,9 +668,9 @@ export class UI {
           /* 소환도 돈이 든다 — 뽑을 돈이 없으면 "뽑으러 가기"도 잠근다 */
           const canSummon = state.gold >= D.SUMMON_COST;
           right = byCombine
-            ? `<button data-goto="${need}" class="need">${N.emoji} ${N.name}부터 만들기</button>`
+            ? `<button data-goto="${need}" class="need">${tr(`${N.emoji} ${N.name}부터 만들기`, `Make ${N.emoji} ${N.name} first`)}</button>`
             : `${shortBadge(D.SUMMON_COST)}<button data-need="${need}"
-                class="need${canSummon ? '' : ' lack'}" ${canSummon ? '' : 'disabled'}>🎲 ${N.emoji} ${N.name} 뽑으러 가기</button>`;
+                class="need${canSummon ? '' : ' lack'}" ${canSummon ? '' : 'disabled'}>${tr(`🎲 ${N.emoji} ${N.name} 뽑으러 가기`, `🎲 Go summon ${N.emoji} ${N.name}`)}</button>`;
         }
 
         /* 재료 등급을 배지로 — 조합이 되는 줄은 "실제로 쓸 재료", 아니면 "보유 최고" */
@@ -653,8 +680,8 @@ export class UI {
         const ing = (cls, C, t) => {
           const have = t >= 0;
           const note = have
-            ? ` (${usedNow ? '재료로 쓸 등급' : '보유 최고'}: ${D.TIERS[t].name})`
-            : ' — 아직 없어요';
+            ? ` (${usedNow ? tr('재료로 쓸 등급', 'rank used') : tr('보유 최고', 'best owned')}: ${D.TIERS[t].name})`
+            : tr(' — 아직 없어요', ' — not yet');
           return `<span class="ing${have ? ' have' : ' lack'}" title="${C.name}${note}">${C.emoji}${have ? tierBadge(t) : '<span class="ingx">?</span>'}</span>`;
         };
         out += `<div class="combine-row recipe s-${st.state}${gen === 3 ? ' mythic' : ''}">
@@ -667,9 +694,11 @@ export class UI {
       return out;
     };
 
-    html += `<div class="combine-sub">✨ 특수 조합 <span class="cnt">서로 다른 두 직업 · 같은 등급 2명 → 등급 +1</span></div>`;
+    html += tr(`<div class="combine-sub">✨ 특수 조합 <span class="cnt">서로 다른 두 직업 · 같은 등급 2명 → 등급 +1</span></div>`,
+      `<div class="combine-sub">✨ Special combines <span class="cnt">two different classes · same rank → rank +1</span></div>`);
     html += renderRecipes(2);
-    html += `<div class="combine-sub mythic">🌌 신화 조합 <span class="cnt">특수 2종 → 신화 용사 · 재료가 <b>전설</b>이면 결과가 <b>신화</b>!</span></div>`;
+    html += tr(`<div class="combine-sub mythic">🌌 신화 조합 <span class="cnt">특수 2종 → 신화 용사 · 재료가 <b>전설</b>이면 결과가 <b>신화</b>!</span></div>`,
+      `<div class="combine-sub mythic">🌌 Mythic combines <span class="cnt">2 specials → a Mythic hero · <b>Legendary</b> ingredients give a <b>Mythic</b>!</span></div>`);
     html += renderRecipes(3);
 
     this.el.combineRows.innerHTML = html;
@@ -712,8 +741,9 @@ export class UI {
       html += `<div class="combine-row${broke ? ' broke' : ''}">
         <span>${U.emoji}</span> ${U.name}<span class="kbd">${hotkeys[key]}</span>${lvLabel}
         <span class="cdesc">${U.desc}</span>
-        ${broke ? `<span class="gshort" title="골드가 💰${cost - state.gold} 모자라요 (필요 💰${cost} · 지금 💰${state.gold})">💰${cost - state.gold} 부족</span>` : ''}
-        <button data-key="${key}" class="${broke ? 'lack' : ''}" ${disabled ? 'disabled' : ''}>${maxed ? 'MAX' : full ? '가득' : `💰${cost}`}</button>
+        ${broke ? `<span class="gshort" title="${tr(`골드가 💰${cost - state.gold} 모자라요 (필요 💰${cost} · 지금 💰${state.gold})`,
+          `💰${cost - state.gold} short (need 💰${cost} · have 💰${state.gold})`)}">💰${cost - state.gold} ${tr('부족', 'short')}</span>` : ''}
+        <button data-key="${key}" class="${broke ? 'lack' : ''}" ${disabled ? 'disabled' : ''}>${maxed ? 'MAX' : full ? tr('가득', 'Full') : `💰${cost}`}</button>
       </div>`;
     }
     /* 잔치 — 돈을 태워 랜덤 승급. 준비 단계에 한 번뿐이라 "이번엔 끝"을 분명히 보여 준다 */
@@ -723,12 +753,12 @@ export class UI {
     const fBroke = !fDone && fCands && state.gold < fCost;
     const fDisabled = fDone || !fCands || fBroke || state.phase !== 'prep';
     html += `<div class="combine-row feast${fBroke ? ' broke' : ''}">
-      <span>🎉</span> 잔치 벌이기
-      <span class="cdesc">${fDone ? '이번 준비엔 벌써 즐겼어요 — 다음 웨이브에 또!'
-        : !fCands ? '전원 신화라 승급할 용사가 없어요!'
-        : '병사들과 한바탕! 용사 하나가 <b>랜덤 승급</b>해요 (준비마다 1번)'}</span>
-      ${fBroke ? `<span class="gshort" title="골드가 💰${fCost - state.gold} 모자라요">💰${fCost - state.gold} 부족</span>` : ''}
-      <button data-key="feast" class="${fBroke ? 'lack' : ''}" ${fDisabled ? 'disabled' : ''}>${fDone ? '🎉 완료' : `💰${fCost}`}</button>
+      <span>🎉</span> ${tr('잔치 벌이기', 'Throw a feast')}
+      <span class="cdesc">${fDone ? tr('이번 준비엔 벌써 즐겼어요 — 다음 웨이브에 또!', 'Already feasted this prep — again next wave!')
+        : !fCands ? tr('전원 신화라 승급할 용사가 없어요!', 'Everyone is Mythic — nobody left to promote!')
+        : tr('병사들과 한바탕! 용사 하나가 <b>랜덤 승급</b>해요 (준비마다 1번)', 'A party with the troops! One hero gets a <b>random promotion</b> (once per prep)')}</span>
+      ${fBroke ? `<span class="gshort" title="${tr(`골드가 💰${fCost - state.gold} 모자라요`, `💰${fCost - state.gold} short`)}">💰${fCost - state.gold} ${tr('부족', 'short')}</span>` : ''}
+      <button data-key="feast" class="${fBroke ? 'lack' : ''}" ${fDisabled ? 'disabled' : ''}>${fDone ? tr('🎉 완료', '🎉 Done') : `💰${fCost}`}</button>
     </div>`;
     this.el.castleRows.innerHTML = html;
     this.el.castleRows.querySelectorAll('button').forEach(b => {
@@ -744,8 +774,8 @@ export class UI {
     /* 탭 안에 있으므로 패널 자체는 숨기지 않는다 — 고른 용사가 없으면 안내만 띄운다 */
     if (!hero) {
       el.heroDot.classList.add('hidden');
-      el.hpTitle.textContent = '🧍 선택한 용사';
-      el.hpInfo.innerHTML = '<div class="empty-msg">전장의 용사나 벤치 카드를 클릭하면<br>자세한 정보가 여기 나와요.</div>';
+      el.hpTitle.textContent = tr('🧍 선택한 용사', '🧍 Selected hero');
+      el.hpInfo.innerHTML = `<div class="empty-msg">${tr('전장의 용사나 벤치 카드를 클릭하면<br>자세한 정보가 여기 나와요.', 'Tap a hero on the field or a bench card<br>to see the details here.')}</div>`;
       el.moveHint.classList.add('hidden');
       el.recallBtn.classList.add('hidden');
       el.sellBtn.classList.add('hidden');
@@ -755,11 +785,11 @@ export class UI {
     if (this._tab !== 'hero') el.heroDot.classList.remove('hidden');
     const C = D.CLASSES[hero.cls], T = D.TIERS[hero.tier];
     const onField = hero.padIndex >= 0;
-    el.hpTitle.textContent = onField ? '🧍 선택한 용사 (배치됨)' : '🧍 선택한 용사 (벤치)';
+    el.hpTitle.textContent = onField ? tr('🧍 선택한 용사 (배치됨)', '🧍 Selected hero (placed)') : tr('🧍 선택한 용사 (벤치)', '🧍 Selected hero (bench)');
     el.hpInfo.innerHTML = describeHero(hero, state);
-    el.recallBtn.textContent = '↩ 회수 (R / 우클릭)';
+    el.recallBtn.textContent = tr('↩ 회수 (R / 우클릭)', '↩ Recall (R / right-click)');
     el.recallBtn.classList.toggle('hidden', !onField);
-    el.sellBtn.textContent = `💰 판매 +${D.sellPrice(hero.tier)} (X)`;
+    el.sellBtn.textContent = tr(`💰 판매 +${D.sellPrice(hero.tier)} (X)`, `💰 Sell +${D.sellPrice(hero.tier)} (X)`);
     el.moveHint.classList.toggle('hidden', !onField);
   }
 
@@ -798,9 +828,10 @@ export class UI {
      * 말없이 체력만 올리면 "왜 갑자기 안 죽지?"가 되고, 그건 버그처럼 느껴진다. */
     const press = E.mythicCount(state);
     const warn = press > 0
-      ? `<span class="wchip myth" title="신화 용사 ${press}명 — 몬스터 체력 +${Math.round((D.mythicHpMul(press) - 1) * 100)}% · 골드 +${Math.round((D.mythicGoldMul(press) - 1) * 100)}%">🌌 체력 +${Math.round((D.mythicHpMul(press) - 1) * 100)}% · 💰 +${Math.round((D.mythicGoldMul(press) - 1) * 100)}%</span>`
+      ? `<span class="wchip myth" title="${tr(`신화 용사 ${press}명 — 몬스터 체력 +${Math.round((D.mythicHpMul(press) - 1) * 100)}% · 골드 +${Math.round((D.mythicGoldMul(press) - 1) * 100)}%`,
+          `${press} Mythic hero${press === 1 ? '' : 'es'} — monster HP +${Math.round((D.mythicHpMul(press) - 1) * 100)}% · gold +${Math.round((D.mythicGoldMul(press) - 1) * 100)}%`)}">🌌 ${tr('체력', 'HP')} +${Math.round((D.mythicHpMul(press) - 1) * 100)}% · 💰 +${Math.round((D.mythicGoldMul(press) - 1) * 100)}%</span>`
       : '';
-    el.innerHTML = `<span class="wlabel">다음 웨이브</span>${chips}${warn}`;
+    el.innerHTML = `<span class="wlabel">${tr('다음 웨이브', 'Next wave')}</span>${chips}${warn}`;
     el.classList.remove('hidden');
   }
 
@@ -824,7 +855,8 @@ export class UI {
   bossWarn(tier, name, emoji) {
     const el = this.el.bossWarnBanner;
     const great = tier === 'great';
-    el.textContent = great ? `⚠️ 대보스 ${emoji} ${name} 접근!!` : `⚠️ 중간보스 ${emoji} ${name} 접근!`;
+    el.textContent = great ? tr(`⚠️ 대보스 ${emoji} ${name} 접근!!`, `⚠️ Great boss ${emoji} ${name} approaching!!`)
+      : tr(`⚠️ 중간보스 ${emoji} ${name} 접근!`, `⚠️ Mid-boss ${emoji} ${name} approaching!`);
     el.classList.toggle('great', great);
     el.classList.remove('hidden');
     clearTimeout(this._warnT);
@@ -840,7 +872,7 @@ export class UI {
   showBossBanner(tier, name, emoji) {
     const el = this.el.bossBanner;
     const great = tier === 'great';
-    el.textContent = great ? `${emoji} ${name} 등장!!` : `${emoji} ${name} 등장!`;
+    el.textContent = great ? tr(`${emoji} ${name} 등장!!`, `${emoji} ${name} appears!!`) : tr(`${emoji} ${name} 등장!`, `${emoji} ${name} appears!`);
     el.classList.toggle('mid', !great);
     el.classList.remove('hidden');
     clearTimeout(this._bossT);
@@ -848,7 +880,7 @@ export class UI {
   }
   showEnrage(name) {
     const el = this.el.bossBanner;
-    el.textContent = `🔥 ${name} 분노!! 더 빨라졌어요!`;
+    el.textContent = tr(`🔥 ${name} 분노!! 더 빨라졌어요!`, `🔥 ${name} is enraged!! Faster now!`);
     el.classList.remove('mid');
     el.classList.remove('hidden');
     clearTimeout(this._bossT);
@@ -872,7 +904,7 @@ export class UI {
       html += `<div class="meta-row">
         <span class="memoji">${M.emoji}</span>
         <div class="minfo"><b>${M.name}</b> <span class="cnt">Lv ${lv}/${M.max}</span><br>
-        <span class="cdesc">레벨당 ${M.per}</span></div>
+        <span class="cdesc">${tr('레벨당', 'Per level:')} ${M.per}</span></div>
         <button data-key="${key}" ${maxed || shards < cost ? 'disabled' : ''}>${maxed ? 'MAX' : `✨${cost}`}</button>
       </div>`;
     }
@@ -908,8 +940,10 @@ export class UI {
 
   _bookHeroes(d) {
     const filled = Object.keys(d.codex.heroes).filter(k => d.codex.heroes[k] > 0).length;
-    let html = `<div class="book-progress">채운 칸 <b>${filled}</b> / ${D.CODEX_HERO_CELLS}
-      <span class="cnt">용사를 만들면 칸이 채워져요 — 소환·조합·잔치 모두!</span></div>`;
+    let html = tr(`<div class="book-progress">채운 칸 <b>${filled}</b> / ${D.CODEX_HERO_CELLS}
+      <span class="cnt">용사를 만들면 칸이 채워져요 — 소환·조합·잔치 모두!</span></div>`,
+      `<div class="book-progress">Cells filled <b>${filled}</b> / ${D.CODEX_HERO_CELLS}
+      <span class="cnt">Making a hero fills a cell — summons, combines and feasts all count!</span></div>`);
     for (const cls of D.CLASS_KEYS) {
       const C = D.CLASSES[cls];
       const min = D.minTierOf(cls);
@@ -918,11 +952,11 @@ export class UI {
       for (let t = min; t <= D.MAX_TIER; t++) {
         const n = d.codex.heroes[`${cls}:${t}`] || 0;
         cells += n > 0
-          ? `<span class="bkcell on" style="background:${D.TIERS[t].color}" title="${D.TIERS[t].name} ${C.name} — ${n}번 만들었어요">${D.TIERS[t].name[0]}</span>`
-          : `<span class="bkcell" title="${D.TIERS[t].name} ${C.name} — 아직 못 만들었어요">?</span>`;
+          ? `<span class="bkcell on" style="background:${D.TIERS[t].color}" title="${D.TIERS[t].name} ${C.name} — ${tr(`${n}번 만들었어요`, `made ${n}×`)}">${D.TIERS[t].name[0]}</span>`
+          : `<span class="bkcell" title="${D.TIERS[t].name} ${C.name} — ${tr('아직 못 만들었어요', 'not made yet')}">?</span>`;
       }
-      const tag = C.mythic ? '<span class="bktag mythic">신화</span>'
-        : C.special ? '<span class="bktag sp">특수</span>' : '';
+      const tag = C.mythic ? `<span class="bktag mythic">${tr('신화', 'Mythic')}</span>`
+        : C.special ? `<span class="bktag sp">${tr('특수', 'Special')}</span>` : '';
       html += `<div class="book-row${known ? '' : ' unknown'}">
         <span class="bkemoji">${known ? C.emoji : '❓'}</span>
         <span class="bkname">${known ? C.name : '???'}${tag}</span>
@@ -935,28 +969,32 @@ export class UI {
   _bookEnemies(d) {
     const types = Object.keys(D.ENEMY_TYPES);
     const met = types.filter(t => (d.codex.kills[t] || 0) > 0).length;
-    let html = `<div class="book-progress">물리친 종류 <b>${met}</b> / ${types.length}
-      <span class="cnt">한 번이라도 물리치면 도감에 실려요</span></div>`;
+    let html = tr(`<div class="book-progress">물리친 종류 <b>${met}</b> / ${types.length}
+      <span class="cnt">한 번이라도 물리치면 도감에 실려요</span></div>`,
+      `<div class="book-progress">Kinds defeated <b>${met}</b> / ${types.length}
+      <span class="cnt">Defeat one even once and it joins the codex</span></div>`);
     for (const t of types) {
       const E2 = D.ENEMY_TYPES[t];
       const n = d.codex.kills[t] || 0;
-      const tag = E2.boss ? '<span class="bktag boss">대보스</span>'
-        : E2.midBoss ? '<span class="bktag mid">중간보스</span>' : '';
+      const tag = E2.boss ? `<span class="bktag boss">${tr('대보스', 'Great boss')}</span>`
+        : E2.midBoss ? `<span class="bktag mid">${tr('중간보스', 'Mid-boss')}</span>` : '';
       html += n > 0
         ? `<div class="book-row"><span class="bkemoji">${E2.emoji}</span>
             <span class="bkname">${E2.name}${tag}</span>
-            <span class="bkkills">⚔️ ${n.toLocaleString()}마리</span></div>`
+            <span class="bkkills">⚔️ ${n.toLocaleString()}${tr('마리', '')}</span></div>`
         : `<div class="book-row unknown"><span class="bkemoji">❓</span>
             <span class="bkname">???${tag}</span>
-            <span class="bkkills">아직 못 만났어요</span></div>`;
+            <span class="bkkills">${tr('아직 못 만났어요', 'Not met yet')}</span></div>`;
     }
     return html;
   }
 
   _bookAch(d) {
     const done = D.ACHIEVEMENTS.filter(a => d.earned[a.key]).length;
-    let html = `<div class="book-progress">달성 <b>${done}</b> / ${D.ACHIEVEMENTS.length}
-      <span class="cnt">달성하면 ✨별조각을 받아요 — 🪞 표시는 옷장이 열려요!</span></div>`;
+    let html = tr(`<div class="book-progress">달성 <b>${done}</b> / ${D.ACHIEVEMENTS.length}
+      <span class="cnt">달성하면 ✨별조각을 받아요 — 🪞 표시는 옷장이 열려요!</span></div>`,
+      `<div class="book-progress">Earned <b>${done}</b> / ${D.ACHIEVEMENTS.length}
+      <span class="cnt">Each one gives ✨ star shards — 🪞 ones unlock closet items!</span></div>`);
     for (const a of D.ACHIEVEMENTS) {
       const got = !!d.earned[a.key];
       const wardrobe = a.unlocks
@@ -965,7 +1003,7 @@ export class UI {
       html += `<div class="book-row ach${got ? ' done' : ''}">
         <span class="bkemoji">${a.emoji}</span>
         <div class="bkach">
-          <div class="bkname">${a.name} ${got ? '<span class="bkdone">✓ 달성!</span>' : ''}</div>
+          <div class="bkname">${a.name} ${got ? `<span class="bkdone">${tr('✓ 달성!', '✓ Earned!')}</span>` : ''}</div>
           <div class="bkdesc">${a.desc}</div>
         </div>
         <span class="bkreward">✨${a.shards}${wardrobe}</span>
@@ -979,24 +1017,25 @@ export class UI {
     const rate = m.total ? Math.round((m.correct / m.total) * 100) : 0;
     const cleanRate = m.total ? Math.round((m.clean / m.total) * 100) : 0;
     let html = `<div class="mathsum">
-      <div class="msbox"><b>${m.total.toLocaleString()}</b><span>푼 문제</span></div>
-      <div class="msbox"><b>${rate}%</b><span>정답률</span></div>
-      <div class="msbox"><b>${cleanRate}%</b><span>한 번에!</span></div>
+      <div class="msbox"><b>${m.total.toLocaleString()}</b><span>${tr('푼 문제', 'Solved')}</span></div>
+      <div class="msbox"><b>${rate}%</b><span>${tr('정답률', 'Correct')}</span></div>
+      <div class="msbox"><b>${cleanRate}%</b><span>${tr('한 번에!', 'First try!')}</span></div>
     </div>`;
     const rows = Object.entries(m.types).sort((a, b) => b[1].t - a[1].t);
     if (!rows.length) {
-      html += `<div class="combine-empty">아직 기록이 없어요 — 조합할 때 수학 문제를 풀면 쌓여요!</div>`;
+      html += `<div class="combine-empty">${tr('아직 기록이 없어요 — 조합할 때 수학 문제를 풀면 쌓여요!', 'No records yet — they build up as you solve problems while combining!')}</div>`;
       return html;
     }
-    html += `<div class="book-progress">유형별 기록 <span class="cnt">많이 푼 순서 · 막대 = 정답률</span></div>`;
+    html += tr(`<div class="book-progress">유형별 기록 <span class="cnt">많이 푼 순서 · 막대 = 정답률</span></div>`,
+      `<div class="book-progress">By problem type <span class="cnt">most solved first · bar = accuracy</span></div>`);
     for (const [key, v] of rows.slice(0, 30)) {
       const [g, label] = key.split('|');
       const acc = v.t ? Math.round((v.c / v.t) * 100) : 0;
-      html += `<div class="mathrow" title="${v.t}문제 · 정답 ${v.c} · 한 번에 ${v.cl}">
-        <span class="mrgrade">${g}학년</span>
-        <span class="mrname">${label}</span>
+      html += `<div class="mathrow" title="${tr(`${v.t}문제 · 정답 ${v.c} · 한 번에 ${v.cl}`, `${v.t} problems · ${v.c} correct · ${v.cl} first try`)}">
+        <span class="mrgrade">${tr(`${g}학년`, `Gr ${g}`)}</span>
+        <span class="mrname">${T_label(label)}</span>
         <span class="mrbar"><i style="width:${acc}%"></i></span>
-        <span class="mrnum">${acc}% · ${v.t}문제</span>
+        <span class="mrnum">${acc}% · ${tr(`${v.t}문제`, `${v.t}`)}</span>
       </div>`;
     }
     return html;
@@ -1012,15 +1051,19 @@ export class UI {
   showVictory({ loop, shards, state }) {
     const el = this.el;
     const run = (loop || 0) + 1;
-    el.victoryTitle.textContent = run > 1 ? `서른 번째 아침 — ${run}번째 여정` : '🌅 서른 번째 아침';
-    el.victoryStats.innerHTML =
+    el.victoryTitle.textContent = run > 1 ? tr(`서른 번째 아침 — ${run}번째 여정`, `The Thirtieth Morning — journey ${run}`) : tr('🌅 서른 번째 아침', '🌅 The Thirtieth Morning');
+    el.victoryStats.innerHTML = tr(
       `🌊 <b>30웨이브</b>를 지켜냈어요! (${D.DIFFICULTIES[state.difficulty].name}${run > 1 ? ` · ${run}회차` : ''})<br>
        👾 물리친 몬스터 <b>${state.kills}</b> · 🌌 신화 <b>${state.mythicsMade}</b> ·
        🧮 수학 <b>${state.solved}문제 중 ${state.correct}개</b><br>
-       🌠 별지기 <b>Lv ${state.champ ? state.champ.level : 1}</b> — 다음 여정에도 그대로 함께해요`;
+       🌠 별지기 <b>Lv ${state.champ ? state.champ.level : 1}</b> — 다음 여정에도 그대로 함께해요`,
+      `🌊 You held all <b>30 waves</b>! (${D.DIFFICULTIES[state.difficulty].name}${run > 1 ? ` · run ${run}` : ''})<br>
+       👾 Monsters defeated <b>${state.kills}</b> · 🌌 Mythics <b>${state.mythicsMade}</b> ·
+       🧮 Math <b>${state.correct} of ${state.solved}</b><br>
+       🌠 Starkeeper <b>Lv ${state.champ ? state.champ.level : 1}</b> — comes along on the next journey too`);
     el.victoryStats.innerHTML += this._memoryHtml(state);
-    el.victoryShards.textContent = `✨ 별조각 +${shards} 획득!`;
-    el.victoryTrialBtn.textContent = `🌟 별의 시련 — ${run + 1}회차 도전!`;
+    el.victoryShards.textContent = tr(`✨ 별조각 +${shards} 획득!`, `✨ +${shards} star shards!`);
+    el.victoryTrialBtn.textContent = tr(`🌟 별의 시련 — ${run + 1}회차 도전!`, `🌟 Trial of Stars — take on run ${run + 1}!`);
     el.victoryModal.classList.remove('hidden');
     setTimeout(() => el.victoryContinueBtn.focus(), 30);
   }
@@ -1031,7 +1074,7 @@ export class UI {
    * 매 프레임 불리므로 "값이 바뀔 때만" DOM을 만진다 (comboChip과 같은 규칙). */
   setChampFace(url) {
     if (!url) return;                      // 초상 생성 실패 → 이모지 그대로
-    this.el.champFace.innerHTML = `<img src="${url}" alt="별지기 루나">`;
+    this.el.champFace.innerHTML = `<img src="${url}" alt="${tr('별지기', 'Starkeeper')}">`;
   }
   updateChampChip(state) {
     const c = state.champ;
@@ -1081,8 +1124,8 @@ export class UI {
       el.ultBtn.disabled = !wave || c.ko || c.ult < 1;
       el.ultBtn.classList.toggle('full', c.ult >= 1 && !c.ko);
       el.ultBtn.title = c.ult >= 1
-        ? '은하수 — 지금이에요! 모든 적을 때리고 얼려요 (E)'
-        : `은하수 — 충전 ${ultPct}% (처치할수록 차요)`;
+        ? tr('은하수 — 지금이에요! 모든 적을 때리고 얼려요 (E)', 'Milky Way — now! Hits and freezes every enemy (E)')
+        : tr(`은하수 — 충전 ${ultPct}% (처치할수록 차요)`, `Milky Way — ${ultPct}% charged (kills fill it)`);
     }
     if (this._chSp !== c.sp) {
       this._chSp = c.sp;
@@ -1113,7 +1156,7 @@ export class UI {
           <div class="sinfo">
             <div class="sname">${SK.name} <span class="spips">${pips}</span></div>
             <div class="sper">${maxed ? 'MAX! ' : ''}${SK.per}</div>
-            ${locked ? `<div class="slock">🔒 ${B.name}에 ${SK.need}포인트 필요 (지금 ${spent})</div>` : ''}
+            ${locked ? `<div class="slock">${tr(`🔒 ${B.name}에 ${SK.need}포인트 필요 (지금 ${spent})`, `🔒 Needs ${SK.need} points in ${B.name} (now ${spent})`)}</div>` : ''}
           </div>
         </button>`;
       }
@@ -1131,7 +1174,7 @@ export class UI {
   /* ---------- 별지기의 옷장 ---------- */
   setChampName(name) {
     this.el.champName.textContent = name;
-    this.el.skillTitle.textContent = `✨ ${name}의 별자리`;
+    this.el.skillTitle.textContent = tr(`✨ ${name}의 별자리`, `✨ ${name}'s Constellation`);
   }
   /* isLocked(axis, key) → 잠근 업적 정의 또는 falsy. 잠긴 옷은 업적 이름을 알려 주며 잠긴 채 보여 준다 —
    * 숨기면 "열 게 있다"는 것 자체를 모른다. */
@@ -1146,7 +1189,7 @@ export class UI {
           ? `<span class="clswatch" style="background:#${O.color.toString(16).padStart(6, '0')}"></span>` : '';
         html += lock
           ? `<button class="clopt locked" disabled
-              title="업적 [${lock.emoji} ${lock.name}]을 달성하면 열려요 — ${lock.desc}">${sw}🔒 ${O.name}</button>`
+              title="${tr(`업적 [${lock.emoji} ${lock.name}]을 달성하면 열려요 — ${lock.desc}`, `Unlocks with the achievement [${lock.emoji} ${lock.name}] — ${lock.desc}`)}">${sw}🔒 ${O.name}</button>`
           : `<button class="clopt${look[axis] === key ? ' on' : ''}" data-axis="${axis}" data-key="${key}">${sw}${O.name}</button>`;
       }
       html += `</div></div>`;
@@ -1158,7 +1201,7 @@ export class UI {
   }
   setClosetPreview(url) {
     this.el.closetPreview.innerHTML = url
-      ? `<img src="${url}" alt="미리보기">`
+      ? `<img src="${url}" alt="${tr('미리보기', 'Preview')}">`
       : '<span class="closet-emoji">🌠</span>';
   }
   readClosetName() { return this.el.closetName.value; }
@@ -1171,9 +1214,9 @@ export class UI {
   setDemoMode(on, profile) {
     this.el.demoBar.classList.toggle('hidden', !on);
     this.el.demoBtn.classList.toggle('on', !!on);
-    this.el.demoBtn.textContent = on ? '⏹ 데모 끝' : '🎬 데모';
+    this.el.demoBtn.textContent = on ? tr('⏹ 데모 끝', '⏹ End demo') : tr('🎬 데모', '🎬 Demo');
     document.body.classList.toggle('demo-on', !!on);
-    if (on && profile) this.setDemoCaption(`🎬 ${profile} 플레이어가 대신 플레이합니다`);
+    if (on && profile) this.setDemoCaption(tr(`🎬 ${profile} 플레이어가 대신 플레이합니다`, `🎬 A ${profileEn(profile)} player is playing for you`));
   }
   setDemoCaption(text) {
     const el = this.el.demoCaption;
@@ -1237,9 +1280,11 @@ export class UI {
     const heroes = (Array.isArray(save.bench) ? save.bench.length : 0)
       + (Array.isArray(save.field) ? save.field.length : 0);
     const diff = D.DIFFICULTIES[save.difficulty];
-    el.continueInfo.innerHTML =
-      `지난 모험이 자동 저장돼 있어요<br><b>${save.wave}웨이브</b> · ${diff ? diff.emoji + ' ' + diff.name : '⚔️ 보통'} 난이도 · 🧍 용사 ${heroes}명`;
-    el.continueBtn.textContent = `⏩ 이어하기 — ${save.wave}웨이브부터 (Enter)`;
+    const diffName = diff ? diff.emoji + ' ' + diff.name : tr('⚔️ 보통', '⚔️ Normal');
+    el.continueInfo.innerHTML = tr(
+      `지난 모험이 자동 저장돼 있어요<br><b>${save.wave}웨이브</b> · ${diffName} 난이도 · 🧍 용사 ${heroes}명`,
+      `Your last adventure was autosaved<br><b>Wave ${save.wave}</b> · ${diffName} · 🧍 ${heroes} hero${heroes === 1 ? '' : 'es'}`);
+    el.continueBtn.textContent = tr(`⏩ 이어하기 — ${save.wave}웨이브부터 (Enter)`, `⏩ Continue from wave ${save.wave} (Enter)`);
     el.startModal.classList.remove('hidden');
     setTimeout(() => el.continueBtn.focus(), 30);
   }
@@ -1343,8 +1388,8 @@ export class UI {
     const title = document.createElement('div');
     title.className = 'mv-title';
     title.textContent = rows.length > 2
-      ? '✏️ 한 번에 세로로 더하고 빼 보세요'
-      : '✏️ 자리를 맞춰 계산해 보세요';
+      ? tr('✏️ 한 번에 세로로 더하고 빼 보세요', '✏️ Add and subtract in one column')
+      : tr('✏️ 자리를 맞춰 계산해 보세요', '✏️ Line up the places and work it out');
     el.append(title, grid);
     return true;
   }
@@ -1388,22 +1433,22 @@ export class UI {
     const el = this.el;
     const L = D.MATH_LEVELS[Math.max(1, Math.min(D.MAX_MATH_LV, o.lv))];
     this._answered = false;
-    el.mGrade.textContent = `${o.grade}학년`;
-    el.mDiff.textContent = `${L.stars} ${L.name}${o.label ? ` · ${o.label}` : ''}`;
+    el.mGrade.textContent = tr(`${o.grade}학년`, `Grade ${o.grade}`);
+    el.mDiff.textContent = `${L.stars} ${L.name}${o.label ? ` · ${T_label(o.label)}` : ''}`;
     el.mDiff.style.background = L.color;
     el.mSteps.classList.add('hidden');       // 한 관문 = 한 문제 (다단계 관문은 없앴다)
     /* 틀렸을 때 재도전에 얼마가 드는지 — 답을 넣기 전에 알아야 판돈이 된다.
      * 낼 수 없으면 붉게: "이번 한 번이 마지막"이라는 신호 */
     if (o.retry) {
       el.mTries.textContent = o.retry.afford
-        ? `🔁 틀리면 재도전 💰${o.retry.price}`
-        : `⚠ 틀리면 여기까지 (재도전 💰${o.retry.price} 부족)`;
+        ? tr(`🔁 틀리면 재도전 💰${o.retry.price}`, `🔁 Wrong = retry for 💰${o.retry.price}`)
+        : tr(`⚠ 틀리면 여기까지 (재도전 💰${o.retry.price} 부족)`, `⚠ Wrong ends it here (retry 💰${o.retry.price} — not enough)`);
       el.mTries.classList.remove('hidden');
       el.mTries.classList.toggle('last', !o.retry.afford);
     } else {
       el.mTries.classList.add('hidden');
     }
-    el.mStreak.textContent = `🔥 ${o.streak}연승`;
+    el.mStreak.textContent = tr(`🔥 ${o.streak}연승`, `🔥 ${o.streak} in a row`);
     el.mStreak.classList.toggle('hidden', !o.streak || o.streak < 2);
     this._writeMath(el.mProblem, o.text);
     /* 전술 문제는 판을 옮겨 적느라 길다(용사 네 명의 초당 피해 나열 등).
@@ -1422,8 +1467,8 @@ export class UI {
     /* 힌트는 두 단계 — 첫 단계는 "풀이 방법", 둘째가 "정답 실마리".
      * 어려운 문제일수록 값이 싸고, 두 번 틀리면 아예 공짜다 (mathgate.js) */
     el.mHintBtn.textContent = o.freeHint
-      ? '💡 풀이 방법 보기 (무료! · H)'
-      : `💡 풀이 방법 보기 (💰${o.hintPrice} · H)`;
+      ? tr('💡 풀이 방법 보기 (무료! · H)', '💡 How to solve it (free! · H)')
+      : tr(`💡 풀이 방법 보기 (💰${o.hintPrice} · H)`, `💡 How to solve it (💰${o.hintPrice} · H)`);
     el.mHintBtn.classList.toggle('free', !!o.freeHint);
     this.setTimer(o.time, o.time);
     /* 문제가 바뀔 때마다 카드를 한 번 튕겨 준다 — 새 문제가 왔다는 신호.
@@ -1440,8 +1485,8 @@ export class UI {
      * 재도전에 이미 돈을 썼다면 그 액수까지 적는다: 끝까지 풀면 절반이 돌아오는데
      * 지금 포기하면 전부 사라진다는 걸 버튼 위에서 보여 주는 게 가장 정직하다. */
     const lost = o.giveUp && o.giveUp.lost;
-    el.mClose.textContent = !o.canGiveUp ? '닫기 (Esc)'
-      : (lost ? `🏳 포기 (💰${lost} 날아감)` : '🏳 포기 (Esc)');
+    el.mClose.textContent = !o.canGiveUp ? tr('닫기 (Esc)', 'Close (Esc)')
+      : (lost ? tr(`🏳 포기 (💰${lost} 날아감)`, `🏳 Give up (lose 💰${lost})`) : tr('🏳 포기 (Esc)', '🏳 Give up (Esc)'));
     el.mClose.classList.toggle('giveup', !!o.canGiveUp);
     setTimeout(() => el.mInput.focus(), 30);
   }
@@ -1453,7 +1498,7 @@ export class UI {
     const sec = Math.max(0, Math.ceil(left));
     if (this._timerSec !== sec) {
       this._timerSec = sec;
-      el.mTimerText.textContent = `⏳ ${sec}초`;
+      el.mTimerText.textContent = tr(`⏳ ${sec}초`, `⏳ ${sec}s`);
     }
     const warn = ratio <= D.TIME_WARN && ratio > 0;
     if (this._timerWarn !== warn) {
@@ -1469,13 +1514,13 @@ export class UI {
     this.el.mHint.classList.remove('hidden');
     this.el.mHintBtn.disabled = !next;
     if (!next) {
-      this.el.mHintBtn.textContent = '💡 힌트 다 봤어요';
+      this.el.mHintBtn.textContent = tr('💡 힌트 다 봤어요', '💡 No more hints');
       this.el.mHintBtn.classList.remove('free');
     } else {
       /* 다음 단계가 무엇인지 밝힌다 — "정답 실마리"는 환급을 잃는 선택이라 알고 눌러야 한다 */
       this.el.mHintBtn.textContent = next.free
-        ? '🔎 정답 실마리 (무료! · H)'
-        : `🔎 정답 실마리 (💰${next.price} · H)`;
+        ? tr('🔎 정답 실마리 (무료! · H)', '🔎 Answer clue (free! · H)')
+        : tr(`🔎 정답 실마리 (💰${next.price} · H)`, `🔎 Answer clue (💰${next.price} · H)`);
     }
     this.el.mInput.focus();
   }
@@ -1514,30 +1559,39 @@ export class UI {
     const el = this.el;
     if (weekly) {
       const r = weekly.result, b = weekly.best;
-      el.overTitle.textContent = r.cleared ? `📅 주간 도전 완주! (${r.id})` : `📅 주간 도전 — ${r.wave}웨이브에서 멈췄어요`;
-      el.overMsg.textContent = (weekly.isBest ? '🏅 이번 주 내 최고 기록이에요! ' : '')
-        + `이번 주 최고: ${b.cleared ? `완주 · 성 ${b.castlePct}%` : `${b.wave}웨이브`} · 한 번에 맞힌 문제 ${b.firstTry}개 — 같은 판으로 다시 도전할 수 있어요`;
-      el.restartBtn.textContent = '🔁 같은 판으로 다시 도전 (Enter)';
+      el.overTitle.textContent = r.cleared ? tr(`📅 주간 도전 완주! (${r.id})`, `📅 Weekly challenge cleared! (${r.id})`)
+        : tr(`📅 주간 도전 — ${r.wave}웨이브에서 멈췄어요`, `📅 Weekly challenge — stopped at wave ${r.wave}`);
+      el.overMsg.textContent = (weekly.isBest ? tr('🏅 이번 주 내 최고 기록이에요! ', '🏅 Your best this week! ') : '')
+        + tr(`이번 주 최고: ${b.cleared ? `완주 · 성 ${b.castlePct}%` : `${b.wave}웨이브`} · 한 번에 맞힌 문제 ${b.firstTry}개 — 같은 판으로 다시 도전할 수 있어요`,
+          `Best this week: ${b.cleared ? `cleared · castle ${b.castlePct}%` : `wave ${b.wave}`} · ${b.firstTry} first-try answers — you can retry the same board`);
+      el.restartBtn.textContent = tr('🔁 같은 판으로 다시 도전 (Enter)', '🔁 Retry the same board (Enter)');
       el.overWeeklyBtn.classList.add('hidden');
       el.overNormalBtn.classList.remove('hidden');
     } else {
-      el.overTitle.textContent = '💥 성이 함락되었어요…';
-      el.overMsg.innerHTML = '별조각으로 <b>별의 축복</b>을 받으면 다음 도전이 쉬워져요!';
-      el.restartBtn.textContent = '🔄 처음부터 다시 도전! (Enter)';
+      el.overTitle.textContent = tr('💥 성이 함락되었어요…', '💥 The castle has fallen…');
+      el.overMsg.innerHTML = tr('별조각으로 <b>별의 축복</b>을 받으면 다음 도전이 쉬워져요!', 'Earn <b>star blessings</b> with star shards to make the next try easier!');
+      el.restartBtn.textContent = tr('🔄 처음부터 다시 도전! (Enter)', '🔄 Try again from the start! (Enter)');
       el.overWeeklyBtn.classList.remove('hidden');
       el.overNormalBtn.classList.add('hidden');
     }
     const rate = state.solved ? Math.round((state.correct / state.solved) * 100) : 0;
-    this.el.overStats.innerHTML =
+    this.el.overStats.innerHTML = tr(
       `🌊 도달한 웨이브: <b>${state.wave}웨이브</b> (${D.DIFFICULTIES[state.difficulty].name})<br>
        👾 물리친 몬스터: <b>${state.kills}마리</b>${state.midBossKills ? ` · 👿 중간보스 ${state.midBossKills}` : ''}${state.bossKills ? ` · 🐉 대보스 ${state.bossKills}` : ''}<br>
        🎲 소환 <b>${state.summons}</b> · ⚗️ 조합 <b>${state.combos}</b> · ✨ 특수 <b>${state.specialsMade}</b> · 🌌 신화 <b>${state.mythicsMade}</b><br>
        🧮 수학 문제: <b>${state.solved}문제 중 ${state.correct}개 정답 (${rate}%)</b>${state.hints ? ` · 💡 힌트 ${state.hints}회` : ''}${state.retries ? ` · 🔁 재도전 ${state.retries}회 (💰${state.retryGold})` : ''}<br>
        ${state.persisted ? `💪 포기하지 않고 끝내 푼 문제: <b>${state.persisted}개</b><br>` : ''}
        🔥 최고 연승: <b>${state.bestStreak || 0}연속</b> (한 번에 맞히기)${state.timeOuts ? ` · ⏰ 시간 초과 ${state.timeOuts}회` : ''}${state.mathShards ? `<br>🔴 센 문제를 뚫고 번 별조각: <b>✨${state.mathShards}</b>` : ''}
-       ${state.champ ? `<br>🌠 별지기: <b>Lv ${state.champ.level}</b> · 직접 처치 <b>${state.champKills || 0}</b> · ☄️ 별똥별 ${state.starCasts || 0}회${state.ultCasts ? ` · 🌌 은하수 ${state.ultCasts}회` : ''}${state.perfectWaves ? ` · 🛡️ 완벽 방어 ${state.perfectWaves}번` : ''}${state.feasts ? ` · 🎉 잔치 ${state.feasts}번` : ''}` : ''}`;
+       ${state.champ ? `<br>🌠 별지기: <b>Lv ${state.champ.level}</b> · 직접 처치 <b>${state.champKills || 0}</b> · ☄️ 별똥별 ${state.starCasts || 0}회${state.ultCasts ? ` · 🌌 은하수 ${state.ultCasts}회` : ''}${state.perfectWaves ? ` · 🛡️ 완벽 방어 ${state.perfectWaves}번` : ''}${state.feasts ? ` · 🎉 잔치 ${state.feasts}번` : ''}` : ''}`,
+      `🌊 Reached: <b>wave ${state.wave}</b> (${D.DIFFICULTIES[state.difficulty].name})<br>
+       👾 Monsters defeated: <b>${state.kills}</b>${state.midBossKills ? ` · 👿 mid-bosses ${state.midBossKills}` : ''}${state.bossKills ? ` · 🐉 great bosses ${state.bossKills}` : ''}<br>
+       🎲 Summons <b>${state.summons}</b> · ⚗️ Combines <b>${state.combos}</b> · ✨ Specials <b>${state.specialsMade}</b> · 🌌 Mythics <b>${state.mythicsMade}</b><br>
+       🧮 Math: <b>${state.correct} of ${state.solved} correct (${rate}%)</b>${state.hints ? ` · 💡 hints ${state.hints}` : ''}${state.retries ? ` · 🔁 retries ${state.retries} (💰${state.retryGold})` : ''}<br>
+       ${state.persisted ? `💪 Solved without giving up: <b>${state.persisted}</b><br>` : ''}
+       🔥 Best streak: <b>${state.bestStreak || 0} in a row</b> (first try)${state.timeOuts ? ` · ⏰ time-outs ${state.timeOuts}` : ''}${state.mathShards ? `<br>🔴 Star shards from tough problems: <b>✨${state.mathShards}</b>` : ''}
+       ${state.champ ? `<br>🌠 Starkeeper: <b>Lv ${state.champ.level}</b> · own kills <b>${state.champKills || 0}</b> · ☄️ shooting stars ${state.starCasts || 0}${state.ultCasts ? ` · 🌌 Milky Ways ${state.ultCasts}` : ''}${state.perfectWaves ? ` · 🛡️ perfect defenses ${state.perfectWaves}` : ''}${state.feasts ? ` · 🎉 feasts ${state.feasts}` : ''}` : ''}`);
     this.el.overStats.innerHTML += this._memoryHtml(state);
-    this.el.overShards.textContent = `✨ 별조각 +${state.shardsEarned} 획득!`;
+    this.el.overShards.textContent = tr(`✨ 별조각 +${state.shardsEarned} 획득!`, `✨ +${state.shardsEarned} star shards!`);
     this.el.overModal.classList.remove('hidden');
   }
   hideOver() { this.el.overModal.classList.add('hidden'); }
@@ -1549,7 +1603,7 @@ export class UI {
     const box = document.createElement('div');
     box.className = 'run-memory';
     const h = document.createElement('b');
-    h.textContent = '✨ 이번 판의 순간들';
+    h.textContent = tr('✨ 이번 판의 순간들', '✨ Moments from this run');
     box.appendChild(h);
     for (const line of lines) {
       const d = document.createElement('div');
@@ -1622,9 +1676,9 @@ export class UI {
   setSpeedLabel(s) { this.el.speedBtn.textContent = `⏩ x${s} (Q)`; }
   /* 음소거 버튼 상태 — 꺼진 건 한눈에 보이게 (아이콘 + 회색 처리) */
   setSoundLabels(sfxOff, bgmOff) {
-    this.el.sfxBtn.textContent = sfxOff ? '🔇 효과음' : '🔊 효과음';
+    this.el.sfxBtn.textContent = sfxOff ? tr('🔇 효과음', '🔇 SFX') : tr('🔊 효과음', '🔊 SFX');
     this.el.sfxBtn.classList.toggle('off', sfxOff);
-    this.el.bgmBtn.textContent = bgmOff ? '🔇 배경음' : '🎵 배경음';
+    this.el.bgmBtn.textContent = bgmOff ? tr('🔇 배경음', '🔇 Music') : tr('🎵 배경음', '🎵 Music');
     this.el.bgmBtn.classList.toggle('off', bgmOff);
   }
 
@@ -1642,25 +1696,30 @@ export class UI {
     g.fillText('🏰', 360, 150);
     g.fillStyle = '#ffd93d';
     g.font = 'bold 52px "Malgun Gothic", sans-serif';
-    g.fillText('용사 수학 디펜스', 360, 240);
+    g.fillText(tr('용사 수학 디펜스', 'Hero Math Defense'), 360, 240);
     g.fillStyle = '#ffffff';
     g.font = 'bold 88px "Malgun Gothic", sans-serif';
-    g.fillText(`${state.wave}웨이브 도달!`, 360, 400);
+    g.fillText(tr(`${state.wave}웨이브 도달!`, `Reached wave ${state.wave}!`), 360, 400);
     g.font = '34px "Malgun Gothic", sans-serif';
     g.fillStyle = '#cfe3ff';
     const rate = state.solved ? Math.round((state.correct / state.solved) * 100) : 0;
-    const lines = [
+    const lines = tr([
       `난이도: ${D.DIFFICULTIES[state.difficulty].name}`,
       `물리친 몬스터 ${state.kills}마리`,
       `수학 ${state.solved}문제 중 ${state.correct}개 정답 (${rate}%)`,
       `최고 기록 ${best}웨이브`,
-    ];
+    ], [
+      `Difficulty: ${D.DIFFICULTIES[state.difficulty].name}`,
+      `Monsters defeated: ${state.kills}`,
+      `Math: ${state.correct} of ${state.solved} correct (${rate}%)`,
+      `Best: wave ${best}`,
+    ]);
     lines.forEach((s, i) => g.fillText(s, 360, 520 + i * 60));
     g.font = '28px "Malgun Gothic", sans-serif';
     g.fillStyle = '#8fb4e8';
-    g.fillText(new Date().toLocaleDateString('ko-KR'), 360, 860);
+    g.fillText(new Date().toLocaleDateString(tr('ko-KR', 'en-US')), 360, 860);
     const a = document.createElement('a');
-    a.download = `수학디펜스_${state.wave}웨이브.png`;
+    a.download = tr(`수학디펜스_${state.wave}웨이브.png`, `hero-math-defense_wave-${state.wave}.png`);
     a.href = c.toDataURL('image/png');
     a.click();
   }

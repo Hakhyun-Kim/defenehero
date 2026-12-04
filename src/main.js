@@ -20,10 +20,15 @@ import { useAppLayout, applyAppLayout } from './app/layout.js';
 import { wantsCalm } from './app/visual-safety.js';
 import { SplashScreen } from '@capacitor/splash-screen';
 import Analytics from './analytics.js';
+import { localizeDocument } from './app/i18n-dom.js';
+import { tr, isEn, LANG_KEY } from './i18n.js';
 
 registerDucker((amt, dur) => music.duck(amt, dur));
 
 /* ---------- 초기화 ---------- */
+/* 영어면 index.html 의 고정 글자부터 바꾼다 — UI 가 요소를 붙잡기 전에 해야
+ * 칸째 바꾼 요소(웨이브 칸 등)를 새 노드로 잡는다. */
+localizeDocument();
 const ui = new UI();
 Analytics.init();
 if (typeof window !== 'undefined') {
@@ -157,10 +162,10 @@ function checkAchievements() {
     markDirty();
     store.shards = store.shards + a.shards;
     SFX.shard();
-    ui.toast(`🏅 업적 달성! [${a.emoji} ${a.name}] ✨별조각 +${a.shards}`, 'good');
+    ui.toast(tr(`🏅 업적 달성! [${a.emoji} ${a.name}] ✨별조각 +${a.shards}`, `🏅 Achievement! [${a.emoji} ${a.name}] ✨ +${a.shards} star shards`), 'good');
     if (a.unlocks) {
       const A = D.CHAMP_WARDROBE[a.unlocks.axis];
-      ui.toast(`🪞 옷장이 열렸어요! ${A.emoji} ${A.name}: ${A.options[a.unlocks.key].name}`, 'good');
+      ui.toast(tr(`🪞 옷장이 열렸어요! ${A.emoji} ${A.name}: ${A.options[a.unlocks.key].name}`, `🪞 New in the closet! ${A.emoji} ${A.name}: ${A.options[a.unlocks.key].name}`), 'good');
     }
     ui.pingBook();
   }
@@ -226,7 +231,7 @@ function startWeekly(id) {
   refreshAll();
   music.setWave(1);
   SFX.waveStart();
-  ui.toast(`📅 주간 도전 ${ch.id} — ${ch.endWave}웨이브를 버텨요! 이번 주엔 모두가 같은 판으로 시작해요 (별의 축복 없음)`, 'good');
+  ui.toast(tr(`📅 주간 도전 ${ch.id} — ${ch.endWave}웨이브를 버텨요! 이번 주엔 모두가 같은 판으로 시작해요 (별의 축복 없음)`, `📅 Weekly challenge ${ch.id} — hold ${ch.endWave} waves! Everyone starts from the same board this week (no star blessings)`), 'good');
 }
 
 /* 주간 도전 한 판이 끝났다 (완주든 함락이든) — 이번 주 최고 기록과 비교해 남긴다 */
@@ -252,7 +257,7 @@ function startTrial() {
   music.setWave(1);
   SFX.waveStart();
   const run = (state.loop || 0) + 1;
-  ui.toast(`🌟 별의 시련 ${run}회차! 몬스터 체력 ×${D.loopHpMul(state.loop).toFixed(2)} — ${heroName()}의 성장은 그대로예요`, 'good');
+  ui.toast(tr(`🌟 별의 시련 ${run}회차! 몬스터 체력 ×${D.loopHpMul(state.loop).toFixed(2)} — ${heroName()}의 성장은 그대로예요`, `🌟 Trial of Stars, run ${run}! Monster HP ×${D.loopHpMul(state.loop).toFixed(2)} — ${heroName()} keeps their growth`), 'good');
   autoSave();                      // 시련의 첫 준비 단계가 곧 이어하기 지점
   checkAchievements();
 }
@@ -355,10 +360,10 @@ function closeReveal() {
 function doSpell() {
   const r = E.castStar(state);
   if (!r.ok) {
-    if (r.reason === 'phase') ui.toast('☄️ 별똥별은 전투 중에만! 웨이브를 시작해 보세요', 'bad');
-    else if (r.reason === 'ko') ui.toast(`😵 ${heroName()}가 쓰러져 있어요 — 다음 웨이브에 돌아와요`, 'bad');
-    else if (r.reason === 'cd') ui.toast(`☄️ 별이 아직 오는 중이에요 (${Math.ceil(r.left)}초)`, 'bad');
-    else if (r.reason === 'none') ui.toast('☄️ 지금은 떨어뜨릴 곳이 없어요 — 몬스터가 오면 눌러요!');
+    if (r.reason === 'phase') ui.toast(tr('☄️ 별똥별은 전투 중에만! 웨이브를 시작해 보세요', '☄️ Shooting Star works only in battle! Start a wave'), 'bad');
+    else if (r.reason === 'ko') ui.toast(tr(`😵 ${heroName()}가 쓰러져 있어요 — 다음 웨이브에 돌아와요`, `😵 ${heroName()} is down — back next wave`), 'bad');
+    else if (r.reason === 'cd') ui.toast(tr(`☄️ 별이 아직 오는 중이에요 (${Math.ceil(r.left)}초)`, `☄️ The star is still on its way (${Math.ceil(r.left)}s)`), 'bad');
+    else if (r.reason === 'none') ui.toast(tr('☄️ 지금은 떨어뜨릴 곳이 없어요 — 몬스터가 오면 눌러요!', '☄️ Nothing to hit right now — press it when monsters come!'));
     return;
   }
   SFX.starfall(D.FIELD_W / 2);
@@ -369,10 +374,10 @@ function doSpell() {
 function doUlt() {
   const r = E.castUlt(state);
   if (!r.ok) {
-    if (r.reason === 'phase') ui.toast('🌌 은하수는 전투 중에만 쏟아부을 수 있어요', 'bad');
-    else if (r.reason === 'ko') ui.toast(`😵 ${heroName()}가 쓰러져 있어요 — 다음 웨이브에 돌아와요`, 'bad');
-    else if (r.reason === 'charge') ui.toast(`🌌 은하수 충전 ${Math.round((r.ult || 0) * 100)}% — 몬스터를 잡으면 차올라요`, 'bad');
-    else if (r.reason === 'none') ui.toast('🌌 지금은 쏟아부을 곳이 없어요 — 몬스터가 오면 눌러요!');
+    if (r.reason === 'phase') ui.toast(tr('🌌 은하수는 전투 중에만 쏟아부을 수 있어요', '🌌 Milky Way works only in battle'), 'bad');
+    else if (r.reason === 'ko') ui.toast(tr(`😵 ${heroName()}가 쓰러져 있어요 — 다음 웨이브에 돌아와요`, `😵 ${heroName()} is down — back next wave`), 'bad');
+    else if (r.reason === 'charge') ui.toast(tr(`🌌 은하수 충전 ${Math.round((r.ult || 0) * 100)}% — 몬스터를 잡으면 차올라요`, `🌌 Milky Way ${Math.round((r.ult || 0) * 100)}% charged — defeating monsters fills it`), 'bad');
+    else if (r.reason === 'none') ui.toast(tr('🌌 지금은 쏟아부을 곳이 없어요 — 몬스터가 오면 눌러요!', '🌌 Nothing to hit right now — press it when monsters come!'));
     return;
   }
   SFX.ultimate();
@@ -404,7 +409,7 @@ function pickCloset(axis, key) {
   if (!closetDraft || !D.CHAMP_WARDROBE[axis] || !D.CHAMP_WARDROBE[axis].options[key]) return;
   /* 잠긴 옷 — 버튼은 눌리지 않지만(disabled) 다른 경로도 막아 둔다 */
   const lock = closetLock(axis, key);
-  if (lock) { ui.toast(`🔒 업적 [${lock.emoji} ${lock.name}]을 달성하면 열려요 — ${lock.desc}`, 'bad'); return; }
+  if (lock) { ui.toast(tr(`🔒 업적 [${lock.emoji} ${lock.name}]을 달성하면 열려요 — ${lock.desc}`, `🔒 Unlocks with the achievement [${lock.emoji} ${lock.name}] — ${lock.desc}`), 'bad'); return; }
   closetDraft.look = { ...closetDraft.look, [axis]: key };
   ui.renderCloset(closetDraft.look, ui.readClosetName(), closetLock);
   ui.setClosetPreview(champPortrait(closetDraft.look));
@@ -420,7 +425,7 @@ function saveCloset() {
   ui.hideCloset();
   closetDraft = null;
   SFX.upgrade();
-  ui.toast(`🪞 ${name}, 새 모습으로 변신! 길에서 확인해 보세요`, 'good');
+  ui.toast(tr(`🪞 ${name}, 새 모습으로 변신! 길에서 확인해 보세요`, `🪞 ${name} has a new look! See it on the road`), 'good');
 }
 function closeCloset() {
   ui.hideCloset();
@@ -431,16 +436,16 @@ function closeCloset() {
 function doFeast() {
   const r = E.holdFeast(state);
   if (!r.ok) {
-    if (r.reason === 'phase') ui.toast('🎉 잔치는 준비 단계에만! 전투가 끝나면 벌여요', 'bad');
-    else if (r.reason === 'done') ui.toast('🎉 이번 준비엔 벌써 즐겼어요 — 다음 웨이브에 또!', 'bad');
-    else if (r.reason === 'gold') ui.toast(`잔치에는 💰${r.cost}이 필요해요 — 몬스터를 잡아 모아요 ⚔️`, 'bad');
-    else if (r.reason === 'none') ui.toast('전원 신화! 승급할 용사가 없어요 — 최강 군단이에요 🌌', 'good');
+    if (r.reason === 'phase') ui.toast(tr('🎉 잔치는 준비 단계에만! 전투가 끝나면 벌여요', '🎉 Feasts are for prep only! Throw one after the battle'), 'bad');
+    else if (r.reason === 'done') ui.toast(tr('🎉 이번 준비엔 벌써 즐겼어요 — 다음 웨이브에 또!', '🎉 Already feasted this prep — again next wave!'), 'bad');
+    else if (r.reason === 'gold') ui.toast(tr(`잔치에는 💰${r.cost}이 필요해요 — 몬스터를 잡아 모아요 ⚔️`, `A feast costs 💰${r.cost} — defeat monsters to earn it ⚔️`), 'bad');
+    else if (r.reason === 'none') ui.toast(tr('전원 신화! 승급할 용사가 없어요 — 최강 군단이에요 🌌', 'All Mythic! Nobody left to promote — the strongest army 🌌'), 'good');
     return;
   }
   SFX.feast();
   recordHeroBorn(r.hero);              // 잔치 승급도 도감의 새 칸이 될 수 있다
   const C = D.CLASSES[r.hero.cls];
-  ui.toast(`🎉 잔치! ${C.emoji} ${C.name}가 신나게 먹고 ${D.TIERS[r.hero.tier].name}(으)로 승급! (💰-${r.cost})`, 'good');
+  ui.toast(tr(`🎉 잔치! ${C.emoji} ${C.name}가 신나게 먹고 ${D.TIERS[r.hero.tier].name}(으)로 승급! (💰-${r.cost})`, `🎉 Feast! ${C.emoji} ${C.name} ate happily and became ${D.TIERS[r.hero.tier].name}! (💰-${r.cost})`), 'good');
   if (r.hero.tier >= 3) ui.flashCombine(r.hero.tier);
   renderer.onEvents(state, r.events);
   handleEvents(r.events);
@@ -451,8 +456,8 @@ function doFeast() {
 function doSummon() {
   const r = E.summon(state);
   if (!r.ok) {
-    if (r.reason === 'gold') ui.toast('골드가 부족해요! 몬스터를 잡으면 골드가 들어와요 ⚔️', 'bad');
-    else if (r.reason === 'bench') ui.toast('벤치가 가득 찼어요! 배치하거나 조합해 보세요.', 'bad');
+    if (r.reason === 'gold') ui.toast(tr('골드가 부족해요! 몬스터를 잡으면 골드가 들어와요 ⚔️', 'Not enough gold! Defeat monsters to earn gold ⚔️'), 'bad');
+    else if (r.reason === 'bench') ui.toast(tr('벤치가 가득 찼어요! 배치하거나 조합해 보세요.', 'The bench is full! Place or combine heroes.'), 'bad');
     return;
   }
   SFX.summon(r.hero.tier);
@@ -461,8 +466,8 @@ function doSummon() {
   /* 등급이 높을수록 화려하게 */
   renderer.summonBurst(r.hero.tier);
   ui.summonReveal(r.hero, r.hero.tier);
-  ui.toast(`${T.name} 등급 ${C.name} ${C.emoji} 등장!`, r.hero.tier >= 2 ? 'good' : '');
-  if (r.hero.tier === 3) ui.toast(`👑 전설! [${D.LEGEND_ABILITIES[r.hero.cls].name}] ${D.LEGEND_ABILITIES[r.hero.cls].desc}`, 'good');
+  ui.toast(tr(`${T.name} 등급 ${C.name} ${C.emoji} 등장!`, `${T.name} ${C.name} ${C.emoji} appears!`), r.hero.tier >= 2 ? 'good' : '');
+  if (r.hero.tier === 3) ui.toast(tr(`👑 전설! [${D.LEGEND_ABILITIES[r.hero.cls].name}] ${D.LEGEND_ABILITIES[r.hero.cls].desc}`, `👑 Legendary! [${D.LEGEND_ABILITIES[r.hero.cls].name}] ${D.LEGEND_ABILITIES[r.hero.cls].desc}`), 'good');
   refreshAll();
 }
 
@@ -475,7 +480,7 @@ function doPlace(padIndex) {
     if (!s.ok) return;
     SFX.place();
     padFx(s.placed, 0x9fdcff);
-    ui.toast(`🔀 ${D.CLASSES[s.placed.cls].name} 배치 · ${D.CLASSES[s.benched.cls].name}은 벤치로!`);
+    ui.toast(tr(`🔀 ${D.CLASSES[s.placed.cls].name} 배치 · ${D.CLASSES[s.benched.cls].name}은 벤치로!`, `🔀 ${D.CLASSES[s.placed.cls].name} placed · ${D.CLASSES[s.benched.cls].name} to the bench!`));
     deselectAll();      // 배치가 끝나면 선택도 끝 — 다음 클릭이 또 뭔가를 옮기지 않게
     refreshAll();
     return;
@@ -516,7 +521,7 @@ function doMove(padIndex) {
     SFX.place();
     padFx(r.a, 0x9fdcff);
     padFx(r.b, 0x9fdcff);
-    ui.toast(`🔀 ${D.CLASSES[r.a.cls].name} ↔ ${D.CLASSES[r.b.cls].name} 자리를 바꿨어요!`);
+    ui.toast(tr(`🔀 ${D.CLASSES[r.a.cls].name} ↔ ${D.CLASSES[r.b.cls].name} 자리를 바꿨어요!`, `🔀 ${D.CLASSES[r.a.cls].name} ↔ ${D.CLASSES[r.b.cls].name} swapped places!`));
     deselectAll();
     refreshAll();
     return;
@@ -557,10 +562,10 @@ function onDragEnd(cx, cy) {
 
 function doRecall(heroId) {
   const r = E.recallHero(state, heroId);
-  if (!r.ok) { ui.toast('벤치가 가득 차서 회수할 수 없어요!', 'bad'); return; }
+  if (!r.ok) { ui.toast(tr('벤치가 가득 차서 회수할 수 없어요!', 'The bench is full — can\'t recall!'), 'bad'); return; }
   SFX.tap();
   if (selHero === heroId) { selHero = null; renderer.setSelectedHero(null); renderer.setPlacementMode(false); }
-  ui.toast('↩ 용사를 벤치로 회수했어요.');
+  ui.toast(tr('↩ 용사를 벤치로 회수했어요.', '↩ Hero recalled to the bench.'));
   refreshAll();
 }
 
@@ -569,11 +574,11 @@ function doRecall(heroId) {
  * 별조각·최고 기록은 원래 localStorage에 있으니 파일에는 "이번 판"만 담는다. */
 function saveGame() {
   if (state.phase === 'wave') {
-    ui.toast('⚔️ 전투 중에는 저장할 수 없어요 — 웨이브를 끝내고 눌러 주세요!', 'bad');
+    ui.toast(tr('⚔️ 전투 중에는 저장할 수 없어요 — 웨이브를 끝내고 눌러 주세요!', '⚔️ Can\'t save during battle — finish the wave first!'), 'bad');
     return;
   }
   if (state.phase === 'over') {
-    ui.toast('끝난 판은 저장할 수 없어요 — 새로 시작한 뒤에 저장해요', 'bad');
+    ui.toast(tr('끝난 판은 저장할 수 없어요 — 새로 시작한 뒤에 저장해요', 'A finished game can\'t be saved — start a new one first'), 'bad');
     return;
   }
   const data = E.serialize(state);
@@ -582,17 +587,17 @@ function saveGame() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `용사수학디펜스_${state.wave}웨이브_${D.DIFFICULTIES[state.difficulty].name}.json`;
+  a.download = tr(`용사수학디펜스_${state.wave}웨이브_${D.DIFFICULTIES[state.difficulty].name}.json`, `hero-math-defense_wave-${state.wave}_${state.difficulty}.json`);
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   SFX.tap();
-  ui.toast(`💾 ${state.wave}웨이브 준비 상태를 파일로 저장했어요!`, 'good');
+  ui.toast(tr(`💾 ${state.wave}웨이브 준비 상태를 파일로 저장했어요!`, `💾 Saved wave ${state.wave} prep to a file!`), 'good');
 }
 
 function loadGame(data) {
   const next = data ? E.deserialize(data) : null;
   if (!next) {
-    ui.toast('😢 저장 파일을 읽을 수 없어요 — 이 게임에서 저장한 파일이 맞는지 확인해 주세요', 'bad');
+    ui.toast(tr('😢 저장 파일을 읽을 수 없어요 — 이 게임에서 저장한 파일이 맞는지 확인해 주세요', '😢 Can\'t read that save file — check that it came from this game'), 'bad');
     return false;
   }
   gameOverToken++;                     // 예약된 게임오버 연출이 불러온 판을 덮지 않게
@@ -607,7 +612,7 @@ function loadGame(data) {
   refreshAll();
   music.setWave(state.wave);
   SFX.tap();
-  ui.toast(`📂 불러왔어요! ${state.wave}웨이브 준비부터 이어서 시작해요`, 'good');
+  ui.toast(tr(`📂 불러왔어요! ${state.wave}웨이브 준비부터 이어서 시작해요`, `📂 Loaded! Continuing from wave ${state.wave} prep`), 'good');
   autoSave();                          // 이어하기도 이 지점을 가리키게
   return true;
 }
@@ -657,10 +662,10 @@ function handleEvents(events) {
         if (!demo.active) codexAddKill(ev.etype);   // 몬스터 도감 — 봇의 사냥은 세지 않는다
         if (ev.boss) {
           SFX.bossDown(true);
-          ui.toast(`🎉 대보스 ${ev.name}를 물리쳤어요!! 💰${ev.gold}`, 'good');
+          ui.toast(tr(`🎉 대보스 ${ev.name}를 물리쳤어요!! 💰${ev.gold}`, `🎉 Great boss ${ev.name} defeated!! 💰${ev.gold}`), 'good');
         } else if (ev.midBoss) {
           SFX.bossDown(false);
-          ui.toast(`👊 중간보스 ${ev.name} 격파! 💰${ev.gold}`, 'good');
+          ui.toast(tr(`👊 중간보스 ${ev.name} 격파! 💰${ev.gold}`, `👊 Mid-boss ${ev.name} defeated! 💰${ev.gold}`), 'good');
         } else {
           SFX.kill(ev.x); SFX.coin();
         }
@@ -694,7 +699,7 @@ function handleEvents(events) {
         break;
       case 'waveEnd':
         SFX.waveClear();
-        ui.toast(`🎉 ${ev.wave}웨이브 클리어! 보너스 💰${ev.bonus}`, 'good');
+        ui.toast(tr(`🎉 ${ev.wave}웨이브 클리어! 보너스 💰${ev.bonus}`, `🎉 Wave ${ev.wave} cleared! Bonus 💰${ev.bonus}`), 'good');
         autoSave();                      // 매 웨이브가 이어하기 지점이 된다
         checkAchievements();
         Analytics.trackWaveComplete(ev.wave, state.difficulty, ev.bonus || 0);
@@ -735,29 +740,29 @@ function handleEvents(events) {
       case 'champHurt': SFX.heroHurt(ev.x); break;
       case 'champKo':
         SFX.heroDead();
-        ui.toast(`😵 별지기 ${heroName()}가 쓰러졌어요! 다음 웨이브 준비 때 다시 일어나요`, 'bad');
+        ui.toast(tr(`😵 별지기 ${heroName()}가 쓰러졌어요! 다음 웨이브 준비 때 다시 일어나요`, `😵 Starkeeper ${heroName()} is down! Back up at the next wave prep`), 'bad');
         break;
       case 'champLevel':
         SFX.levelUp();
-        ui.toast(`🌠 ${heroName()} 레벨 업! Lv ${ev.level} — 스킬 포인트 +1 (V키로 별자리를 이어요)`, 'good');
+        ui.toast(tr(`🌠 ${heroName()} 레벨 업! Lv ${ev.level} — 스킬 포인트 +1 (V키로 별자리를 이어요)`, `🌠 ${heroName()} leveled up! Lv ${ev.level} — +1 skill point (V to connect stars)`), 'good');
         checkAchievements();
         break;
       case 'ultReady':
         SFX.shard();
-        ui.toast('🌌 은하수가 가득 찼어요! E키로 쏟아부어요!', 'good');
+        ui.toast(tr('🌌 은하수가 가득 찼어요! E키로 쏟아부어요!', '🌌 Milky Way is full! Press E to unleash it!'), 'good');
         break;
       case 'starfall': SFX.starfall(ev.x); break;
       case 'starAuto':
-        ui.toast('☄️ 루나가 스스로 별똥별을 던졌어요 — A키로 직접 부를 수도 있어요!');
+        ui.toast(tr(`☄️ ${heroName()}가 스스로 별똥별을 던졌어요 — A키로 직접 부를 수도 있어요!`, `☄️ ${heroName()} cast a Shooting Star — you can call one yourself with A!`));
         break;
       case 'ultCast': SFX.ultimate(); break;
       case 'champWave':
         if (ev.perfect) {
           store.shards = store.shards + ev.shard;
           SFX.shard();
-          ui.toast(`🛡️ 완벽 방어! 성이 무피해예요 — ✨별조각 +${ev.shard} · ${heroName()} 경험치 +${ev.xp}`, 'good');
+          ui.toast(tr(`🛡️ 완벽 방어! 성이 무피해예요 — ✨별조각 +${ev.shard} · ${heroName()} 경험치 +${ev.xp}`, `🛡️ Perfect defense! No castle damage — ✨ +${ev.shard} star shard · ${heroName()} +${ev.xp} XP`), 'good');
         } else if (ev.revived) {
-          ui.toast(`🌠 ${heroName()}가 다시 일어났어요! 체력이 가득 찼어요`);
+          ui.toast(tr(`🌠 ${heroName()}가 다시 일어났어요! 체력이 가득 찼어요`, `🌠 ${heroName()} is back up with full health!`));
         }
         break;
     }
@@ -822,11 +827,11 @@ const handlers = {
   onNeedHero(cls) {
     const C = D.CLASSES[cls];
     if (state.gold < D.SUMMON_COST) {
-      ui.toast(`${C.emoji} ${C.name}를 뽑으려면 💰${D.SUMMON_COST}이 필요해요 — 몬스터를 잡아 모아요 ⚔️`, 'bad');
+      ui.toast(tr(`${C.emoji} ${C.name}를 뽑으려면 💰${D.SUMMON_COST}이 필요해요 — 몬스터를 잡아 모아요 ⚔️`, `Summoning ${C.emoji} ${C.name} needs 💰${D.SUMMON_COST} — defeat monsters to earn it ⚔️`), 'bad');
       return;
     }
     ui.focusBench();
-    ui.toast(`${C.emoji} ${C.name}를 노려요! S키(또는 소환 버튼)로 뽑아 보세요`, '');
+    ui.toast(tr(`${C.emoji} ${C.name}를 노려요! S키(또는 소환 버튼)로 뽑아 보세요`, `Aim for ${C.emoji} ${C.name}! Summon with S (or the summon button)`), '');
     doSummon();
   },
   onSpeed() {
@@ -849,7 +854,7 @@ const handlers = {
     if (!(state.phase === 'prep' && state.wave === 1)) return;
     store.diff = d;
     newGame(d);
-    ui.toast(`${D.DIFFICULTIES[d].emoji} ${D.DIFFICULTIES[d].name} 난이도로 시작!`);
+    ui.toast(tr(`${D.DIFFICULTIES[d].emoji} ${D.DIFFICULTIES[d].name} 난이도로 시작!`, `${D.DIFFICULTIES[d].emoji} Starting on ${D.DIFFICULTIES[d].name}!`));
   },
   onCancelPlace() { SFX.tap(); deselectAll(); },
   onBenchSelect(id) {
@@ -919,7 +924,7 @@ const handlers = {
     const r = E.sellHero(state, selHero);
     if (!r.ok) return;
     SFX.coin();
-    ui.toast(`용사를 보내주고 💰${r.price}을 받았어요.`);
+    ui.toast(tr(`용사를 보내주고 💰${r.price}을 받았어요.`, `Hero sold for 💰${r.price}.`));
     selHero = null;
     renderer.setSelectedHero(null);
     refreshAll();
@@ -942,7 +947,7 @@ const handlers = {
   },
   onSellGo() {
     const picked = state.bench.filter(h => sellSel.has(h.id));
-    if (!picked.length) { ui.toast('팔 용사를 골라 주세요 — 카드를 누르면 선택돼요', 'bad'); return; }
+    if (!picked.length) { ui.toast(tr('팔 용사를 골라 주세요 — 카드를 누르면 선택돼요', 'Pick heroes to sell — tap their cards'), 'bad'); return; }
     let total = 0;
     for (const h of picked) {
       const r = E.sellHero(state, h.id);
@@ -950,7 +955,7 @@ const handlers = {
     }
     sellSel.clear();
     SFX.coin();
-    ui.toast(`💰 용사 ${picked.length}명을 보내주고 ${total} 골드를 받았어요.`, 'good');
+    ui.toast(tr(`💰 용사 ${picked.length}명을 보내주고 ${total} 골드를 받았어요.`, `💰 Sold ${picked.length} hero${picked.length === 1 ? '' : 'es'} for ${total} gold.`), 'good');
     if (!state.bench.length) setSellMode(false);   // 다 팔았으면 모드도 끝
     refreshAll();
   },
@@ -968,13 +973,13 @@ const handlers = {
   onSkillPick(key) {
     const r = E.takeSkill(state, key);
     if (!r.ok) {
-      if (r.reason === 'sp') ui.toast('스킬 포인트가 없어요 — 레벨 업으로 얻어요! (몬스터 처치·웨이브 클리어)', 'bad');
-      else if (r.reason === 'need') ui.toast(`🔒 이 별자리에 먼저 ${r.need}포인트를 써야 열려요 (지금 ${r.spent})`, 'bad');
+      if (r.reason === 'sp') ui.toast(tr('스킬 포인트가 없어요 — 레벨 업으로 얻어요! (몬스터 처치·웨이브 클리어)', 'No skill points — earn them by leveling up! (defeat monsters, clear waves)'), 'bad');
+      else if (r.reason === 'need') ui.toast(tr(`🔒 이 별자리에 먼저 ${r.need}포인트를 써야 열려요 (지금 ${r.spent})`, `🔒 Spend ${r.need} points in this constellation first (now ${r.spent})`), 'bad');
       return;
     }
     SFX.upgrade();
     const SK = r.skill;
-    ui.toast(`✨ [${SK.name}] ${r.rank}단계! ${SK.per}`, 'good');
+    ui.toast(tr(`✨ [${SK.name}] ${r.rank}단계! ${SK.per}`, `✨ [${SK.name}] rank ${r.rank}! ${SK.per}`), 'good');
     ui.renderSkills(state);
     ui.updateChampChip(state);
   },
@@ -993,7 +998,7 @@ const handlers = {
   onCastle(key) {
     const r = E.castleUpgrade(state, key);
     if (!r.ok) {
-      if (r.reason === 'gold') ui.toast('골드가 부족해요!', 'bad');
+      if (r.reason === 'gold') ui.toast(tr('골드가 부족해요!', 'Not enough gold!'), 'bad');
       return;
     }
     SFX.upgrade();
@@ -1001,11 +1006,13 @@ const handlers = {
     if (key !== 'repair') renderer.castleUpgradeFx(key);
     const lv = key === 'repair' ? 0 : state.castle[key];
     const NOTE = {
-      fortify: ['성벽이 높아졌어요!', '흉벽이 늘었어요!', '방어 말뚝을 박았어요!', '성문이 강철문이 됐어요!', '성벽이 대리석으로 빛나요!'],
-      tower: ['마법 포탑이 솟았어요!', '포탑이 하나 더!', '마법진이 성을 감쌌어요!'],
+      fortify: tr(['성벽이 높아졌어요!', '흉벽이 늘었어요!', '방어 말뚝을 박았어요!', '성문이 강철문이 됐어요!', '성벽이 대리석으로 빛나요!'],
+        ['The walls rose higher!', 'More battlements!', 'Defensive stakes are in!', 'The gate is steel now!', 'The walls shine with marble!']),
+      tower: tr(['마법 포탑이 솟았어요!', '포탑이 하나 더!', '마법진이 성을 감쌌어요!'],
+        ['A magic turret rose up!', 'One more turret!', 'A magic circle wraps the castle!']),
     };
     const note = NOTE[key] && NOTE[key][lv - 1];
-    ui.toast(`${D.CASTLE_UPGRADES[key].emoji} ${D.CASTLE_UPGRADES[key].name} 완료!${note ? ' ' + note : ''}`, 'good');
+    ui.toast(tr(`${D.CASTLE_UPGRADES[key].emoji} ${D.CASTLE_UPGRADES[key].name} 완료!${note ? ' ' + note : ''}`, `${D.CASTLE_UPGRADES[key].emoji} ${D.CASTLE_UPGRADES[key].name} done!${note ? ' ' + note : ''}`), 'good');
     refreshAll();
   },
   onMetaOpen() {
@@ -1024,7 +1031,7 @@ const handlers = {
   onVictoryContinue() {
     ui.hideVictory();
     SFX.tap();
-    ui.toast('▶ 끝없는 밤을 계속 지켜요 — 몬스터는 계속 세져요!', 'good');
+    ui.toast(tr('▶ 끝없는 밤을 계속 지켜요 — 몬스터는 계속 세져요!', '▶ Keep guarding the endless night — monsters keep getting stronger!'), 'good');
   },
   onMetaBuy(key) {
     const M = D.META_UPGRADES[key];
@@ -1037,7 +1044,7 @@ const handlers = {
     levels[key] = lv + 1;
     store.meta = levels;
     SFX.shard();
-    ui.toast(`🌟 ${M.name} Lv${lv + 1}! 다음 게임부터 적용돼요.`, 'good');
+    ui.toast(tr(`🌟 ${M.name} Lv${lv + 1}! 다음 게임부터 적용돼요.`, `🌟 ${M.name} Lv${lv + 1}! Applies from your next game.`), 'good');
     ui.renderMeta(store.shards, store.meta);
     ui.updateHud(state, store.shards, store.best(state.difficulty));
   },
@@ -1063,10 +1070,29 @@ const handlers = {
   onMathClose: flow.giveUpMath,
   onDemoToggle() { demo.toggle(); SFX.tap(); },
   onStoryClose: closeStory,
-  onStoryOff() { store.storyOff = true; ui.toast('이야기를 끄었어요. 다시 보려면 새로고침 후 설정에서…', 'bad'); closeStory(); },
+  onStoryOff() { store.storyOff = true; ui.toast(tr('이야기를 끄었어요. 다시 보려면 새로고침 후 설정에서…', 'Stories are off. To see them again, reload and turn them on in settings…'), 'bad'); closeStory(); },
   onRevealClose: closeReveal,
 };
 ui.bind(handlers);
+
+/* ---------- 언어 ----------
+ * 글자는 부팅 때 한 번 정해진다(모듈 맨 위 표·HTML 고정 글자까지) — 실행 중에 갈아 끼우면
+ * 놓친 칸이 한국어로 남는다. 그래서 고르면 저장하고 다시 불러온다.
+ * 전투 중엔 막는다: 다시 불러오면 진행 중인 웨이브가 사라진다 (저장은 준비 단계 스냅샷뿐).
+ * 준비 단계면 지금 상태를 자동 저장 슬롯에 적고 불러온다 → 이어하기로 그대로 돌아온다. */
+{
+  const langBtn = document.getElementById('langBtn');
+  langBtn.textContent = isEn() ? '🌐 한국어' : '🌐 EN';   // i18n-ok — 반대쪽 언어 이름을 그 언어로 적는다
+  langBtn.addEventListener('click', () => {
+    if (state.phase === 'wave') { ui.toast(tr('🌐 언어는 웨이브가 끝난 뒤에 바꿀 수 있어요', '🌐 You can change the language after the wave'), 'bad'); return; }
+    autoSave(); flushAutosave(); flushRecords();
+    try { localStorage.setItem(LANG_KEY, isEn() ? 'ko' : 'en'); } catch { /* 저장소 막힘 — 이번만 ?lang 으로 */ }
+    const u = new URL(location.href);
+    u.searchParams.delete('lang');
+    if (!isEn()) u.searchParams.set('lang', 'en');
+    location.replace(u.toString());
+  });
+}
 
 /* ---------- 키보드 조작 (전 기능) ---------- */
 let kbPad = null;                     // 키보드 배치 커서
@@ -1091,7 +1117,7 @@ function cyclePad(dir) {
 }
 
 function cycleBench(dir) {
-  if (!state.bench.length) { ui.toast('벤치가 비어 있어요. S키로 소환해 보세요!', 'bad'); return; }
+  if (!state.bench.length) { ui.toast(tr('벤치가 비어 있어요. S키로 소환해 보세요!', 'The bench is empty. Summon with S!'), 'bad'); return; }
   setSellMode(false);                  // Tab으로 배치를 시작하면 판매 모드는 끝
   let idx = state.bench.findIndex(h => h.id === selBench);
   idx = (idx + dir + state.bench.length) % state.bench.length;
@@ -1118,10 +1144,10 @@ function syncPlaceBar() {
   if (state && !sellMode) {
     if (selBench != null) {
       const h = state.bench.find(x => x.id === selBench);
-      if (h) label = `${D.CLASSES[h.cls].emoji} ${D.TIERS[h.tier].name} ${D.CLASSES[h.cls].name} — 빈 발판을 눌러 배치!`;
+      if (h) label = tr(`${D.CLASSES[h.cls].emoji} ${D.TIERS[h.tier].name} ${D.CLASSES[h.cls].name} — 빈 발판을 눌러 배치!`, `${D.CLASSES[h.cls].emoji} ${D.TIERS[h.tier].name} ${D.CLASSES[h.cls].name} — tap an empty pad to place!`);
     } else if (selHero != null && state.field.some(x => x.id === selHero)) {
       const h = state.field.find(x => x.id === selHero);
-      if (h) label = `${D.CLASSES[h.cls].emoji} ${D.CLASSES[h.cls].name} — 갈 곳을 누르세요 (용사를 누르면 자리 교환)`;
+      if (h) label = tr(`${D.CLASSES[h.cls].emoji} ${D.CLASSES[h.cls].name} — 갈 곳을 누르세요 (용사를 누르면 자리 교환)`, `${D.CLASSES[h.cls].emoji} ${D.CLASSES[h.cls].name} — tap where to go (tap a hero to swap)`);
     }
   }
   if (label === placeLabelCache) return;
@@ -1165,7 +1191,7 @@ function deselectAll() {
 
 /* 필드 용사 순환 선택 (F키) — 회수 없이 이동/강화 대상 고르기 */
 function cycleField(dir) {
-  if (!state.field.length) { ui.toast('배치된 용사가 없어요.', 'bad'); return; }
+  if (!state.field.length) { ui.toast(tr('배치된 용사가 없어요.', 'No heroes are placed.'), 'bad'); return; }
   const sorted = [...state.field].sort((a, b) => a.padIndex - b.padIndex);
   let idx = sorted.findIndex(h => h.id === selHero);
   idx = (idx + dir + sorted.length) % sorted.length;
@@ -1188,8 +1214,8 @@ function tryStartWave() {
   Analytics.trackWaveStart(state.wave, state.difficulty);
   SFX.waveStart();
   music.setWave(state.wave);
-  ui.toast(`🌊 ${state.wave}웨이브 시작! 몬스터를 막아요!`);
-  if (r.boss) ui.toast('⚠️ 대보스가 지름길로 돌진하는 웨이브예요!', 'bad');
+  ui.toast(tr(`🌊 ${state.wave}웨이브 시작! 몬스터를 막아요!`, `🌊 Wave ${state.wave} begins! Hold them off!`));
+  if (r.boss) ui.toast(tr('⚠️ 대보스가 지름길로 돌진하는 웨이브예요!', '⚠️ This wave, the great boss charges down the shortcut!'), 'bad');
   ui.setWaveUI(state);
 }
 
@@ -1266,7 +1292,7 @@ document.addEventListener('keydown', (ev) => {
       ev.preventDefault();
       const off = toggleAll();
       ui.setSoundLabels(isSfxMuted(), isMusicMuted());
-      ui.toast(off ? '🔇 소리를 모두 껐어요 (M)' : '🔊 소리를 다시 켰어요 (M)');
+      ui.toast(off ? tr('🔇 소리를 모두 껐어요 (M)', '🔇 All sound off (M)') : tr('🔊 소리를 다시 켰어요 (M)', '🔊 Sound back on (M)'));
       return;
     }
     if (lower === 'h' && !ui.isAnswered() && !ui.el.mHintBtn.disabled) {
@@ -1356,8 +1382,8 @@ document.addEventListener('keydown', (ev) => {
       else {
         const unpaid = E.listCombos(state).find(c => !c.affordable);
         ui.toast(unpaid
-          ? `조합 골드가 부족해요! (💰${unpaid.cost} 필요) 몬스터를 잡아 모아 보세요 ⚔️`
-          : '지금 가능한 조합이 없어요. 용사를 더 모아 보세요!', 'bad');
+          ? tr(`조합 골드가 부족해요! (💰${unpaid.cost} 필요) 몬스터를 잡아 모아 보세요 ⚔️`, `Not enough gold to combine! (need 💰${unpaid.cost}) Defeat monsters to earn it ⚔️`)
+          : tr('지금 가능한 조합이 없어요. 용사를 더 모아 보세요!', 'No combines available yet. Collect more heroes!'), 'bad');
       }
       return;
     }
@@ -1366,7 +1392,7 @@ document.addEventListener('keydown', (ev) => {
       const off = toggleAll();
       ui.setSoundLabels(isSfxMuted(), isMusicMuted());
       music.sync();
-      ui.toast(off ? '🔇 소리를 모두 껐어요 (M)' : '🔊 소리를 다시 켰어요 (M)');
+      ui.toast(off ? tr('🔇 소리를 모두 껐어요 (M)', '🔇 All sound off (M)') : tr('🔊 소리를 다시 켰어요 (M)', '🔊 Sound back on (M)'));
       return;
     }
     case 'q':
@@ -1420,12 +1446,12 @@ function frame(now) {
         const avg = frame._fpsFrames / win;
         const q = avg < 45 ? 'lite' : 'high';
         store.gfx = q;
-        if (q === 'lite') { renderer.setQuality('lite'); ui.toast('⚙️ 부드러운 화면을 위해 그래픽을 조절했어요.'); }
+        if (q === 'lite') { renderer.setQuality('lite'); ui.toast(tr('⚙️ 부드러운 화면을 위해 그래픽을 조절했어요.', '⚙️ Graphics turned down for a smoother picture.')); }
         /* lite 로 낮춰도 안 되는 기기: 배경 장식까지 접는다.
          * 지형과 카메라가 같이 바뀌는 일이라 실행 중엔 못 바꾸고 다음 실행부터다. */
         if (avg < 26 && renderer.decor) {
           store.decorOff = true;
-          ui.toast('⚙️ 다음에 켤 때는 배경을 더 가볍게 할게요.');
+          ui.toast(tr('⚙️ 다음에 켤 때는 배경을 더 가볍게 할게요.', '⚙️ Next time the background will be lighter.'));
         }
       }
     }

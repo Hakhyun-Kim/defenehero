@@ -18,6 +18,7 @@
  * 1·2학년은 3학년 식(0.15 + (g−3)×0.10)을 그대로 늘이면 음수가 되므로 표로 적는다.
  * 저학년도 0은 아니다 — 맞히면 무언가 돌아와야 "한 번에 맞히기"가 의미를 가진다. */
 const REFUND_BY_GRADE = [0, 0.05, 0.10, 0.15, 0.25, 0.35, 0.45];
+import { tr } from '../i18n.js';
 export const refundRatio = (grade) => REFUND_BY_GRADE[Math.max(1, Math.min(6, Math.round(grade) || 3))];
 export const HINT_GOLD = 30;          // 힌트 기본값 (아래 hintCost가 난이도로 깎는다)
 
@@ -36,12 +37,12 @@ export const hintCost = (lv) => [0, 30, 30, 20, 15, 10, 10][clampLv(lv)];
  * 등급업 희귀(⭐) … 신화 조합(⭐⭐⭐⭐⭐)까지. 6단계는 도전 카드 전용이다. */
 export const MATH_LEVELS = [
   null,
-  { name: '쉬움',   stars: '⭐',           color: '#3aa76d' },
-  { name: '보통',   stars: '⭐⭐',         color: '#2478e0' },
-  { name: '어려움', stars: '⭐⭐⭐',       color: '#a855f7' },
-  { name: '고난도', stars: '⭐⭐⭐⭐',     color: '#f59e0b' },
-  { name: '극한',   stars: '⭐⭐⭐⭐⭐',   color: '#ff4d9d' },
-  { name: '초극한', stars: '⭐⭐⭐⭐⭐+', color: '#ff2d55' },
+  { name: tr('쉬움', 'Easy'),   stars: '⭐',           color: '#3aa76d' },
+  { name: tr('보통', 'Normal'),   stars: '⭐⭐',         color: '#2478e0' },
+  { name: tr('어려움', 'Hard'), stars: '⭐⭐⭐',       color: '#a855f7' },
+  { name: tr('고난도', 'Tough'), stars: '⭐⭐⭐⭐',     color: '#f59e0b' },
+  { name: tr('극한', 'Extreme'),   stars: '⭐⭐⭐⭐⭐',   color: '#ff4d9d' },
+  { name: tr('초극한', 'Ultra'), stars: '⭐⭐⭐⭐⭐+', color: '#ff2d55' },
 ];
 export const MAX_MATH_LV = 6;
 const clampLv = (lv) => Math.max(1, Math.min(MAX_MATH_LV, Math.round(lv || 1)));
@@ -84,9 +85,9 @@ export const cardLevels = (base) => {
 };
 /* 화면에는 이름만 나온다(환급 배수 옆에 "🎯센 문제 ×1.55" 처럼) */
 export const CARD_STYLE = [
-  { key: 'safe',  emoji: '🟢', name: '순한 문제', note: '가볍게 통과' },
-  { key: 'std',   emoji: '🔵', name: '보통 문제', note: '이 조합에 딱 맞게' },
-  { key: 'bold',  emoji: '🔴', name: '센 문제',   note: '어려운 만큼 크게' },
+  { key: 'safe',  emoji: '🟢', name: tr('순한 문제', 'Gentle'), note: tr('가볍게 통과', 'An easy pass') },
+  { key: 'std',   emoji: '🔵', name: tr('보통 문제', 'Standard'), note: tr('이 조합에 딱 맞게', 'Just right for this combine') },
+  { key: 'bold',  emoji: '🔴', name: tr('센 문제', 'Tough'),   note: tr('어려운 만큼 크게', 'Bigger, as hard as it is') },
 ];
 
 /* ---------- 뽑기 확률 ----------
