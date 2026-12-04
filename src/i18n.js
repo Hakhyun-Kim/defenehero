@@ -43,8 +43,17 @@ function detectLocale() {
   try {
     /* 브라우저가 한국어가 아니면 영어 — 한국어 화면을 못 읽는 사람에게 한국어로 여는 것이
      * 영어를 읽는 한국 어린이에게 영어로 여는 것보다 훨씬 나쁘다. (설정에서 바로 바꿀 수 있다) */
-    if (AUTO_FROM_BROWSER && typeof navigator !== 'undefined' && navigator.language) {
-      return String(navigator.language).toLowerCase().startsWith('ko') ? 'ko' : 'en';
+    /* navigator.languages 는 사용자가 브라우저에 적어 둔 선호 순서다 — 첫 언어만 보면
+     * "영어 UI 브라우저 + 선호 언어 한국어" 인 한국 가정이 영어로 열린다. 순서대로 훑어
+     * 지원하는 언어가 처음 나오는 쪽을 고른다 (흔한 웹앱의 Accept-Language 처리와 같다). */
+    if (AUTO_FROM_BROWSER && typeof navigator !== 'undefined') {
+      const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])
+        .map(l => String(l || '').toLowerCase());
+      for (const l of prefs) {
+        if (l.startsWith('ko')) return 'ko';
+        if (l.startsWith('en')) return 'en';
+      }
+      if (prefs.some(Boolean)) return 'en';   // 둘 다 없으면 영어 — 한국어를 못 읽을 가능성이 더 크다
     }
   } catch { /* navigator 없는 환경 */ }
   return 'ko';
