@@ -32,6 +32,9 @@ import * as geometry from './mathgen/geometry.js';
 /* 사용 가능한 생성기 — 새 생성기는 여기에 한 줄 추가하면 끝 */
 export const GENERATORS = { arithmetic, tactical, geometry };
 export const DEFAULT_KIND = 'arithmetic';
+/* 문제 문장을 낼 수 있는 언어 — 생성기마다 tr(ko, en) 으로 두 언어를 나란히 적는다.
+ * i18n-check 는 여기에 'en' 이 있어야 생성기 문장을 영어판 검사에 넣는다. */
+export const LANGS = Object.freeze(['ko', 'en']);
 
 /* 낼 수 있는 상황이면 이 확률로 전술 문제를 낸다.
  * 전부 전술로 하지 않는 이유: 전술 문제는 판을 읽어야 해서 무겁고, 준비 단계에

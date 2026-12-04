@@ -22,8 +22,9 @@ export function normalizeLocale(v) {
 /* 우선순위: ?lang= > 기기에 저장한 선택 > 브라우저 언어.
  * 이 모듈이 다른 모듈보다 먼저 평가되므로(가져오는 쪽이 늘 이것을 import 한다)
  * 모듈 맨 위에서 만든 글자도 처음부터 맞는 언어로 나온다. */
-/* 영어판이 다 옮겨지기 전에는 브라우저 언어로 영어를 켜지 않는다 (?lang=en · 🌐 버튼으로만) */
-const AUTO_FROM_BROWSER = false;
+/* 영어판이 다 옮겨지기 전에는 브라우저 언어로 영어를 켜지 않았다 (?lang=en · 🌐 버튼으로만).
+ * 수학 문제까지 옮긴 뒤로는 켠다 — 한국어가 아닌 브라우저는 처음부터 영어로 연다. */
+const AUTO_FROM_BROWSER = true;
 function detectLocale() {
   /* Node(검증 스크립트)는 한국어 원본으로 돈다 — Node 21+ 에도 navigator.language 가 있어서
    * 창(window)이 없으면 아예 묻지 않는다. 영어로 돌리려면 DEFENEHERO_LANG=en

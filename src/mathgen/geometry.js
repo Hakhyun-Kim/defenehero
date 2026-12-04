@@ -23,11 +23,13 @@ const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = (arr) => arr[ri(0, arr.length - 1)];
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const at = (over, lo, hi) => Math.round(lo + (hi - lo) * over);
-const POLY = ['', '', '', '삼', '사', '오', '육', '칠', '팔'];
+const POLY = tr(['', '', '', '삼각형', '사각형', '오각형', '육각형', '칠각형', '팔각형'],
+  ['', '', '', 'triangle', 'quadrilateral', 'pentagon', 'hexagon', 'heptagon', 'octagon']);
 
 /* ---------- 조각 돌리기 ----------
  * 회전 대칭이 있는 조각(S·T·정사각형)은 쓰지 않는다 — 90°만 돌려도 같은 모양이 되면
  * "몇 도 돌렸나"의 답이 둘이 된다. math-check가 모든 조각을 돌려 보고 확인한다. */
+import { tr, addTerms } from '../i18n.js';
 export const PIECES = {
   L4: [[0, 0], [0, 1], [0, 2], [1, 2]],
   J4: [[1, 0], [1, 1], [1, 2], [0, 2]],
@@ -129,14 +131,14 @@ const TYPES = [
       const deg = grade >= 4;          // 각도(°)는 4학년 단원 — 그 아래는 모양만 맞춘다
       return {
         text: deg
-          ? `↻ ↺ 버튼으로 왼쪽 조각을 돌려서\n오른쪽 모양과 똑같이 만들어 보세요.`
-          : `버튼을 눌러 왼쪽 조각을 빙글 돌려서\n오른쪽 모양과 똑같이 만들어 보세요.`,
+          ? tr(`↻ ↺ 버튼으로 왼쪽 조각을 돌려서\n오른쪽 모양과 똑같이 만들어 보세요.`, `Turn the left piece with the ↻ ↺ buttons\nuntil it matches the shape on the right.`)
+          : tr(`버튼을 눌러 왼쪽 조각을 빙글 돌려서\n오른쪽 모양과 똑같이 만들어 보세요.`, `Press the buttons to spin the left piece\nuntil it matches the shape on the right.`),
         answer: turns * 90,
-        hint: deg ? `조각의 튀어나온 칸이 어디로 가는지 보세요. 시계 방향 90° 한 번 = 오른쪽으로 한 번 눕기.`
-          : `튀어나온 칸이 어느 쪽에 있는지 오른쪽 그림과 비교해 봐요.`,
+        hint: deg ? tr(`조각의 튀어나온 칸이 어디로 가는지 보세요. 시계 방향 90° 한 번 = 오른쪽으로 한 번 눕기.`, `Watch where the piece's sticking-out square goes. One 90° clockwise turn = tipping it over to the right once.`)
+          : tr(`튀어나온 칸이 어느 쪽에 있는지 오른쪽 그림과 비교해 봐요.`, `Compare which side the sticking-out square is on with the picture on the right.`),
         board: { type: 'rotate', input: false, cells: PIECES[key], piece: key, target: turns, showDeg: deg },
-        reveal: `시계 방향 ${turns * 90}°`,
-        hint2: `${deg ? '↻' : '오른쪽으로 도는'} 버튼을 ${turns}번 누르면 돼요.`,
+        reveal: tr(`시계 방향 ${turns * 90}°`, `${turns * 90}° clockwise`),
+        hint2: tr(`${deg ? '↻' : '오른쪽으로 도는'} 버튼을 ${turns}번 누르면 돼요.`, `Press the ${deg ? '↻' : 'turn-right'} button ${turns} ${turns === 1 ? 'time' : 'times'}.`),
       };
     },
   },
@@ -148,12 +150,12 @@ const TYPES = [
       let a, b;
       do { a = pick(divs(W)); b = pick(o < 0.5 ? [1] : divs(H)); } while (a * b < 2 || a * b > 12);
       return {
-        text: `선을 눌러 직사각형을 똑같은 크기의\n${a * b}조각으로 나눠 보세요.`,
+        text: tr(`선을 눌러 직사각형을 똑같은 크기의\n${a * b}조각으로 나눠 보세요.`, `Tap the lines to cut the rectangle\ninto ${a * b} pieces of the same size.`),
         answer: a * b,
-        hint: `가로로 ${a}칸씩 떨어진 곳에 선을 그어 봐요.${b > 1 ? ` 세로도 나눠야 할 수 있어요.` : ''}`,
+        hint: tr(`가로로 ${a}칸씩 떨어진 곳에 선을 그어 봐요.${b > 1 ? ` 세로도 나눠야 할 수 있어요.` : ''}`, `Draw a line every ${a} squares across.${b > 1 ? ` You may need to cut the other way too.` : ''}`),
         board: { type: 'cut', input: false, w: W, h: H, split: [a, b] },
-        reveal: `${a * b}조각`,
-        hint2: `세로선 ${a - 1}개를 같은 간격으로${b > 1 ? `, 가로선 ${b - 1}개도 같은 간격으로` : ''} 그어요.`,
+        reveal: tr(`${a * b}조각`, `${a * b} pieces`),
+        hint2: tr(`세로선 ${a - 1}개를 같은 간격으로${b > 1 ? `, 가로선 ${b - 1}개도 같은 간격으로` : ''} 그어요.`, `Draw ${a - 1} up-and-down lines evenly spaced${b > 1 ? `, and ${b - 1} side-to-side lines evenly spaced too` : ''}.`),
       };
     },
   },
@@ -161,9 +163,9 @@ const TYPES = [
     id: 'ruler', grades: [2, 3], min: 1, sec: 30, label: '📏 자로 길이 재기', make: (o) => {
       const len = ri(3, at(o, 8, 12));
       return {
-        text: `자를 끌어서 막대에 대 보세요.\n막대의 길이는 몇 cm 일까요?`,
+        text: tr(`자를 끌어서 막대에 대 보세요.\n막대의 길이는 몇 cm 일까요?`, `Drag the ruler onto the bar.\nHow many cm long is the bar?`),
         answer: len,
-        hint: `막대의 한쪽 끝을 자의 0에 맞추고, 다른 쪽 끝의 눈금을 읽어요.`,
+        hint: tr(`막대의 한쪽 끝을 자의 0에 맞추고, 다른 쪽 끝의 눈금을 읽어요.`, `Line up one end of the bar with 0 on the ruler, then read the mark at the other end.`),
         board: { type: 'ruler', input: true, len: len * 10, unit: 'cm', offset: ri(5, 25) * 10 },
       };
     },
@@ -173,9 +175,9 @@ const TYPES = [
       let mm;
       do { mm = ri(25, at(o, 90, 120)); } while (mm % 10 === 0);
       return {
-        text: `자를 끌어서 막대에 대 보세요.\n막대의 길이는 몇 mm 일까요?`,
+        text: tr(`자를 끌어서 막대에 대 보세요.\n막대의 길이는 몇 mm 일까요?`, `Drag the ruler onto the bar.\nHow many mm long is the bar?`),
         answer: mm,
-        hint: `1cm = 10mm. 큰 눈금(cm)을 먼저 읽고, 작은 눈금이 몇 칸 더 있는지 세어요.`,
+        hint: tr(`1cm = 10mm. 큰 눈금(cm)을 먼저 읽고, 작은 눈금이 몇 칸 더 있는지 세어요.`, `1 cm = 10 mm. Read the big marks (cm) first, then count the small marks past them.`),
         board: { type: 'ruler', input: true, len: mm, unit: 'mm', offset: ri(3, 20) * 10 },
       };
     },
@@ -186,12 +188,12 @@ const TYPES = [
       do { d = ri(2, at(o, 6, 10)); n = ri(1, d - 1); } while (gcd(n, d) !== 1);
       const shape = d <= 8 && Math.random() < 0.6 ? 'circle' : 'bar';
       return {
-        text: `조각을 눌러서 전체의 {${n}/${d}} 만큼 색칠해 보세요.`,
+        text: tr(`조각을 눌러서 전체의 {${n}/${d}} 만큼 색칠해 보세요.`, `Tap pieces to color {${n}/${d}} of the whole.`),
         answer: n,
-        hint: `전체가 ${d}조각이에요. 그중 ${n}조각을 칠하면 돼요.`,
+        hint: tr(`전체가 ${d}조각이에요. 그중 ${n}조각을 칠하면 돼요.`, `The whole has ${d} pieces. Color ${n} of them.`),
         board: { type: 'parts', input: false, shape, parts: d },
-        reveal: `${d}조각 중 ${n}조각`,
-        hint2: `분자가 칠할 조각 수예요: ${n}조각!`,
+        reveal: tr(`${d}조각 중 ${n}조각`, `${n} of ${d} pieces`),
+        hint2: tr(`분자가 칠할 조각 수예요: ${n}조각!`, `The numerator is how many pieces to color: ${n}!`),
       };
     },
   },
@@ -203,12 +205,12 @@ const TYPES = [
       const m = ri(2, at(o, 3, 4)), P = d * m;
       const shape = P <= 12 && Math.random() < 0.5 ? 'circle' : 'grid';
       return {
-        text: `조각을 눌러서 전체의 {${n}/${d}} 만큼 색칠해 보세요.\n(조각이 ${d}개보다 많아요!)`,
+        text: tr(`조각을 눌러서 전체의 {${n}/${d}} 만큼 색칠해 보세요.\n(조각이 ${d}개보다 많아요!)`, `Tap pieces to color {${n}/${d}} of the whole.\n(There are more than ${d} pieces!)`),
         answer: n * m,
-        hint: `전체 ${P}조각을 ${d}묶음으로 나누면 한 묶음이 ${m}조각이에요.`,
+        hint: tr(`전체 ${P}조각을 ${d}묶음으로 나누면 한 묶음이 ${m}조각이에요.`, `Split all ${P} pieces into ${d} groups: each group has ${m} pieces.`),
         board: { type: 'parts', input: false, shape, parts: P, cols: shape === 'grid' ? (P % 4 === 0 ? 4 : P % 3 === 0 ? 3 : 2) : 0 },
-        reveal: `${P}조각 중 ${n * m}조각`,
-        hint2: `${m}조각씩 ${n}묶음 = ${n * m}조각을 칠해요.`,
+        reveal: tr(`${P}조각 중 ${n * m}조각`, `${n * m} of ${P} pieces`),
+        hint2: tr(`${m}조각씩 ${n}묶음 = ${n * m}조각을 칠해요.`, `${n} groups of ${m} = color ${n * m} pieces.`),
       };
     },
   },
@@ -216,10 +218,10 @@ const TYPES = [
     id: 'angle', grades: [4, 6], min: 2, sec: 30, label: '📐 각도기로 각 그리기', make: (o) => {
       const deg = o < 0.5 ? ri(2, 8) * 10 : ri(2, 17) * 10;
       return {
-        text: `빨간 점을 끌어서 ${deg}° 인 각을 그려 보세요.\n각도기 눈금을 잘 읽어요!`,
+        text: tr(`빨간 점을 끌어서 ${deg}° 인 각을 그려 보세요.\n각도기 눈금을 잘 읽어요!`, `Drag the red dot to draw a ${deg}° angle.\nRead the protractor carefully!`),
         answer: deg,
-        hint: deg < 90 ? `90°(직각)보다 작은 예각이에요. 0에서 시작하는 눈금을 따라 읽어요.`
-          : deg > 90 ? `90°(직각)보다 큰 둔각이에요. 0에서 시작하는 눈금을 따라 읽어요.` : `직각이에요!`,
+        hint: deg < 90 ? tr(`90°(직각)보다 작은 예각이에요. 0에서 시작하는 눈금을 따라 읽어요.`, `It's an acute angle, smaller than 90° (a right angle). Read along the scale that starts at 0.`)
+          : deg > 90 ? tr(`90°(직각)보다 큰 둔각이에요. 0에서 시작하는 눈금을 따라 읽어요.`, `It's an obtuse angle, bigger than 90° (a right angle). Read along the scale that starts at 0.`) : tr(`직각이에요!`, `It's a right angle!`),
         board: { type: 'angle', input: false, target: deg, snap: 10 },
         reveal: `${deg}°`,
       };
@@ -230,9 +232,9 @@ const TYPES = [
       let deg;
       do { deg = ri(3, 33) * 5; } while (deg % 10 === 0);
       return {
-        text: `빨간 점을 끌어서 ${deg}° 인 각을 그려 보세요.\n작은 눈금 한 칸은 5° 예요.`,
+        text: tr(`빨간 점을 끌어서 ${deg}° 인 각을 그려 보세요.\n작은 눈금 한 칸은 5° 예요.`, `Drag the red dot to draw a ${deg}° angle.\nEach small mark is 5°.`),
         answer: deg,
-        hint: `${Math.floor(deg / 10) * 10}° 눈금에서 작은 눈금 한 칸을 더 가요.`,
+        hint: tr(`${Math.floor(deg / 10) * 10}° 눈금에서 작은 눈금 한 칸을 더 가요.`, `From the ${Math.floor(deg / 10) * 10}° mark, go one small mark further.`),
         board: { type: 'angle', input: false, target: deg, snap: 5 },
         reveal: `${deg}°`,
       };
@@ -242,12 +244,12 @@ const TYPES = [
     id: 'diag', grades: [4, 6], min: 3, sec: 40, label: '✏️ 대각선 긋기', make: (o) => {
       const n = ri(4, at(o, 6, 8));
       return {
-        text: `꼭짓점 두 개를 차례로 눌러 선을 그어요.\n${POLY[n]}각형의 대각선을 모두 그어 보세요.`,
+        text: tr(`꼭짓점 두 개를 차례로 눌러 선을 그어요.\n${POLY[n]}의 대각선을 모두 그어 보세요.`, `Tap two corners in turn to draw a line.\nDraw every diagonal of the ${POLY[n]}.`),
         answer: (n * (n - 3)) / 2,
-        hint: `한 꼭짓점에서 이웃하지 않은 꼭짓점으로 ${n - 3}개씩 그을 수 있어요. 겹치는 선은 한 번만!`,
+        hint: tr(`한 꼭짓점에서 이웃하지 않은 꼭짓점으로 ${n - 3}개씩 그을 수 있어요. 겹치는 선은 한 번만!`, `From each corner you can draw ${n - 3} to the corners that aren't next to it. Count shared lines only once!`),
         board: { type: 'diag', input: false, n },
-        reveal: `대각선 ${(n * (n - 3)) / 2}개`,
-        hint2: `꼭짓점마다 ${n - 3}개씩, 모두 ${n} × ${n - 3} ÷ 2 개예요.`,
+        reveal: tr(`대각선 ${(n * (n - 3)) / 2}개`, `${(n * (n - 3)) / 2} diagonals`),
+        hint2: tr(`꼭짓점마다 ${n - 3}개씩, 모두 ${n} × ${n - 3} ÷ 2 개예요.`, `${n - 3} from each corner, so ${n} × ${n - 3} ÷ 2 in all.`),
       };
     },
   },
@@ -255,12 +257,12 @@ const TYPES = [
     id: 'rect', grades: [5, 6], min: 1, sec: 34, label: '🟩 넓이로 직사각형 그리기', make: (o) => {
       const w = ri(2, at(o, 6, 9)), h = ri(2, at(o, 4, 6));
       return {
-        text: `점에서 점으로 끌어서\n넓이가 ${w * h}cm² 인 직사각형을 그려 보세요. (한 칸 = 1cm)`,
+        text: tr(`점에서 점으로 끌어서\n넓이가 ${w * h}cm² 인 직사각형을 그려 보세요. (한 칸 = 1cm)`, `Drag from dot to dot to draw\na rectangle with an area of ${w * h} cm². (1 square = 1 cm)`),
         answer: w * h,
-        hint: `가로 × 세로 = ${w * h} 이 되는 두 수를 찾아요.`,
+        hint: tr(`가로 × 세로 = ${w * h} 이 되는 두 수를 찾아요.`, `Find two numbers where width × height = ${w * h}.`),
         board: { type: 'rect', input: false, want: 'area', cols: 10, rows: 6 },
-        reveal: `넓이 ${w * h}cm² (예: 가로 ${w}, 세로 ${h})`,
-        hint2: `가로 ${w}칸, 세로 ${h}칸으로 그려 봐요.`,
+        reveal: tr(`넓이 ${w * h}cm² (예: 가로 ${w}, 세로 ${h})`, `Area ${w * h} cm² (e.g. width ${w}, height ${h})`),
+        hint2: tr(`가로 ${w}칸, 세로 ${h}칸으로 그려 봐요.`, `Try ${w} squares wide and ${h} squares tall.`),
       };
     },
   },
@@ -269,12 +271,12 @@ const TYPES = [
       const w = ri(2, at(o, 5, 9)), h = ri(1, at(o, 4, 6));
       const p = 2 * (w + h);
       return {
-        text: `점에서 점으로 끌어서\n둘레가 ${p}cm 인 직사각형을 그려 보세요. (한 칸 = 1cm)`,
+        text: tr(`점에서 점으로 끌어서\n둘레가 ${p}cm 인 직사각형을 그려 보세요. (한 칸 = 1cm)`, `Drag from dot to dot to draw\na rectangle with a perimeter of ${p} cm. (1 square = 1 cm)`),
         answer: p,
-        hint: `둘레 = (가로 + 세로) × 2. 가로 + 세로 = ${p / 2} 이면 돼요.`,
+        hint: tr(`둘레 = (가로 + 세로) × 2. 가로 + 세로 = ${p / 2} 이면 돼요.`, `Perimeter = (width + height) × 2. You need width + height = ${p / 2}.`),
         board: { type: 'rect', input: false, want: 'perimeter', cols: 10, rows: 6 },
-        reveal: `둘레 ${p}cm (예: 가로 ${w}, 세로 ${h})`,
-        hint2: `가로 ${w}칸, 세로 ${h}칸이면 (${w} + ${h}) × 2 = ${p}.`,
+        reveal: tr(`둘레 ${p}cm (예: 가로 ${w}, 세로 ${h})`, `Perimeter ${p} cm (e.g. width ${w}, height ${h})`),
+        hint2: tr(`가로 ${w}칸, 세로 ${h}칸이면 (${w} + ${h}) × 2 = ${p}.`, `${w} squares wide and ${h} tall gives (${w} + ${h}) × 2 = ${p}.`),
       };
     },
   },
@@ -325,3 +327,18 @@ export function check(input, answer) {
   if (Number.isNaN(v)) return false;
   return Math.abs(v - answer) < 0.001;
 }
+
+/* 유형 이름은 수학 기록의 열쇠라 한국어로 둔다 — 화면에 보여 줄 때만 사전(T)으로 바꾼다 */
+addTerms({
+  '🔄 조각 돌리기': '🔄 Turning pieces',
+  '✂️ 똑같이 나누기': '✂️ Equal parts',
+  '📏 자로 길이 재기': '📏 Measuring with a ruler',
+  '📏 mm까지 재기': '📏 Measuring to the mm',
+  '🍕 분수만큼 색칠하기': '🍕 Coloring a fraction',
+  '🍕 크기가 같은 분수': '🍕 Equivalent fractions',
+  '📐 각도기로 각 그리기': '📐 Drawing angles with a protractor',
+  '📐 5° 단위로 각 그리기': '📐 Drawing angles to 5°',
+  '✏️ 대각선 긋기': '✏️ Drawing diagonals',
+  '🟩 넓이로 직사각형 그리기': '🟩 Drawing a rectangle by area',
+  '🟩 둘레로 직사각형 그리기': '🟩 Drawing a rectangle by perimeter',
+});

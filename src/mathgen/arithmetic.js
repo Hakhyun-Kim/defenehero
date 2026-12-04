@@ -34,41 +34,42 @@ const digitHint = (ans) => {
   const s = String(Math.abs(ans));
   /* 한 자리 정답에 "맨 앞 숫자는 7!"을 주면 그게 곧 정답이다 — 1·2학년 문제는
    * 대부분 한 자리라서, 실마리를 사는 순간 문제가 끝나 버렸다. 크기만 알려 준다. */
-  if (/^\d$/.test(s)) return ans < 5 ? '정답은 5보다 작은 수예요!' : '정답은 5이거나 5보다 큰 수예요!';
+  if (/^\d$/.test(s)) return ans < 5 ? tr('정답은 5보다 작은 수예요!', 'The answer is less than 5!') : tr('정답은 5이거나 5보다 큰 수예요!', 'The answer is 5 or more!');
   return s.includes('.')
-    ? `정답에 소수점이 있어요. 맨 앞 숫자는 ${firstDigit(ans)}!`
-    : `정답은 ${s.length}자리 수예요. 맨 앞 숫자는 ${firstDigit(ans)}!`;
+    ? tr(`정답에 소수점이 있어요. 맨 앞 숫자는 ${firstDigit(ans)}!`, `The answer has a decimal point. Its first digit is ${firstDigit(ans)}!`)
+    : tr(`정답은 ${s.length}자리 수예요. 맨 앞 숫자는 ${firstDigit(ans)}!`, `The answer has ${s.length} digits. The first one is ${firstDigit(ans)}!`);
 };
 /* 정답 실마리 — 힌트의 **둘째 단계**로만 나간다 (src/math.js가 떼어 낸다).
  * 전략과 한 덩어리로 주면 "어떻게 푸는지"만 알고 싶은데 답까지 알게 돼서,
  * 힌트를 사는 순간 문제가 끝나 버린다. 두 단계로 쪼개면 "조금만 도와줘"가 가능해진다. */
+import { tr, addTerms } from '../i18n.js';
 export const answerHint = (ans) => digitHint(ans);
 
 /* ---------- 게임 테마 문장형 문제 ---------- */
 function wordWrap(op, a, b, ans) {
   const tmpl = {
     add: [
-      `용사가 골드를 ${a}개, 보석을 ${b}개 모았어요.\n모두 몇 개일까요?`,
-      `성 안에 병사가 ${a}명 있는데 ${b}명이 더 왔어요.\n모두 몇 명일까요?`,
+      tr(`용사가 골드를 ${a}개, 보석을 ${b}개 모았어요.\n모두 몇 개일까요?`, `A hero collected ${a} gold coins and ${b} gems.\nHow many in all?`),
+      tr(`성 안에 병사가 ${a}명 있는데 ${b}명이 더 왔어요.\n모두 몇 명일까요?`, `There are ${a} soldiers in the castle, and ${b} more arrive.\nHow many soldiers in all?`),
     ],
     sub: [
-      `몬스터 ${a}마리 중에서 ${b}마리를 물리쳤어요.\n몇 마리가 남았을까요?`,
-      `골드가 ${a}개 있었는데 ${b}개를 썼어요.\n몇 개가 남았을까요?`,
+      tr(`몬스터 ${a}마리 중에서 ${b}마리를 물리쳤어요.\n몇 마리가 남았을까요?`, `Out of ${a} monsters, ${b} were defeated.\nHow many are left?`),
+      tr(`골드가 ${a}개 있었는데 ${b}개를 썼어요.\n몇 개가 남았을까요?`, `You had ${a} gold and spent ${b}.\nHow much is left?`),
     ],
     mul: [
-      `화살통 하나에 화살이 ${b}발씩 들어 있어요.\n화살통 ${a}개에는 화살이 모두 몇 발일까요?`,
-      `용사 한 명이 몬스터를 ${b}마리씩 물리쳤어요.\n용사 ${a}명은 모두 몇 마리를 물리쳤을까요?`,
+      tr(`화살통 하나에 화살이 ${b}발씩 들어 있어요.\n화살통 ${a}개에는 화살이 모두 몇 발일까요?`, `Each quiver holds ${b} arrows.\nHow many arrows are in ${a} quivers?`),
+      tr(`용사 한 명이 몬스터를 ${b}마리씩 물리쳤어요.\n용사 ${a}명은 모두 몇 마리를 물리쳤을까요?`, `Each hero defeated ${b} monsters.\nHow many did ${a} heroes defeat in all?`),
     ],
     div: [
-      `골드 ${a}개를 용사 ${b}명이 똑같이 나누어 가져요.\n한 명이 몇 개씩 가질까요?`,
-      `물약 ${a}개를 상자 ${b}개에 똑같이 나누어 담아요.\n상자 하나에 몇 개씩 담을까요?`,
+      tr(`골드 ${a}개를 용사 ${b}명이 똑같이 나누어 가져요.\n한 명이 몇 개씩 가질까요?`, `${b} heroes share ${a} gold equally.\nHow much does each hero get?`),
+      tr(`물약 ${a}개를 상자 ${b}개에 똑같이 나누어 담아요.\n상자 하나에 몇 개씩 담을까요?`, `${a} potions are packed equally into ${b} boxes.\nHow many go in each box?`),
     ],
   };
   const opHint = {
-    add: `덧셈 문제예요: ${a} + ${b}. `,
-    sub: `뺄셈 문제예요: ${a} − ${b}. `,
-    mul: `곱셈 문제예요: ${a} × ${b}. `,
-    div: `나눗셈 문제예요: ${a} ÷ ${b}. `,
+    add: tr(`덧셈 문제예요: ${a} + ${b}. `, `It's addition: ${a} + ${b}. `),
+    sub: tr(`뺄셈 문제예요: ${a} − ${b}. `, `It's subtraction: ${a} − ${b}. `),
+    mul: tr(`곱셈 문제예요: ${a} × ${b}. `, `It's multiplication: ${a} × ${b}. `),
+    div: tr(`나눗셈 문제예요: ${a} ÷ ${b}. `, `It's division: ${a} ÷ ${b}. `),
   };
   return { text: pick(tmpl[op]), answer: ans, hint: opHint[op] + digitHint(ans) };
 }
@@ -112,14 +113,14 @@ const G1 = [
     id: 'add9', min: 1, sec: 12, label: '한 자리 덧셈', make: (o) => {
       const a = ri(1, at(o, 5, 7)), b = ri(1, at(o, 9, 10) - a);
       return maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
-        `${a}에서 ${b}만큼 이어서 세어 봐요. ${digitHint(a + b)}`);
+        tr(`${a}에서 ${b}만큼 이어서 세어 봐요. ${digitHint(a + b)}`, `Start at ${a} and count on ${b} more. ${digitHint(a + b)}`));
     },
   },
   {
     id: 'sub9', min: 1, sec: 12, label: '한 자리 뺄셈', make: (o) => {
       const a = ri(3, at(o, 9, 10)), b = ri(1, a - 1);
       return maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
-        `${a}개에서 ${b}개를 지우면 몇 개가 남을까요? ${digitHint(a - b)}`);
+        tr(`${a}개에서 ${b}개를 지우면 몇 개가 남을까요? ${digitHint(a - b)}`, `Cross out ${b} of ${a} — how many are left? ${digitHint(a - b)}`));
     },
   },
   {
@@ -127,13 +128,13 @@ const G1 = [
       const n = ri(4, at(o, 9, 10)), a = ri(1, n - 1);
       if (Math.random() < 0.5) {
         return {
-          text: `${n}은(는) ${a}와(과) ⬜ (으)로 가를 수 있어요.\n⬜ 에 들어갈 수는?`, answer: n - a,
-          hint: `${n}개 중에서 ${a}개를 떼어 내면 남는 만큼이에요.`,
+          text: tr(`${n}은(는) ${a}와(과) ⬜ (으)로 가를 수 있어요.\n⬜ 에 들어갈 수는?`, `${n} can be split into ${a} and ⬜.\nWhat goes in ⬜?`), answer: n - a,
+          hint: tr(`${n}개 중에서 ${a}개를 떼어 내면 남는 만큼이에요.`, `It's what is left when you take ${a} away from ${n}.`),
         };
       }
       return {
-        text: `${a}와(과) ⬜ 를 모으면 ${n}이(가) 돼요.\n⬜ 에 들어갈 수는?`, answer: n - a,
-        hint: `${a}에서 ${n}까지 몇 칸을 더 가야 할까요?`,
+        text: tr(`${a}와(과) ⬜ 를 모으면 ${n}이(가) 돼요.\n⬜ 에 들어갈 수는?`, `${a} and ⬜ together make ${n}.\nWhat goes in ⬜?`), answer: n - a,
+        hint: tr(`${a}에서 ${n}까지 몇 칸을 더 가야 할까요?`, `How many more steps from ${a} to ${n}?`),
       };
     },
   },
@@ -143,13 +144,13 @@ const G1 = [
       if (o > 0.5 && Math.random() < 0.5) {
         const c = ri(1, 8);
         return {
-          text: `${a} + ⬜ + ${c} 에서 앞의 두 수로 10을 만들어요.\n⬜ 에 들어갈 수는?`, answer: 10 - a,
-          hint: `${a}와(과) 모아서 10이 되는 수를 찾아요.`,
+          text: tr(`${a} + ⬜ + ${c} 에서 앞의 두 수로 10을 만들어요.\n⬜ 에 들어갈 수는?`, `In ${a} + ⬜ + ${c}, the first two numbers make 10.\nWhat goes in ⬜?`), answer: 10 - a,
+          hint: tr(`${a}와(과) 모아서 10이 되는 수를 찾아요.`, `Find the number that makes 10 with ${a}.`),
         };
       }
       return {
-        text: `${a} + ⬜ = 10\n⬜ 에 들어갈 수는?`, answer: 10 - a,
-        hint: `손가락 10개 중에서 ${a}개를 접으면 몇 개가 펴져 있을까요?`,
+        text: tr(`${a} + ⬜ = 10\n⬜ 에 들어갈 수는?`, `${a} + ⬜ = 10\nWhat goes in ⬜?`), answer: 10 - a,
+        hint: tr(`손가락 10개 중에서 ${a}개를 접으면 몇 개가 펴져 있을까요?`, `Fold down ${a} of your 10 fingers — how many are still up?`),
       };
     },
   },
@@ -158,14 +159,14 @@ const G1 = [
       const t = ri(1, at(o, 5, 9)), u = ri(0, 9);
       if (Math.random() < 0.5) {
         return {
-          text: `10개씩 묶음 ${t}개와 낱개 ${u}개는 모두 몇 개일까요?`, answer: t * 10 + u,
-          hint: `10개씩 묶음 ${t}개는 ${t * 10}이에요. 거기에 낱개를 붙여요.`,
+          text: tr(`10개씩 묶음 ${t}개와 낱개 ${u}개는 모두 몇 개일까요?`, `${t} tens and ${u} ones — how many in all?`), answer: t * 10 + u,
+          hint: tr(`10개씩 묶음 ${t}개는 ${t * 10}이에요. 거기에 낱개를 붙여요.`, `${t} tens is ${t * 10}. Then add the ones.`),
         };
       }
       const n = t * 10 + u;
       return {
-        text: `${n}은(는) 10개씩 묶음 ⬜ 개와 낱개 ${u}개예요.\n⬜ 에 들어갈 수는?`, answer: t,
-        hint: `두 자리 수의 앞 숫자가 10개씩 묶음의 수예요.`,
+        text: tr(`${n}은(는) 10개씩 묶음 ⬜ 개와 낱개 ${u}개예요.\n⬜ 에 들어갈 수는?`, `${n} is ⬜ tens and ${u} ones.\nWhat goes in ⬜?`), answer: t,
+        hint: tr(`두 자리 수의 앞 숫자가 10개씩 묶음의 수예요.`, `In a two-digit number, the first digit is the number of tens.`),
       };
     },
   },
@@ -174,7 +175,7 @@ const G1 = [
       const a = ri(1, at(o, 5, 7)), b = ri(1, at(o, 5, 7)), c = ri(1, at(o, 5, 8));
       return {
         text: `${a} + ${b} + ${c} = ?`, answer: a + b + c,
-        hint: `앞의 두 수부터! ${a} + ${b} = ${a + b}, 거기에 ${c}를 더해요.`,
+        hint: tr(`앞의 두 수부터! ${a} + ${b} = ${a + b}, 거기에 ${c}를 더해요.`, `First two numbers first! ${a} + ${b} = ${a + b}, then add ${c}.`),
       };
     },
   },
@@ -184,7 +185,7 @@ const G1 = [
       let a, b;
       do { a = ri(at(o, 5, 3), 9); b = ri(at(o, 5, 3), 9); } while (a + b <= 10);
       return maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
-        `${a}에 ${10 - a}을(를) 더하면 10! 남은 ${b - (10 - a)}을(를) 더 붙여요.`);
+        tr(`${a}에 ${10 - a}을(를) 더하면 10! 남은 ${b - (10 - a)}을(를) 더 붙여요.`, `${a} plus ${10 - a} makes 10! Then add the remaining ${b - (10 - a)}.`));
     },
   },
   {
@@ -193,7 +194,7 @@ const G1 = [
       let a, b;
       do { a = ri(11, at(o, 15, 18)); b = ri(2, 9); } while (a % 10 >= b || a - b < 1);
       return maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
-        `${a}에서 먼저 ${a - 10}을(를) 빼서 10을 만들고, 남은 ${b - (a - 10)}을(를) 더 빼요.`);
+        tr(`${a}에서 먼저 ${a - 10}을(를) 빼서 10을 만들고, 남은 ${b - (a - 10)}을(를) 더 빼요.`, `First take ${a - 10} from ${a} to reach 10, then take away the remaining ${b - (a - 10)}.`));
     },
   },
   {
@@ -204,10 +205,10 @@ const G1 = [
       if (o > 0.5 && Math.random() < 0.5) {
         const c = ri(1, 9 - t) * 10;
         return maybeWord('add', a, c, a + c, `${a} + ${c} = ?`,
-          `10개씩 묶음끼리 더해요. 낱개 ${u}은(는) 그대로! ${digitHint(a + c)}`);
+          tr(`10개씩 묶음끼리 더해요. 낱개 ${u}은(는) 그대로! ${digitHint(a + c)}`, `Add the tens together. The ${u} ones stay as they are! ${digitHint(a + c)}`));
       }
       return maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
-        `낱개끼리 더해요: ${u} + ${b}. 10개씩 묶음 ${t}개는 그대로! ${digitHint(a + b)}`);
+        tr(`낱개끼리 더해요: ${u} + ${b}. 10개씩 묶음 ${t}개는 그대로! ${digitHint(a + b)}`, `Add the ones: ${u} + ${b}. The ${t} tens stay as they are! ${digitHint(a + b)}`));
     },
   },
   {
@@ -215,7 +216,7 @@ const G1 = [
       const t1 = ri(3, 9), u1 = ri(2, 9), t2 = ri(1, t1 - 1), u2 = ri(0, u1);
       const a = t1 * 10 + u1, b = t2 * 10 + u2;
       return maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
-        `10개씩 묶음끼리, 낱개끼리 따로 빼요. ${digitHint(a - b)}`);
+        tr(`10개씩 묶음끼리, 낱개끼리 따로 빼요. ${digitHint(a - b)}`, `Subtract tens from tens and ones from ones. ${digitHint(a - b)}`));
     },
   },
   {
@@ -223,13 +224,13 @@ const G1 = [
       const x = ri(2, 9), b = ri(2, 9);
       if (Math.random() < 0.5) {
         return {
-          text: `⬜ + ${b} = ${x + b}\n⬜ 에 들어갈 수는?`, answer: x,
-          hint: `${x + b}에서 ${b}을(를) 빼면 돼요.`,
+          text: tr(`⬜ + ${b} = ${x + b}\n⬜ 에 들어갈 수는?`, `⬜ + ${b} = ${x + b}\nWhat goes in ⬜?`), answer: x,
+          hint: tr(`${x + b}에서 ${b}을(를) 빼면 돼요.`, `Take ${b} away from ${x + b}.`),
         };
       }
       return {
-        text: `${x + b} − ⬜ = ${x}\n⬜ 에 들어갈 수는?`, answer: b,
-        hint: `${x}에서 ${x + b}까지 몇을 더 가야 할까요?`,
+        text: tr(`${x + b} − ⬜ = ${x}\n⬜ 에 들어갈 수는?`, `${x + b} − ⬜ = ${x}\nWhat goes in ⬜?`), answer: b,
+        hint: tr(`${x}에서 ${x + b}까지 몇을 더 가야 할까요?`, `How much more to get from ${x} to ${x + b}?`),
       };
     },
   },
@@ -243,7 +244,7 @@ const G2 = [
       let a, b;
       do { a = ri(14, at(o, 58, 89)); b = ri(12, at(o, 39, 89)); } while (a % 10 + b % 10 < 10 || (o < 0.5 && a + b > 99));
       return vert(maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
-        `일의 자리부터 더하고, 10이 넘으면 십의 자리로 1을 올려요! ${digitHint(a + b)}`), '+', a, b);
+        tr(`일의 자리부터 더하고, 10이 넘으면 십의 자리로 1을 올려요! ${digitHint(a + b)}`, `Add the ones first; if they pass 10, carry 1 to the tens! ${digitHint(a + b)}`)), '+', a, b);
     },
   },
   {
@@ -251,7 +252,7 @@ const G2 = [
       let a, b;
       do { a = ri(31, at(o, 70, 98)); b = ri(12, a - 5); } while (a % 10 >= b % 10);
       return vert(maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
-        `일의 자리끼리 뺄 수 없으면 십의 자리에서 10을 빌려와요! ${digitHint(a - b)}`), '−', a, b);
+        tr(`일의 자리끼리 뺄 수 없으면 십의 자리에서 10을 빌려와요! ${digitHint(a - b)}`, `If the ones can't be subtracted, borrow 10 from the tens! ${digitHint(a - b)}`)), '−', a, b);
     },
   },
   {
@@ -259,8 +260,8 @@ const G2 = [
       const h = ri(1, 9), t = ri(0, 9), u = ri(0, 9);
       if (Math.random() < 0.5) {
         return {
-          text: `100이 ${h}개, 10이 ${t}개, 1이 ${u}개인 수는?`, answer: h * 100 + t * 10 + u,
-          hint: `백의 자리 ${h}, 십의 자리 ${t}, 일의 자리 ${u} 를 차례로 써요.`,
+          text: tr(`100이 ${h}개, 10이 ${t}개, 1이 ${u}개인 수는?`, `What number has ${h} hundreds, ${t} tens and ${u} ones?`), answer: h * 100 + t * 10 + u,
+          hint: tr(`백의 자리 ${h}, 십의 자리 ${t}, 일의 자리 ${u} 를 차례로 써요.`, `Write the hundreds ${h}, tens ${t}, and ones ${u} in order.`),
         };
       }
       /* "숫자 9는 얼마?"를 물을 때 같은 숫자가 두 번 나오면 어느 9인지 모른다 — 셋 다 다르게 */
@@ -268,8 +269,8 @@ const G2 = [
       do { tt = ri(1, 9); uu = ri(0, 9); } while (tt === h || uu === h || uu === tt);
       const n = h * 100 + tt * 10 + uu;
       return {
-        text: `${n}에서 숫자 ${tt}은(는) 얼마를 나타낼까요?`, answer: tt * 10,
-        hint: `${tt}은(는) 십의 자리에 있어요. 10이 몇 개인지 생각해요.`,
+        text: tr(`${n}에서 숫자 ${tt}은(는) 얼마를 나타낼까요?`, `In ${n}, what value does the digit ${tt} stand for?`), answer: tt * 10,
+        hint: tr(`${tt}은(는) 십의 자리에 있어요. 10이 몇 개인지 생각해요.`, `${tt} is in the tens place. Think how many tens that is.`),
       };
     },
   },
@@ -278,15 +279,15 @@ const G2 = [
       /* 교과서 순서: 2·5단 → 3·6단 → 4·8단 → 7·9단. 해금 직후엔 앞쪽 단만 */
       const b = pick(o < 0.5 ? [2, 5, 3, 6] : [4, 8, 7, 9, 6]), a = ri(2, 9);
       return maybeWord('mul', a, b, a * b, `${b} × ${a} = ?`,
-        `${b}단을 외워요: ${b}, ${b * 2}, ${b * 3}, … ${digitHint(a * b)}`);
+        tr(`${b}단을 외워요: ${b}, ${b * 2}, ${b * 3}, … ${digitHint(a * b)}`, `Count by ${b}s: ${b}, ${b * 2}, ${b * 3}, … ${digitHint(a * b)}`));
     },
   },
   {
     id: 'times2', min: 2, sec: 16, label: '몇의 몇 배', make: (o) => {
       const b = ri(2, at(o, 5, 9)), a = ri(2, 9);
       return {
-        text: `${b}의 ${a}배는 얼마일까요?`, answer: a * b,
-        hint: `${b}를 ${a}번 더한 것과 같아요: ${b} × ${a}`,
+        text: tr(`${b}의 ${a}배는 얼마일까요?`, `What is ${a} times ${b}?`), answer: a * b,
+        hint: tr(`${b}를 ${a}번 더한 것과 같아요: ${b} × ${a}`, `It's the same as adding ${b} ${a} times: ${b} × ${a}`),
       };
     },
   },
@@ -296,20 +297,20 @@ const G2 = [
       const r = Math.random();
       if (r < 0.4) {
         return {
-          text: `${m}m ${cm}cm 는 몇 cm 일까요?`, answer: m * 100 + cm,
-          hint: `1m = 100cm 예요. ${m}m는 ${m * 100}cm!`,
+          text: tr(`${m}m ${cm}cm 는 몇 cm 일까요?`, `How many cm is ${m} m ${cm} cm?`), answer: m * 100 + cm,
+          hint: tr(`1m = 100cm 예요. ${m}m는 ${m * 100}cm!`, `1 m = 100 cm. So ${m} m is ${m * 100} cm!`),
         };
       }
       if (r < 0.7 || o < 0.5) {
         return {
-          text: `${m * 100 + cm}cm 는 ${m}m ⬜cm 예요.\n⬜ 에 들어갈 수는?`, answer: cm,
-          hint: `100cm = 1m 예요. ${m * 100}cm를 떼어 내면 남는 cm가 답이에요.`,
+          text: tr(`${m * 100 + cm}cm 는 ${m}m ⬜cm 예요.\n⬜ 에 들어갈 수는?`, `${m * 100 + cm} cm is ${m} m ⬜ cm.\nWhat goes in ⬜?`), answer: cm,
+          hint: tr(`100cm = 1m 예요. ${m * 100}cm를 떼어 내면 남는 cm가 답이에요.`, `100 cm = 1 m. Take away ${m * 100} cm; the cm left over is the answer.`),
         };
       }
       const m2 = ri(1, 3), cm2 = ri(1, 99 - cm);
       return {
-        text: `${m}m ${cm}cm + ${m2}m ${cm2}cm 는 몇 cm 일까요?`, answer: (m + m2) * 100 + cm + cm2,
-        hint: `m는 m끼리, cm는 cm끼리 더한 뒤 cm로 바꿔요.`,
+        text: tr(`${m}m ${cm}cm + ${m2}m ${cm2}cm 는 몇 cm 일까요?`, `How many cm is ${m} m ${cm} cm + ${m2} m ${cm2} cm?`), answer: (m + m2) * 100 + cm + cm2,
+        hint: tr(`m는 m끼리, cm는 cm끼리 더한 뒤 cm로 바꿔요.`, `Add m to m and cm to cm, then change it all to cm.`),
       };
     },
   },
@@ -318,13 +319,13 @@ const G2 = [
       const h = ri(1, at(o, 2, 3)), m = ri(1, 11) * 5;
       if (Math.random() < 0.5) {
         return {
-          text: `${h}시간 ${m}분은 몇 분일까요?`, answer: h * 60 + m,
-          hint: `1시간 = 60분 이에요. ${h}시간은 ${h * 60}분!`,
+          text: tr(`${h}시간 ${m}분은 몇 분일까요?`, `How many minutes is ${h} h ${m} min?`), answer: h * 60 + m,
+          hint: tr(`1시간 = 60분 이에요. ${h}시간은 ${h * 60}분!`, `1 hour = 60 minutes. So ${h} h is ${h * 60} min!`),
         };
       }
       return {
-        text: `${h * 60 + m}분은 ${h}시간 ⬜분이에요.\n⬜ 에 들어갈 수는?`, answer: m,
-        hint: `60분이 1시간이에요. ${h * 60}분을 떼어 내요.`,
+        text: tr(`${h * 60 + m}분은 ${h}시간 ⬜분이에요.\n⬜ 에 들어갈 수는?`, `${h * 60 + m} min is ${h} h ⬜ min.\nWhat goes in ⬜?`), answer: m,
+        hint: tr(`60분이 1시간이에요. ${h * 60}분을 떼어 내요.`, `60 minutes is 1 hour. Take away ${h * 60} min.`),
       };
     },
   },
@@ -333,7 +334,7 @@ const G2 = [
       const a = ri(25, at(o, 55, 78)), b = ri(12, at(o, 38, 49)), c = ri(11, Math.min(a + b - 5, at(o, 40, 60)));
       return vertN({
         text: `${a} + ${b} − ${c} = ?`, answer: a + b - c,
-        hint: `앞에서부터! ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`,
+        hint: tr(`앞에서부터! ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`, `Left to right! ${a} + ${b} = ${a + b}, then subtract ${c}.`),
       }, [{ v: a }, { v: b, op: '+' }, { v: c, op: '−' }]);
     },
   },
@@ -341,8 +342,8 @@ const G2 = [
     id: 'missingTimes', min: 4, sec: 16, label: '□ 안의 수 (곱셈구구)', make: (o) => {
       const b = ri(2, at(o, 6, 9)), x = ri(2, 9);
       return {
-        text: `⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, answer: x,
-        hint: `${b}단을 차례로 외우다가 ${b * x}이(가) 나오는 곳을 찾아요.`,
+        text: tr(`⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, `⬜ × ${b} = ${b * x}\nWhat goes in ⬜?`), answer: x,
+        hint: tr(`${b}단을 차례로 외우다가 ${b * x}이(가) 나오는 곳을 찾아요.`, `Count by ${b}s until you reach ${b * x}.`),
       };
     },
   },
@@ -351,14 +352,14 @@ const G2 = [
       const th = ri(1, 9), h = ri(0, 9), t = ri(0, 9), u = ri(0, 9);
       if (Math.random() < 0.5) {
         return {
-          text: `1000이 ${th}개, 100이 ${h}개, 10이 ${t}개, 1이 ${u}개인 수는?`, answer: th * 1000 + h * 100 + t * 10 + u,
-          hint: `천·백·십·일의 자리에 차례로 ${th}, ${h}, ${t}, ${u} 를 써요. 0도 빼먹지 말기!`,
+          text: tr(`1000이 ${th}개, 100이 ${h}개, 10이 ${t}개, 1이 ${u}개인 수는?`, `What number has ${th} thousands, ${h} hundreds, ${t} tens and ${u} ones?`), answer: th * 1000 + h * 100 + t * 10 + u,
+          hint: tr(`천·백·십·일의 자리에 차례로 ${th}, ${h}, ${t}, ${u} 를 써요. 0도 빼먹지 말기!`, `Write ${th}, ${h}, ${t}, ${u} in the thousands, hundreds, tens and ones places. Don't skip the zeros!`),
         };
       }
       const hh = h || 4, n = th * 1000 + hh * 100 + t * 10 + u;
       return {
-        text: `${n}에서 백의 자리 숫자가 나타내는 값은?`, answer: hh * 100,
-        hint: `앞에서 두 번째 숫자가 백의 자리예요. 100이 몇 개일까요?`,
+        text: tr(`${n}에서 백의 자리 숫자가 나타내는 값은?`, `In ${n}, what value does the hundreds digit stand for?`), answer: hh * 100,
+        hint: tr(`앞에서 두 번째 숫자가 백의 자리예요. 100이 몇 개일까요?`, `The second digit from the left is the hundreds. How many hundreds is it?`),
       };
     },
   },
@@ -366,8 +367,8 @@ const G2 = [
     id: 'timesWord', min: 5, sec: 24, label: '곱셈구구 응용', make: (o) => {
       const b = ri(3, 9), a = ri(3, 9), c = ri(1, b - 1);
       return {
-        text: `물약을 한 상자에 ${b}개씩 ${a}상자 담고,\n낱개로 ${c}개가 더 있어요. 물약은 모두 몇 개일까요?`, answer: a * b + c,
-        hint: `먼저 ${b} × ${a} = ${a * b}. 거기에 낱개 ${c}개를 더해요.`,
+        text: tr(`물약을 한 상자에 ${b}개씩 ${a}상자 담고,\n낱개로 ${c}개가 더 있어요. 물약은 모두 몇 개일까요?`, `There are ${a} boxes with ${b} potions each,\nplus ${c} loose potions. How many potions in all?`), answer: a * b + c,
+        hint: tr(`먼저 ${b} × ${a} = ${a * b}. 거기에 낱개 ${c}개를 더해요.`, `First ${b} × ${a} = ${a * b}. Then add the ${c} loose ones.`),
       };
     },
   },
@@ -379,42 +380,42 @@ const G3 = [
     id: 'add2', min: 1, sec: 22, label: '두 자리 덧셈', make: (o) => {
       const a = ri(23, at(o, 58, 89)), b = ri(14, at(o, 45, 89));
       return vert(maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
-        `일의 자리부터 더하고, 10이 넘으면 받아올림! ${digitHint(a + b)}`), '+', a, b);
+        tr(`일의 자리부터 더하고, 10이 넘으면 받아올림! ${digitHint(a + b)}`, `Add the ones first, and carry when they pass 10! ${digitHint(a + b)}`)), '+', a, b);
     },
   },
   {
     id: 'sub2', min: 1, sec: 24, label: '두 자리 뺄셈', make: (o) => {
       const a = ri(42, at(o, 72, 98)), b = ri(13, a - 11);
       return vert(maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
-        `일의 자리부터 빼요. 모자라면 십의 자리에서 10을 빌려와요! ${digitHint(a - b)}`), '−', a, b);
+        tr(`일의 자리부터 빼요. 모자라면 십의 자리에서 10을 빌려와요! ${digitHint(a - b)}`, `Subtract the ones first. If there aren't enough, borrow 10 from the tens! ${digitHint(a - b)}`)), '−', a, b);
     },
   },
   {
     id: 'div1', min: 1, sec: 18, label: '구구단 나눗셈', make: (o) => {
       const b = ri(2, at(o, 6, 9)), q = ri(3, at(o, 7, 9)), a = b * q;
       return maybeWord('div', a, b, q, `${a} ÷ ${b} = ?`,
-        `구구단 ${b}단을 떠올려요! ${b} × 몇 = ${a} 일까요?`);
+        tr(`구구단 ${b}단을 떠올려요! ${b} × 몇 = ${a} 일까요?`, `Think of the ${b} times table! ${b} × what = ${a}?`));
     },
   },
   {
     id: 'add3', min: 2, sec: 30, label: '세 자리 덧셈', make: (o) => {
       const a = ri(123, at(o, 560, 867)), b = ri(102, 999 - a);
       return vert(maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
-        `일의 자리부터 차례대로 더해요. 받아올림 조심! ${digitHint(a + b)}`), '+', a, b);
+        tr(`일의 자리부터 차례대로 더해요. 받아올림 조심! ${digitHint(a + b)}`, `Add from the ones place up. Watch the carrying! ${digitHint(a + b)}`)), '+', a, b);
     },
   },
   {
     id: 'sub3', min: 2, sec: 32, label: '세 자리 뺄셈', make: (o) => {
       const a = ri(310, at(o, 700, 985)), b = ri(102, a - 105);
       return vert(maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
-        `일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요! ${digitHint(a - b)}`), '−', a, b);
+        tr(`일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요! ${digitHint(a - b)}`, `Subtract from the ones place. If short, borrow 10 from the next place! ${digitHint(a - b)}`)), '−', a, b);
     },
   },
   {
     id: 'mul21', min: 2, sec: 30, label: '두 자리 × 한 자리', make: (o) => {
       const a = ri(12, at(o, 33, 89)), b = ri(3, at(o, 7, 9));
       return vert(maybeWord('mul', a, b, a * b, `${a} × ${b} = ?`,
-        `${a}를 ${Math.floor(a / 10) * 10} + ${a % 10}으로 나눠서 각각 ${b}를 곱한 뒤 더해요. ${digitHint(a * b)}`), '×', a, b);
+        tr(`${a}를 ${Math.floor(a / 10) * 10} + ${a % 10}으로 나눠서 각각 ${b}를 곱한 뒤 더해요. ${digitHint(a * b)}`, `Split ${a} into ${Math.floor(a / 10) * 10} + ${a % 10}, multiply each by ${b}, then add. ${digitHint(a * b)}`)), '×', a, b);
     },
   },
   {
@@ -422,8 +423,8 @@ const G3 = [
       const b = ri(3, at(o, 7, 9)), q = ri(4, at(o, 7, 9)), r = ri(1, b - 1);
       const a = b * q + r;
       return {
-        text: `${a} ÷ ${b} 의 나머지는 얼마일까요?`, answer: r,
-        hint: `${b}단에서 ${a}를 넘지 않는 가장 큰 수는 ${b * q}. 남는 만큼이 나머지예요.`,
+        text: tr(`${a} ÷ ${b} 의 나머지는 얼마일까요?`, `What is the remainder of ${a} ÷ ${b}?`), answer: r,
+        hint: tr(`${b}단에서 ${a}를 넘지 않는 가장 큰 수는 ${b * q}. 남는 만큼이 나머지예요.`, `The biggest multiple of ${b} not over ${a} is ${b * q}. What's left over is the remainder.`),
       };
     },
   },
@@ -432,7 +433,7 @@ const G3 = [
       const a = ri(120, at(o, 320, 480)), b = ri(110, at(o, 260, 390)), c = ri(60, a);
       return vertN({
         text: `${a} + ${b} − ${c} = ?`, answer: a + b - c,
-        hint: `앞에서부터 차례대로! 먼저 ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`,
+        hint: tr(`앞에서부터 차례대로! 먼저 ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`, `Left to right! First ${a} + ${b} = ${a + b}, then subtract ${c}.`),
       }, [{ v: a }, { v: b, op: '+' }, { v: c, op: '−' }]);
     },
   },
@@ -441,8 +442,8 @@ const G3 = [
       const a = ri(125, at(o, 320, 480)), x = ri(115, at(o, 300, 460));
       /* 실제로 손으로 하는 계산은 "합 − 아는 수"다 — 칸도 그 모양으로 준다 */
       return vert({
-        text: `${a} + ⬜ = ${a + x}\n⬜ 에 들어갈 수는?`, answer: x,
-        hint: `덧셈의 반대는 뺄셈! ${a + x} − ${a} 를 계산해요. ${digitHint(x)}`,
+        text: tr(`${a} + ⬜ = ${a + x}\n⬜ 에 들어갈 수는?`, `${a} + ⬜ = ${a + x}\nWhat goes in ⬜?`), answer: x,
+        hint: tr(`덧셈의 반대는 뺄셈! ${a + x} − ${a} 를 계산해요. ${digitHint(x)}`, `Subtraction undoes addition! Work out ${a + x} − ${a}. ${digitHint(x)}`),
       }, '−', a + x, a);
     },
   },
@@ -451,7 +452,7 @@ const G3 = [
       const a = ri(112, at(o, 320, 489)), b = ri(4, at(o, 7, 9));
       return {
         text: `${a} × ${b} = ?`, answer: a * b, vert: { op: '×', a, b },
-        hint: `일의 자리부터 곱하고 받아올림을 더해요. ${digitHint(a * b)}`,
+        hint: tr(`일의 자리부터 곱하고 받아올림을 더해요. ${digitHint(a * b)}`, `Multiply from the ones place and add what you carry. ${digitHint(a * b)}`),
       };
     },
   },
@@ -459,8 +460,8 @@ const G3 = [
     id: 'missingMul', min: 5, sec: 34, label: '□ 안의 수 (곱셈)', make: (o) => {
       const b = ri(3, at(o, 6, 9)), x = ri(12, at(o, 28, 39));
       return {
-        text: `⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, answer: x,
-        hint: `곱셈의 반대는 나눗셈! ${b * x} ÷ ${b} 를 계산해요. ${digitHint(x)}`,
+        text: tr(`⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, `⬜ × ${b} = ${b * x}\nWhat goes in ⬜?`), answer: x,
+        hint: tr(`곱셈의 반대는 나눗셈! ${b * x} ÷ ${b} 를 계산해요. ${digitHint(x)}`, `Division undoes multiplication! Work out ${b * x} ÷ ${b}. ${digitHint(x)}`),
       };
     },
   },
@@ -469,9 +470,9 @@ const G3 = [
     id: 'circleD', min: 2, sec: 14, label: '원의 지름과 반지름', make: (o) => {
       const r = ri(2, at(o, 9, 25));
       if (Math.random() < 0.5) {
-        return { text: `반지름이 ${r}cm 인 원의 지름은 몇 cm 일까요?`, answer: r * 2, hint: `지름은 반지름의 2배예요.` };
+        return { text: tr(`반지름이 ${r}cm 인 원의 지름은 몇 cm 일까요?`, `A circle has a radius of ${r} cm. What is its diameter in cm?`), answer: r * 2, hint: tr(`지름은 반지름의 2배예요.`, `The diameter is twice the radius.`) };
       }
-      return { text: `지름이 ${r * 2}cm 인 원의 반지름은 몇 cm 일까요?`, answer: r, hint: `반지름은 지름의 반이에요. ${r * 2} ÷ 2` };
+      return { text: tr(`지름이 ${r * 2}cm 인 원의 반지름은 몇 cm 일까요?`, `A circle has a diameter of ${r * 2} cm. What is its radius in cm?`), answer: r, hint: tr(`반지름은 지름의 반이에요. ${r * 2} ÷ 2`, `The radius is half the diameter. ${r * 2} ÷ 2`) };
     },
   },
   {
@@ -480,8 +481,8 @@ const G3 = [
       do { d = ri(2, at(o, 5, 8)); n = ri(1, d - 1); } while (gcd(n, d) !== 1);
       const k = ri(2, at(o, 5, 8)), whole = d * k;
       return {
-        text: `구슬 ${whole}개의 {${n}/${d}} 은(는) 몇 개일까요?`, answer: n * k,
-        hint: `${whole}개를 똑같이 ${d}묶음으로 나누면 한 묶음은 ${k}개. 그중 ${n}묶음이에요.`,
+        text: tr(`구슬 ${whole}개의 {${n}/${d}} 은(는) 몇 개일까요?`, `How many is {${n}/${d}} of ${whole} marbles?`), answer: n * k,
+        hint: tr(`${whole}개를 똑같이 ${d}묶음으로 나누면 한 묶음은 ${k}개. 그중 ${n}묶음이에요.`, `Split ${whole} into ${d} equal groups: each group is ${k}. Take ${n} of the groups.`),
       };
     },
   },
@@ -489,9 +490,9 @@ const G3 = [
     id: 'decTenth', min: 3, sec: 16, label: '소수 한 자리', make: (o) => {
       const n = ri(11, at(o, 49, 99));
       if (Math.random() < 0.5) {
-        return { text: `0.1이 ${n}개인 수는 얼마일까요?`, answer: r2(n / 10), hint: `0.1이 10개면 1이에요. ${n}개면 ${Math.floor(n / 10)}와(과) 0.1이 ${n % 10}개!` };
+        return { text: tr(`0.1이 ${n}개인 수는 얼마일까요?`, `What number is ${n} tenths (0.1)?`), answer: r2(n / 10), hint: tr(`0.1이 10개면 1이에요. ${n}개면 ${Math.floor(n / 10)}와(과) 0.1이 ${n % 10}개!`, `Ten 0.1s make 1. So ${n} of them is ${Math.floor(n / 10)} and ${n % 10} tenths!`) };
       }
-      return { text: `${r2(n / 10)}은(는) 0.1이 몇 개인 수일까요?`, answer: n, hint: `1은 0.1이 10개예요. 소수점을 빼고 읽어 봐요.` };
+      return { text: tr(`${r2(n / 10)}은(는) 0.1이 몇 개인 수일까요?`, `How many 0.1s make ${r2(n / 10)}?`), answer: n, hint: tr(`1은 0.1이 10개예요. 소수점을 빼고 읽어 봐요.`, `1 is ten 0.1s. Read it without the decimal point.`) };
     },
   },
   {
@@ -501,19 +502,19 @@ const G3 = [
       const small = o < 0.5 ? ri(1, 9) * 100 : ri(10, 999);
       const kinds = [
         { b: 'km', s: 'm', k: 1000 }, { b: 'L', s: 'mL', k: 1000 }, { b: 'kg', s: 'g', k: 1000 },
-        { b: '분', s: '초', k: 60 },
+        { b: tr('분', 'min'), s: tr('초', 'sec'), k: 60 },
       ];
       const u = pick(kinds);
       const sm = u.k === 60 ? ri(1, 11) * 5 : small;
       if (Math.random() < 0.5) {
         return {
-          text: `${big}${u.b} ${sm}${u.s} 는 몇 ${u.s} 일까요?`, answer: big * u.k + sm,
-          hint: `1${u.b} = ${u.k}${u.s} 예요. ${big}${u.b}는 ${big * u.k}${u.s}!`,
+          text: tr(`${big}${u.b} ${sm}${u.s} 는 몇 ${u.s} 일까요?`, `How many ${u.s} is ${big} ${u.b} ${sm} ${u.s}?`), answer: big * u.k + sm,
+          hint: tr(`1${u.b} = ${u.k}${u.s} 예요. ${big}${u.b}는 ${big * u.k}${u.s}!`, `1 ${u.b} = ${u.k} ${u.s}. So ${big} ${u.b} is ${big * u.k} ${u.s}!`),
         };
       }
       return {
-        text: `${big * u.k + sm}${u.s} 는 ${big}${u.b} ⬜${u.s} 예요.\n⬜ 에 들어갈 수는?`, answer: sm,
-        hint: `1${u.b} = ${u.k}${u.s}. ${big * u.k}${u.s}를 떼어 내고 남는 만큼이에요.`,
+        text: tr(`${big * u.k + sm}${u.s} 는 ${big}${u.b} ⬜${u.s} 예요.\n⬜ 에 들어갈 수는?`, `${big * u.k + sm} ${u.s} is ${big} ${u.b} ⬜ ${u.s}.\nWhat goes in ⬜?`), answer: sm,
+        hint: tr(`1${u.b} = ${u.k}${u.s}. ${big * u.k}${u.s}를 떼어 내고 남는 만큼이에요.`, `1 ${u.b} = ${u.k} ${u.s}. Take away ${big * u.k} ${u.s}; what's left is the answer.`),
       };
     },
   },
@@ -525,7 +526,7 @@ const G4 = [
     id: 'mul22', min: 1, sec: 40, label: '두 자리 × 두 자리', make: (o) => {
       const a = ri(12, at(o, 22, 29)), b = ri(11, at(o, 18, 24));
       return vert(maybeWord('mul', a, b, a * b, `${a} × ${b} = ?`,
-        `${a} × ${b} = ${a} × ${Math.floor(b / 10) * 10} + ${a} × ${b % 10} 으로 나눠 계산해요. ${digitHint(a * b)}`), '×', a, b);
+        tr(`${a} × ${b} = ${a} × ${Math.floor(b / 10) * 10} + ${a} × ${b % 10} 으로 나눠 계산해요. ${digitHint(a * b)}`, `Split it: ${a} × ${b} = ${a} × ${Math.floor(b / 10) * 10} + ${a} × ${b % 10}. ${digitHint(a * b)}`)), '×', a, b);
     },
   },
   {
@@ -533,7 +534,7 @@ const G4 = [
       const a = ri(112, at(o, 260, 389)), b = ri(3, at(o, 5, 7));
       return {
         text: `${a} × ${b} = ?`, answer: a * b, vert: { op: '×', a, b },
-        hint: `일의 자리부터 곱하고 받아올림을 더해요. ${digitHint(a * b)}`,
+        hint: tr(`일의 자리부터 곱하고 받아올림을 더해요. ${digitHint(a * b)}`, `Multiply from the ones place and add what you carry. ${digitHint(a * b)}`),
       };
     },
   },
@@ -541,7 +542,7 @@ const G4 = [
     id: 'div2', min: 1, sec: 30, label: '두 자리로 나누기', make: (o) => {
       const b = ri(12, at(o, 18, 25)), q = ri(3, at(o, 6, 9));
       return maybeWord('div', b * q, b, q, `${b * q} ÷ ${b} = ?`,
-        `${b} × 몇 = ${b * q} 일까요? ${b}씩 몇 번 묶을 수 있는지 세어 봐요.`);
+        tr(`${b} × 몇 = ${b * q} 일까요? ${b}씩 몇 번 묶을 수 있는지 세어 봐요.`, `${b} × what = ${b * q}? Count how many groups of ${b} fit.`));
     },
   },
   {
@@ -549,7 +550,7 @@ const G4 = [
       const a = ri(1250, at(o, 5200, 7800)), b = ri(1020, 9999 - a);
       return {
         text: `${a} + ${b} = ?`, answer: a + b, vert: { op: '+', a, b },
-        hint: `천의 자리까지 자리를 맞춰 더해요. ${digitHint(a + b)}`,
+        hint: tr(`천의 자리까지 자리를 맞춰 더해요. ${digitHint(a + b)}`, `Line up the places up to the thousands and add. ${digitHint(a + b)}`),
       };
     },
   },
@@ -558,7 +559,7 @@ const G4 = [
       const a = ri(3200, at(o, 6800, 9850)), b = ri(1120, a - 1050);
       return {
         text: `${a} − ${b} = ?`, answer: a - b, vert: { op: '−', a, b },
-        hint: `자리를 맞춰 일의 자리부터 빼요. ${digitHint(a - b)}`,
+        hint: tr(`자리를 맞춰 일의 자리부터 빼요. ${digitHint(a - b)}`, `Line up the places and subtract from the ones. ${digitHint(a - b)}`),
       };
     },
   },
@@ -567,7 +568,7 @@ const G4 = [
       const a = ri(32, at(o, 58, 79)), b = ri(23, at(o, 36, 49));
       return {
         text: `${a} × ${b} = ?`, answer: a * b, vert: { op: '×', a, b },
-        hint: `${a} × ${Math.floor(b / 10) * 10} 와 ${a} × ${b % 10} 을 각각 구해서 더해요. ${digitHint(a * b)}`,
+        hint: tr(`${a} × ${Math.floor(b / 10) * 10} 와 ${a} × ${b % 10} 을 각각 구해서 더해요. ${digitHint(a * b)}`, `Work out ${a} × ${Math.floor(b / 10) * 10} and ${a} × ${b % 10}, then add them. ${digitHint(a * b)}`),
       };
     },
   },
@@ -576,8 +577,8 @@ const G4 = [
       const b = ri(12, at(o, 20, 28)), q = ri(4, at(o, 7, 9)), r = ri(1, b - 1);
       const a = b * q + r;
       return {
-        text: `${a} ÷ ${b} = ${q} … ⬜\n나머지 ⬜ 는 얼마일까요?`, answer: r,
-        hint: `${b} × ${q} = ${b * q}. ${a}에서 ${b * q}를 빼면 나머지가 나와요.`,
+        text: tr(`${a} ÷ ${b} = ${q} … ⬜\n나머지 ⬜ 는 얼마일까요?`, `${a} ÷ ${b} = ${q} R ⬜\nWhat is the remainder ⬜?`), answer: r,
+        hint: tr(`${b} × ${q} = ${b * q}. ${a}에서 ${b * q}를 빼면 나머지가 나와요.`, `${b} × ${q} = ${b * q}. Subtract ${b * q} from ${a} to get the remainder.`),
       };
     },
   },
@@ -586,7 +587,7 @@ const G4 = [
       const b = ri(13, at(o, 22, 32)), q = ri(11, at(o, 25, 38));
       return {
         text: `${b * q} ÷ ${b} = ?`, answer: q,
-        hint: `몫이 두 자리예요. 십의 자리부터 세워서 나눠요. ${digitHint(q)}`,
+        hint: tr(`몫이 두 자리예요. 십의 자리부터 세워서 나눠요. ${digitHint(q)}`, `The quotient has two digits. Start with the tens. ${digitHint(q)}`),
       };
     },
   },
@@ -594,8 +595,8 @@ const G4 = [
     id: 'missing', min: 4, sec: 38, label: '□ 안의 수 (곱셈)', make: (o) => {
       const b = ri(12, at(o, 20, 29)), x = ri(14, at(o, 32, 48));
       return {
-        text: `⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, answer: x,
-        hint: `곱셈의 반대는 나눗셈! ${b * x} ÷ ${b} 를 계산해요. ${digitHint(x)}`,
+        text: tr(`⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, `⬜ × ${b} = ${b * x}\nWhat goes in ⬜?`), answer: x,
+        hint: tr(`곱셈의 반대는 나눗셈! ${b * x} ÷ ${b} 를 계산해요. ${digitHint(x)}`, `Division undoes multiplication! Work out ${b * x} ÷ ${b}. ${digitHint(x)}`),
       };
     },
   },
@@ -604,7 +605,7 @@ const G4 = [
       const a = ri(112, at(o, 320, 468)), b = ri(23, at(o, 45, 68));
       return {
         text: `${a} × ${b} = ?`, answer: a * b, vert: { op: '×', a, b },
-        hint: `${a} × ${Math.floor(b / 10) * 10} = ${a * Math.floor(b / 10) * 10}, 여기에 ${a} × ${b % 10} 을 더해요.`,
+        hint: tr(`${a} × ${Math.floor(b / 10) * 10} = ${a * Math.floor(b / 10) * 10}, 여기에 ${a} × ${b % 10} 을 더해요.`, `${a} × ${Math.floor(b / 10) * 10} = ${a * Math.floor(b / 10) * 10}, then add ${a} × ${b % 10}.`),
       };
     },
   },
@@ -613,7 +614,7 @@ const G4 = [
       const a = ri(2400, at(o, 5200, 6800)), b = ri(1200, at(o, 2200, 3000)), c = ri(800, at(o, 1800, 2600));
       return vertN({
         text: `${a} + ${b} − ${c} = ?`, answer: a + b - c,
-        hint: `앞에서부터! ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`,
+        hint: tr(`앞에서부터! ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`, `Left to right! ${a} + ${b} = ${a + b}, then subtract ${c}.`),
       }, [{ v: a }, { v: b, op: '+' }, { v: c, op: '−' }]);
     },
   },
@@ -629,13 +630,13 @@ const G4 = [
       } while (gcd(a, d) !== 1 || gcd(b, d) !== 1 || (add ? a + b >= d : a <= b));
       if (add) {
         return {
-          text: `{${a}/${d}} + {${b}/${d}} = {⬜/${d}}\n⬜ 에 들어갈 수는?`, answer: a + b,
-          hint: `분모가 같으면 분모는 그대로, 분자끼리 더해요.`,
+          text: tr(`{${a}/${d}} + {${b}/${d}} = {⬜/${d}}\n⬜ 에 들어갈 수는?`, `{${a}/${d}} + {${b}/${d}} = {⬜/${d}}\nWhat goes in ⬜?`), answer: a + b,
+          hint: tr(`분모가 같으면 분모는 그대로, 분자끼리 더해요.`, `Same denominators: keep the denominator and add the numerators.`),
         };
       }
       return {
-        text: `{${a}/${d}} − {${b}/${d}} = {⬜/${d}}\n⬜ 에 들어갈 수는?`, answer: a - b,
-        hint: `분모가 같으면 분모는 그대로, 분자끼리 빼요.`,
+        text: tr(`{${a}/${d}} − {${b}/${d}} = {⬜/${d}}\n⬜ 에 들어갈 수는?`, `{${a}/${d}} − {${b}/${d}} = {⬜/${d}}\nWhat goes in ⬜?`), answer: a - b,
+        hint: tr(`분모가 같으면 분모는 그대로, 분자끼리 빼요.`, `Same denominators: keep the denominator and subtract the numerators.`),
       };
     },
   },
@@ -643,8 +644,8 @@ const G4 = [
     id: 'angleTri', min: 3, sec: 24, label: '삼각형의 나머지 각', make: (o) => {
       const a = ri(3, at(o, 9, 14)) * 5, b = ri(3, Math.min(at(o, 12, 18), 34 - a / 5)) * 5;
       return {
-        text: `삼각형의 두 각이 ${a}°, ${b}° 예요.\n나머지 한 각은 몇 도일까요?`, answer: 180 - a - b,
-        hint: `삼각형의 세 각을 모두 더하면 180° 예요. 180 − ${a} − ${b}`,
+        text: tr(`삼각형의 두 각이 ${a}°, ${b}° 예요.\n나머지 한 각은 몇 도일까요?`, `Two angles of a triangle are ${a}° and ${b}°.\nHow many degrees is the third angle?`), answer: 180 - a - b,
+        hint: tr(`삼각형의 세 각을 모두 더하면 180° 예요. 180 − ${a} − ${b}`, `The three angles of a triangle add up to 180°. 180 − ${a} − ${b}`),
       };
     },
   },
@@ -652,8 +653,8 @@ const G4 = [
     id: 'angleQuad', min: 4, sec: 28, label: '사각형의 나머지 각', make: (o) => {
       const a = ri(12, 24) * 5, b = ri(12, 24) * 5, c = ri(10, Math.min(30, 68 - a / 5 - b / 5)) * 5;
       return {
-        text: `사각형의 세 각이 ${a}°, ${b}°, ${c}° 예요.\n나머지 한 각은 몇 도일까요?`, answer: 360 - a - b - c,
-        hint: `사각형의 네 각을 모두 더하면 360° 예요.`,
+        text: tr(`사각형의 세 각이 ${a}°, ${b}°, ${c}° 예요.\n나머지 한 각은 몇 도일까요?`, `Three angles of a quadrilateral are ${a}°, ${b}° and ${c}°.\nHow many degrees is the fourth angle?`), answer: 360 - a - b - c,
+        hint: tr(`사각형의 네 각을 모두 더하면 360° 예요.`, `The four angles of a quadrilateral add up to 360°.`),
       };
     },
   },
@@ -666,7 +667,7 @@ const G5 = [
       const b = ri(3, at(o, 7, 9)), c = ri(3, at(o, 7, 9)), a = ri(10, at(o, 60, 120));
       return {
         text: `${a} + ${b} × ${c} = ?`, answer: a + b * c,
-        hint: `곱셈을 먼저! ${b} × ${c} = ${b * c}, 거기에 ${a}를 더해요.`,
+        hint: tr(`곱셈을 먼저! ${b} × ${c} = ${b * c}, 거기에 ${a}를 더해요.`, `Multiply first! ${b} × ${c} = ${b * c}, then add ${a}.`),
       };
     },
   },
@@ -677,13 +678,13 @@ const G5 = [
       if (Math.random() < 0.5) {
         return vert({
           text: `${A / 100} + ${B / 100} = ?`, answer: r2((A + B) / 100),
-          hint: `소수점 자리를 맞춰 세로로 더해요. ${digitHint(r2((A + B) / 100))}`,
+          hint: tr(`소수점 자리를 맞춰 세로로 더해요. ${digitHint(r2((A + B) / 100))}`, `Line up the decimal points and add in columns. ${digitHint(r2((A + B) / 100))}`),
         }, '+', A / 100, B / 100);
       }
       const big = Math.max(A, B), small = Math.min(A, B) - 1;
       return vert({
         text: `${big / 100} − ${small / 100} = ?`, answer: r2((big - small) / 100),
-        hint: `소수점 자리를 맞춰 세로로 빼요. ${digitHint(r2((big - small) / 100))}`,
+        hint: tr(`소수점 자리를 맞춰 세로로 빼요. ${digitHint(r2((big - small) / 100))}`, `Line up the decimal points and subtract in columns. ${digitHint(r2((big - small) / 100))}`),
       }, '−', big / 100, small / 100);
     },
   },
@@ -693,13 +694,13 @@ const G5 = [
         const b = ri(3, at(o, 7, 9)), c = ri(3, at(o, 7, 9)), a = b * c + ri(5, at(o, 35, 60));
         return {
           text: `${a} − ${b} × ${c} = ?`, answer: a - b * c,
-          hint: `곱셈을 먼저! ${b} × ${c} = ${b * c}, ${a}에서 그만큼 빼요.`,
+          hint: tr(`곱셈을 먼저! ${b} × ${c} = ${b * c}, ${a}에서 그만큼 빼요.`, `Multiply first! ${b} × ${c} = ${b * c}, then take that from ${a}.`),
         };
       }
       const a = ri(5, at(o, 16, 25)), b = ri(5, at(o, 16, 25)), c = ri(3, at(o, 6, 8));
       return {
         text: `(${a} + ${b}) × ${c} = ?`, answer: (a + b) * c,
-        hint: `괄호 안을 먼저! ${a} + ${b} = ${a + b}, 거기에 ${c}를 곱해요.`,
+        hint: tr(`괄호 안을 먼저! ${a} + ${b} = ${a + b}, 거기에 ${c}를 곱해요.`, `Brackets first! ${a} + ${b} = ${a + b}, then multiply by ${c}.`),
       };
     },
   },
@@ -708,7 +709,7 @@ const G5 = [
       const A = ri(11, at(o, 55, 89)), b = ri(3, at(o, 7, 9));
       return {
         text: `${A / 10} × ${b} = ?`, answer: r2((A * b) / 10),
-        hint: `먼저 ${A} × ${b} = ${A * b} 를 구하고, 소수점을 한 칸 찍어요.`,
+        hint: tr(`먼저 ${A} × ${b} = ${A * b} 를 구하고, 소수점을 한 칸 찍어요.`, `First work out ${A} × ${b} = ${A * b}, then put the decimal point one place in.`),
       };
     },
   },
@@ -723,18 +724,18 @@ const G5 = [
       const nums = [m + d1, m + d2, m + d3, m - d1 - d2 - d3];
       /* 평균의 첫 단추는 "네 수를 한 번에 더하기"다 — 그 판을 그대로 깔아 준다 */
       return vertN({
-        text: `네 수 ${nums.join(', ')} 의 평균은?`, answer: m,
-        hint: `평균 = (모두 더한 값) ÷ 4. 합은 ${nums.reduce((a, b) => a + b, 0)} 이에요.`,
+        text: tr(`네 수 ${nums.join(', ')} 의 평균은?`, `What is the mean of these four numbers: ${nums.join(', ')}?`), answer: m,
+        hint: tr(`평균 = (모두 더한 값) ÷ 4. 합은 ${nums.reduce((a, b) => a + b, 0)} 이에요.`, `Mean = (total) ÷ 4. The total is ${nums.reduce((a, b) => a + b, 0)}.`),
       }, nums.map((v, i) => (i ? { v, op: '+' } : { v })), nums.reduce((x, y) => x + y, 0));
     },
   },
   {
     id: 'gcd', min: 3, sec: 40, label: '최대공약수', make: (o) => {
       const g = ri(4, at(o, 8, 12)), a = g * ri(2, at(o, 5, 7)), b = g * ri(2, at(o, 5, 7));
-      if (a === b) return { text: `${a} 와 ${a + g} 의 최대공약수는?`, answer: gcd(a, a + g), hint: `두 수를 모두 나누어떨어지게 하는 가장 큰 수를 찾아요.` };
+      if (a === b) return { text: tr(`${a} 와 ${a + g} 의 최대공약수는?`, `What is the greatest common factor of ${a} and ${a + g}?`), answer: gcd(a, a + g), hint: tr(`두 수를 모두 나누어떨어지게 하는 가장 큰 수를 찾아요.`, `Find the biggest number that divides both exactly.`) };
       return {
-        text: `${a} 와 ${b} 의 최대공약수는?`, answer: gcd(a, b),
-        hint: `두 수를 각각 소인수로 쪼개고 공통인 것만 곱해요. (${a} = ${g} × ${a / g}, ${b} = ${g} × ${b / g})`,
+        text: tr(`${a} 와 ${b} 의 최대공약수는?`, `What is the greatest common factor of ${a} and ${b}?`), answer: gcd(a, b),
+        hint: tr(`두 수를 각각 소인수로 쪼개고 공통인 것만 곱해요. (${a} = ${g} × ${a / g}, ${b} = ${g} × ${b / g})`, `Break both into factors and multiply only the shared ones. (${a} = ${g} × ${a / g}, ${b} = ${g} × ${b / g})`),
       };
     },
   },
@@ -742,8 +743,8 @@ const G5 = [
     id: 'lcm', min: 3, sec: 38, label: '최소공배수', make: (o) => {
       const a = ri(4, at(o, 10, 15)), b = ri(4, at(o, 10, 15));
       return {
-        text: `${a} 와 ${b} 의 최소공배수는?`, answer: lcm(a, b),
-        hint: `${a}의 배수를 늘어놓다가 ${b}로도 나누어떨어지는 첫 수! (최대공약수는 ${gcd(a, b)})`,
+        text: tr(`${a} 와 ${b} 의 최소공배수는?`, `What is the least common multiple of ${a} and ${b}?`), answer: lcm(a, b),
+        hint: tr(`${a}의 배수를 늘어놓다가 ${b}로도 나누어떨어지는 첫 수! (최대공약수는 ${gcd(a, b)})`, `List multiples of ${a} until one also divides by ${b}! (The GCF is ${gcd(a, b)})`),
       };
     },
   },
@@ -753,7 +754,7 @@ const G5 = [
       const ans = (a + b) * c - d;
       return {
         text: `(${a} + ${b}) × ${c} − ${d} = ?`, answer: ans,
-        hint: `① 괄호 ${a} + ${b} = ${a + b} ② × ${c} = ${(a + b) * c} ③ − ${d}`,
+        hint: tr(`① 괄호 ${a} + ${b} = ${a + b} ② × ${c} = ${(a + b) * c} ③ − ${d}`, `① brackets ${a} + ${b} = ${a + b} ② × ${c} = ${(a + b) * c} ③ − ${d}`),
       };
     },
   },
@@ -762,7 +763,7 @@ const G5 = [
       const A = ri(12, at(o, 55, 89)), B = ri(12, at(o, 32, 49));
       return {
         text: `${A / 10} × ${B / 10} = ?`, answer: r2((A * B) / 100),
-        hint: `소수점을 빼고 ${A} × ${B} = ${A * B}. 소수점이 모두 두 칸이니 두 칸 찍어요.`,
+        hint: tr(`소수점을 빼고 ${A} × ${B} = ${A * B}. 소수점이 모두 두 칸이니 두 칸 찍어요.`, `Ignore the points: ${A} × ${B} = ${A * B}. There are two decimal places in all, so put the point two places in.`),
       };
     },
   },
@@ -773,7 +774,7 @@ const G5 = [
       const ans = a * b + e / d - c;
       return {
         text: `${a} × ${b} + ${e} ÷ ${d} − ${c} = ?`, answer: ans,
-        hint: `곱셈·나눗셈 먼저! ${a} × ${b} = ${a * b}, ${e} ÷ ${d} = ${e / d}. 그 다음 더하고 빼요.`,
+        hint: tr(`곱셈·나눗셈 먼저! ${a} × ${b} = ${a * b}, ${e} ÷ ${d} = ${e / d}. 그 다음 더하고 빼요.`, `Multiply and divide first! ${a} × ${b} = ${a * b}, ${e} ÷ ${d} = ${e / d}. Then add and subtract.`),
       };
     },
   },
@@ -786,8 +787,8 @@ const G5 = [
       const a = m + ri(-s, s), b = m + ri(-s, s), c = m + ri(-s, s);
       const x = m * 4 - (a + b + c);
       return {
-        text: `${a}, ${b}, ${c}, ⬜ 네 수의 평균이 ${m} 이에요.\n⬜ 는 얼마일까요?`, answer: x,
-        hint: `네 수의 합은 ${m} × 4 = ${m * 4}. 거기서 ${a} + ${b} + ${c} = ${a + b + c} 를 빼요.`,
+        text: tr(`${a}, ${b}, ${c}, ⬜ 네 수의 평균이 ${m} 이에요.\n⬜ 는 얼마일까요?`, `The mean of ${a}, ${b}, ${c} and ⬜ is ${m}.\nWhat is ⬜?`), answer: x,
+        hint: tr(`네 수의 합은 ${m} × 4 = ${m * 4}. 거기서 ${a} + ${b} + ${c} = ${a + b + c} 를 빼요.`, `The four numbers add to ${m} × 4 = ${m * 4}. Subtract ${a} + ${b} + ${c} = ${a + b + c}.`),
       };
     },
   },
@@ -796,23 +797,26 @@ const G5 = [
     id: 'rect', min: 1, sec: 22, label: '직사각형 둘레·넓이', make: (o) => {
       const w = ri(3, at(o, 12, 25)), h = ri(2, at(o, 9, 18));
       if (Math.random() < 0.5) {
-        return { text: `가로 ${w}cm, 세로 ${h}cm 인 직사각형의 넓이는?\n(단위 없이 숫자만)`, answer: w * h, hint: `직사각형의 넓이 = 가로 × 세로` };
+        return { text: tr(`가로 ${w}cm, 세로 ${h}cm 인 직사각형의 넓이는?\n(단위 없이 숫자만)`, `A rectangle is ${w} cm wide and ${h} cm tall. What is its area?\n(number only)`), answer: w * h, hint: tr(`직사각형의 넓이 = 가로 × 세로`, `Area of a rectangle = width × height`) };
       }
-      return { text: `가로 ${w}cm, 세로 ${h}cm 인 직사각형의 둘레는?\n(단위 없이 숫자만)`, answer: 2 * (w + h), hint: `둘레 = (가로 + 세로) × 2` };
+      return { text: tr(`가로 ${w}cm, 세로 ${h}cm 인 직사각형의 둘레는?\n(단위 없이 숫자만)`, `A rectangle is ${w} cm wide and ${h} cm tall. What is its perimeter?\n(number only)`), answer: 2 * (w + h), hint: tr(`둘레 = (가로 + 세로) × 2`, `Perimeter = (width + height) × 2`) };
     },
   },
   {
     id: 'round', min: 2, sec: 20, label: '어림하기', make: (o) => {
       const n = ri(1012, at(o, 4999, 9899));
-      const how = pick(['올림', '버림', '반올림']);
+      /* how 는 계산 방식 열쇠(up/down/near) — 글자는 아래에서 언어별로 붙인다 */
+      const how = pick(['up', 'down', 'near']);
       const place = pick(o < 0.5 ? [100] : [10, 100, 1000]);
-      const name = { 10: '십', 100: '백', 1000: '천' }[place];
-      const v = how === '올림' ? Math.ceil(n / place) * place
-        : how === '버림' ? Math.floor(n / place) * place : Math.round(n / place) * place;
+      const name = tr({ 10: '십', 100: '백', 1000: '천' }, { 10: 'tens', 100: 'hundreds', 1000: 'thousands' })[place];
+      const v = how === 'up' ? Math.ceil(n / place) * place
+        : how === 'down' ? Math.floor(n / place) * place : Math.round(n / place) * place;
+      const howWord = tr({ up: '올림', down: '버림', near: '반올림' }, { up: 'Round up', down: 'Round down', near: 'Round' })[how];
       return {
-        text: `${n}을(를) ${how}하여 ${name}의 자리까지 나타내면?`, answer: v,
-        hint: how === '반올림' ? `${name}의 자리 바로 아래 숫자가 5 이상이면 올리고, 4 이하면 버려요.`
-          : how === '올림' ? `${name}의 자리 아래가 0이 아니면 ${name}의 자리를 1 올려요.` : `${name}의 자리 아래를 모두 0으로 만들어요.`,
+        text: tr(`${n}을(를) ${howWord}하여 ${name}의 자리까지 나타내면?`, `${howWord} ${n} to the nearest ${name.replace(/s$/, '')}.`), answer: v,
+        hint: how === 'near' ? tr(`${name}의 자리 바로 아래 숫자가 5 이상이면 올리고, 4 이하면 버려요.`, `If the digit just below the ${name} place is 5 or more, round up; if 4 or less, round down.`)
+          : how === 'up' ? tr(`${name}의 자리 아래가 0이 아니면 ${name}의 자리를 1 올려요.`, `If anything below the ${name} place isn't 0, add 1 to the ${name} place.`)
+            : tr(`${name}의 자리 아래를 모두 0으로 만들어요.`, `Make every digit below the ${name} place 0.`),
       };
     },
   },
@@ -823,7 +827,7 @@ const G5 = [
       const m = d * ri(2, at(o, 5, 9));
       return {
         text: `{${n}/${d}} × ${m} = ?`, answer: (n * m) / d,
-        hint: `${m}을(를) ${d}로 먼저 나누고(${m / d}), ${n}을(를) 곱해요.`,
+        hint: tr(`${m}을(를) ${d}로 먼저 나누고(${m / d}), ${n}을(를) 곱해요.`, `Divide ${m} by ${d} first (${m / d}), then multiply by ${n}.`),
       };
     },
   },
@@ -831,10 +835,10 @@ const G5 = [
     id: 'triArea', min: 3, sec: 26, label: '삼각형·평행사변형 넓이', make: (o) => {
       const b = ri(3, at(o, 12, 20)), h = ri(2, at(o, 10, 16)) * 2;
       const r = Math.random();
-      if (r < 0.4) return { text: `밑변 ${b}cm, 높이 ${h}cm 인 삼각형의 넓이는?\n(단위 없이 숫자만)`, answer: (b * h) / 2, hint: `삼각형의 넓이 = 밑변 × 높이 ÷ 2` };
-      if (r < 0.7 || o < 0.5) return { text: `밑변 ${b}cm, 높이 ${h}cm 인 평행사변형의 넓이는?\n(단위 없이 숫자만)`, answer: b * h, hint: `평행사변형의 넓이 = 밑변 × 높이` };
+      if (r < 0.4) return { text: tr(`밑변 ${b}cm, 높이 ${h}cm 인 삼각형의 넓이는?\n(단위 없이 숫자만)`, `A triangle has a base of ${b} cm and a height of ${h} cm. What is its area?\n(number only)`), answer: (b * h) / 2, hint: tr(`삼각형의 넓이 = 밑변 × 높이 ÷ 2`, `Area of a triangle = base × height ÷ 2`) };
+      if (r < 0.7 || o < 0.5) return { text: tr(`밑변 ${b}cm, 높이 ${h}cm 인 평행사변형의 넓이는?\n(단위 없이 숫자만)`, `A parallelogram has a base of ${b} cm and a height of ${h} cm. What is its area?\n(number only)`), answer: b * h, hint: tr(`평행사변형의 넓이 = 밑변 × 높이`, `Area of a parallelogram = base × height`) };
       const top = ri(2, b + 4);
-      return { text: `윗변 ${top}cm, 아랫변 ${b}cm, 높이 ${h}cm 인\n사다리꼴의 넓이는? (단위 없이 숫자만)`, answer: ((top + b) * h) / 2, hint: `사다리꼴의 넓이 = (윗변 + 아랫변) × 높이 ÷ 2` };
+      return { text: tr(`윗변 ${top}cm, 아랫변 ${b}cm, 높이 ${h}cm 인\n사다리꼴의 넓이는? (단위 없이 숫자만)`, `A trapezoid has sides of ${top} cm (top) and ${b} cm (bottom)\nand a height of ${h} cm. What is its area? (number only)`), answer: ((top + b) * h) / 2, hint: tr(`사다리꼴의 넓이 = (윗변 + 아랫변) × 높이 ÷ 2`, `Area of a trapezoid = (top + bottom) × height ÷ 2`) };
     },
   },
   {
@@ -847,8 +851,8 @@ const G5 = [
       } while (a === b || gcd(n1, a) !== 1 || gcd(n2, b) !== 1 || L === a || L === b
         || n1 * (L / a) + n2 * (L / b) >= L || L > 40);
       return {
-        text: `{${n1}/${a}} + {${n2}/${b}} = {⬜/${L}}\n⬜ 에 들어갈 수는?`, answer: n1 * (L / a) + n2 * (L / b),
-        hint: `두 분수를 분모 ${L}로 통분해요: 분자에 각각 ${L / a}, ${L / b}을(를) 곱해요.`,
+        text: tr(`{${n1}/${a}} + {${n2}/${b}} = {⬜/${L}}\n⬜ 에 들어갈 수는?`, `{${n1}/${a}} + {${n2}/${b}} = {⬜/${L}}\nWhat goes in ⬜?`), answer: n1 * (L / a) + n2 * (L / b),
+        hint: tr(`두 분수를 분모 ${L}로 통분해요: 분자에 각각 ${L / a}, ${L / b}을(를) 곱해요.`, `Rewrite both fractions over ${L}: multiply the numerators by ${L / a} and ${L / b}.`),
       };
     },
   },
@@ -856,8 +860,8 @@ const G5 = [
     id: 'cuboidEdge', min: 5, sec: 30, label: '직육면체 모서리', make: (o) => {
       const a = ri(2, at(o, 9, 15)), b = ri(2, at(o, 9, 15)), c = ri(2, at(o, 9, 15));
       return {
-        text: `가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인 직육면체의\n모든 모서리 길이의 합은? (숫자만)`, answer: 4 * (a + b + c),
-        hint: `직육면체는 같은 길이의 모서리가 4개씩 3쌍이에요. (${a} + ${b} + ${c}) × 4`,
+        text: tr(`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인 직육면체의\n모든 모서리 길이의 합은? (숫자만)`, `A cuboid is ${a} cm wide, ${b} cm deep and ${c} cm tall.\nWhat do all its edges add up to? (number only)`), answer: 4 * (a + b + c),
+        hint: tr(`직육면체는 같은 길이의 모서리가 4개씩 3쌍이에요. (${a} + ${b} + ${c}) × 4`, `A cuboid has 3 sets of 4 equal edges. (${a} + ${b} + ${c}) × 4`),
       };
     },
   },
@@ -878,7 +882,7 @@ const G6 = [
       } while (gcd(num, b) !== 1);
       return {
         text: `{${num}/${b}} ÷ {${a}/${b}} = ?`, answer: k,
-        hint: `분모가 같은 분수의 나눗셈은 분자끼리! ${num} ÷ ${a} 를 계산해요.`,
+        hint: tr(`분모가 같은 분수의 나눗셈은 분자끼리! ${num} ÷ ${a} 를 계산해요.`, `With equal denominators, just divide the numerators! Work out ${num} ÷ ${a}.`),
       };
     },
   },
@@ -888,7 +892,7 @@ const G6 = [
       const dividend = r2((d * q) / 10);
       return {
         text: `${dividend} ÷ ${d / 10} = ?`, answer: q,
-        hint: `둘 다 10배 해서 소수점을 없애요: ${d * q} ÷ ${d} 와 같아요.`,
+        hint: tr(`둘 다 10배 해서 소수점을 없애요: ${d * q} ÷ ${d} 와 같아요.`, `Multiply both by 10 to remove the decimal point: it's the same as ${d * q} ÷ ${d}.`),
       };
     },
   },
@@ -899,8 +903,8 @@ const G6 = [
       let b, p;
       do { b = pick(bases); p = pick(ps); } while ((b * p) % 100 !== 0);
       return {
-        text: `${b} 의 ${p}% 는 얼마일까요?`, answer: (b * p) / 100,
-        hint: `${p}% 는 {${p}/100} 이에요. ${b} × ${p} ÷ 100 을 계산해요.`,
+        text: tr(`${b} 의 ${p}% 는 얼마일까요?`, `What is ${p}% of ${b}?`), answer: (b * p) / 100,
+        hint: tr(`${p}% 는 {${p}/100} 이에요. ${b} × ${p} ÷ 100 을 계산해요.`, `${p}% is {${p}/100}. Work out ${b} × ${p} ÷ 100.`),
       };
     },
   },
@@ -912,8 +916,8 @@ const G6 = [
       do { b = pick(bases); p = pick(ps); } while ((b * p) % 100 !== 0);
       const x = (b * p) / 100;
       return {
-        text: `${x} 은(는) ${b} 의 몇 % 일까요?\n(숫자만 쓰세요)`, answer: p,
-        hint: `${x} ÷ ${b} × 100 을 계산하면 몇 %인지 나와요.`,
+        text: tr(`${x} 은(는) ${b} 의 몇 % 일까요?\n(숫자만 쓰세요)`, `${x} is what percent of ${b}?\n(number only)`), answer: p,
+        hint: tr(`${x} ÷ ${b} × 100 을 계산하면 몇 %인지 나와요.`, `Work out ${x} ÷ ${b} × 100 to get the percent.`),
       };
     },
   },
@@ -924,8 +928,8 @@ const G6 = [
       const n = a * ri(2, at(o, 4, 5));
       return {
         text: `${n} ÷ {${a}/${b}} = ?`, answer: (n * b) / a,
-        hint: `분수로 나누는 건 뒤집어 곱하기! ${n} × {${b}/${a}} 를 계산해요.`
-          + (a > b ? '' : ` (1보다 작은 수로 나누면 몫이 커져요!)`),
+        hint: tr(`분수로 나누는 건 뒤집어 곱하기! ${n} × {${b}/${a}} 를 계산해요.`, `Dividing by a fraction = multiplying by its flip! Work out ${n} × {${b}/${a}}.`)
+          + (a > b ? '' : tr(` (1보다 작은 수로 나누면 몫이 커져요!)`, ` (Dividing by less than 1 makes the answer bigger!)`)),
       };
     },
   },
@@ -935,8 +939,8 @@ const G6 = [
       const p = pick(o < 0.5 ? [10, 20, 25, 50] : [10, 15, 20, 25, 30, 40, 50]);
       const off = (price * p) / 100;
       return {
-        text: `${price}원짜리 물약을 ${p}% 할인해서 팔아요.\n얼마에 살 수 있을까요?`, answer: price - off,
-        hint: `① 할인 금액 = ${price} × ${p} ÷ 100 = ${off} ② ${price} − ${off}`,
+        text: tr(`${price}원짜리 물약을 ${p}% 할인해서 팔아요.\n얼마에 살 수 있을까요?`, `A potion costs ${price} coins and is ${p}% off.\nHow much does it cost now?`), answer: price - off,
+        hint: tr(`① 할인 금액 = ${price} × ${p} ÷ 100 = ${off} ② ${price} − ${off}`, `① discount = ${price} × ${p} ÷ 100 = ${off} ② ${price} − ${off}`),
       };
     },
   },
@@ -951,9 +955,10 @@ const G6 = [
       const unit = ri(4, at(o, 12, 20));
       const total = (a + b) * unit;
       return {
-        text: `골드 ${total}개를 용사 둘이 ${a} : ${b} 로 나눠 가져요.\n${a > b ? '많이' : '적게'} 받는 쪽은 몇 개일까요?`,
+        text: tr(`골드 ${total}개를 용사 둘이 ${a} : ${b} 로 나눠 가져요.\n${a > b ? '많이' : '적게'} 받는 쪽은 몇 개일까요?`,
+          `Two heroes split ${total} gold in the ratio ${a} : ${b}.\nHow much does the one who gets ${a > b ? 'more' : 'less'} receive?`),
         answer: a * unit,
-        hint: `전체를 ${a + b}묶음으로 봐요. 한 묶음 = ${total} ÷ ${a + b} = ${unit}. 거기에 ${a}를 곱해요.`,
+        hint: tr(`전체를 ${a + b}묶음으로 봐요. 한 묶음 = ${total} ÷ ${a + b} = ${unit}. 거기에 ${a}를 곱해요.`, `Think of the whole as ${a + b} parts. One part = ${total} ÷ ${a + b} = ${unit}. Multiply by ${a}.`),
       };
     },
   },
@@ -961,8 +966,8 @@ const G6 = [
     id: 'circle', min: 4, sec: 40, label: '원의 넓이', make: (o) => {
       const r = ri(2, at(o, 8, 12));
       return {
-        text: `반지름이 ${r}cm 인 원의 넓이는?\n(원주율 3.14, 단위 없이 숫자만)`, answer: r2(r * r * 3.14),
-        hint: `원의 넓이 = 반지름 × 반지름 × 3.14 = ${r} × ${r} × 3.14`,
+        text: tr(`반지름이 ${r}cm 인 원의 넓이는?\n(원주율 3.14, 단위 없이 숫자만)`, `What is the area of a circle with a radius of ${r} cm?\n(use π = 3.14, number only)`), answer: r2(r * r * 3.14),
+        hint: tr(`원의 넓이 = 반지름 × 반지름 × 3.14 = ${r} × ${r} × 3.14`, `Area of a circle = radius × radius × 3.14 = ${r} × ${r} × 3.14`),
       };
     },
   },
@@ -972,8 +977,8 @@ const G6 = [
       const p = pick(o < 0.5 ? [10, 20, 25, 50] : [5, 10, 15, 20, 25, 30, 50]);
       const up = (base * p) / 100;
       return {
-        text: `용사의 공격력 ${base} 이 ${p}% 올랐어요.\n지금 공격력은 얼마일까요?`, answer: base + up,
-        hint: `① 오른 양 = ${base} × ${p} ÷ 100 = ${up} ② ${base} + ${up}`,
+        text: tr(`용사의 공격력 ${base} 이 ${p}% 올랐어요.\n지금 공격력은 얼마일까요?`, `A hero's attack of ${base} went up by ${p}%.\nWhat is the attack now?`), answer: base + up,
+        hint: tr(`① 오른 양 = ${base} × ${p} ÷ 100 = ${up} ② ${base} + ${up}`, `① increase = ${base} × ${p} ÷ 100 = ${up} ② ${base} + ${up}`),
       };
     },
   },
@@ -984,9 +989,9 @@ const G6 = [
       const total = (a + b + c) * unit;
       const want = pick([a, b, c]);
       return {
-        text: `보물 ${total}개를 세 용사가 ${a} : ${b} : ${c} 로 나눠 가져요.\n${want}만큼 받는 용사는 몇 개를 가질까요?`,
+        text: tr(`보물 ${total}개를 세 용사가 ${a} : ${b} : ${c} 로 나눠 가져요.\n${want}만큼 받는 용사는 몇 개를 가질까요?`, `Three heroes split ${total} treasures in the ratio ${a} : ${b} : ${c}.\nHow many does the hero with the ${want} share get?`),
         answer: want * unit,
-        hint: `전체 묶음은 ${a} + ${b} + ${c} = ${a + b + c}개. 한 묶음 = ${total} ÷ ${a + b + c} = ${unit}.`,
+        hint: tr(`전체 묶음은 ${a} + ${b} + ${c} = ${a + b + c}개. 한 묶음 = ${total} ÷ ${a + b + c} = ${unit}.`, `There are ${a} + ${b} + ${c} = ${a + b + c} parts. One part = ${total} ÷ ${a + b + c} = ${unit}.`),
       };
     },
   },
@@ -997,13 +1002,13 @@ const G6 = [
       const price = (paid * 100) / (100 - p);
       if (!Number.isInteger(price)) {
         return {
-          text: `정가 ${paid}원인 검을 ${p}% 할인하면 얼마일까요?`, answer: paid - (paid * p) / 100,
-          hint: `할인 금액 = ${paid} × ${p} ÷ 100 = ${(paid * p) / 100}. 정가에서 빼요.`,
+          text: tr(`정가 ${paid}원인 검을 ${p}% 할인하면 얼마일까요?`, `A sword costs ${paid} coins. How much is it at ${p}% off?`), answer: paid - (paid * p) / 100,
+          hint: tr(`할인 금액 = ${paid} × ${p} ÷ 100 = ${(paid * p) / 100}. 정가에서 빼요.`, `Discount = ${paid} × ${p} ÷ 100 = ${(paid * p) / 100}. Subtract it from the price.`),
         };
       }
       return {
-        text: `${p}% 할인해서 ${paid}원에 샀어요.\n할인하기 전 가격은 얼마일까요?`, answer: price,
-        hint: `낸 돈은 원래 가격의 ${100 - p}% 예요. ${paid} ÷ ${100 - p} × 100 을 계산해요.`,
+        text: tr(`${p}% 할인해서 ${paid}원에 샀어요.\n할인하기 전 가격은 얼마일까요?`, `After ${p}% off, you paid ${paid} coins.\nWhat was the price before the discount?`), answer: price,
+        hint: tr(`낸 돈은 원래 가격의 ${100 - p}% 예요. ${paid} ÷ ${100 - p} × 100 을 계산해요.`, `You paid ${100 - p}% of the original price. Work out ${paid} ÷ ${100 - p} × 100.`),
       };
     },
   },
@@ -1011,25 +1016,30 @@ const G6 = [
   {
     id: 'prism', min: 2, sec: 22, label: '각기둥·각뿔', make: (o) => {
       const n = ri(3, at(o, 6, 8));
-      const nm = ['', '', '', '삼', '사', '오', '육', '칠', '팔'][n] + '각';
+      const nm = tr(['', '', '', '삼각', '사각', '오각', '육각', '칠각', '팔각'],
+        ['', '', '', 'triangular', 'square', 'pentagonal', 'hexagonal', 'heptagonal', 'octagonal'])[n];
       const isPrism = Math.random() < 0.6;
-      const what = pick(['면', '모서리', '꼭짓점']);
-      const ans = isPrism ? { 면: n + 2, 모서리: 3 * n, 꼭짓점: 2 * n }[what] : { 면: n + 1, 모서리: 2 * n, 꼭짓점: n + 1 }[what];
+      /* what 은 세는 대상의 열쇠 — 화면 글자는 언어별로 붙인다 */
+      const what = pick(['face', 'edge', 'vertex']);
+      const ans = isPrism ? { face: n + 2, edge: 3 * n, vertex: 2 * n }[what] : { face: n + 1, edge: 2 * n, vertex: n + 1 }[what];
       const hint = isPrism
-        ? { 면: '밑면 2개 + 옆면(밑면의 변 수만큼)', 모서리: '밑면의 변 수 × 3', 꼭짓점: '밑면의 꼭짓점 수 × 2' }[what]
-        : { 면: '밑면 1개 + 옆면(밑면의 변 수만큼)', 모서리: '밑면의 변 수 × 2', 꼭짓점: '밑면의 꼭짓점 수 + 꼭대기 1개' }[what];
-      return { text: `${nm}${isPrism ? '기둥' : '뿔'}의 ${what}은(는) 몇 개일까요?`, answer: ans, hint };
+        ? tr({ face: '밑면 2개 + 옆면(밑면의 변 수만큼)', edge: '밑면의 변 수 × 3', vertex: '밑면의 꼭짓점 수 × 2' },
+          { face: '2 bases + side faces (one per side of the base)', edge: 'sides of the base × 3', vertex: 'corners of the base × 2' })[what]
+        : tr({ face: '밑면 1개 + 옆면(밑면의 변 수만큼)', edge: '밑면의 변 수 × 2', vertex: '밑면의 꼭짓점 수 + 꼭대기 1개' },
+          { face: '1 base + side faces (one per side of the base)', edge: 'sides of the base × 2', vertex: 'corners of the base + 1 at the top' })[what];
+      const whatWord = tr({ face: '면', edge: '모서리', vertex: '꼭짓점' }, { face: 'faces', edge: 'edges', vertex: 'vertices' })[what];
+      return { text: tr(`${nm}${isPrism ? '기둥' : '뿔'}의 ${whatWord}은(는) 몇 개일까요?`, `How many ${whatWord} does a ${nm} ${isPrism ? 'prism' : 'pyramid'} have?`), answer: ans, hint };
     },
   },
   {
     id: 'volume', min: 3, sec: 32, label: '직육면체 부피·겉넓이', make: (o) => {
       const a = ri(2, at(o, 8, 12)), b = ri(2, at(o, 8, 12)), c = ri(2, at(o, 7, 10));
       if (o < 0.5 || Math.random() < 0.5) {
-        return { text: `가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인\n직육면체의 부피는? (숫자만, cm³)`, answer: a * b * c, hint: `부피 = 가로 × 세로 × 높이` };
+        return { text: tr(`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인\n직육면체의 부피는? (숫자만, cm³)`, `A cuboid is ${a} cm wide, ${b} cm deep and ${c} cm tall.\nWhat is its volume? (number only, cm³)`), answer: a * b * c, hint: tr(`부피 = 가로 × 세로 × 높이`, `Volume = width × depth × height`) };
       }
       return {
-        text: `가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인\n직육면체의 겉넓이는? (숫자만, cm²)`, answer: 2 * (a * b + b * c + c * a),
-        hint: `서로 마주 보는 면이 같아요. (${a}×${b} + ${b}×${c} + ${c}×${a}) × 2`,
+        text: tr(`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인\n직육면체의 겉넓이는? (숫자만, cm²)`, `A cuboid is ${a} cm wide, ${b} cm deep and ${c} cm tall.\nWhat is its surface area? (number only, cm²)`), answer: 2 * (a * b + b * c + c * a),
+        hint: tr(`서로 마주 보는 면이 같아요. (${a}×${b} + ${b}×${c} + ${c}×${a}) × 2`, `Opposite faces are equal. (${a}×${b} + ${b}×${c} + ${c}×${a}) × 2`),
       };
     },
   },
@@ -1037,9 +1047,9 @@ const G6 = [
     id: 'circum', min: 3, sec: 28, label: '원주', make: (o) => {
       const d = ri(2, at(o, 10, 20));
       if (Math.random() < 0.5) {
-        return { text: `지름이 ${d}cm 인 원의 원주는?\n(원주율 3.14, 숫자만)`, answer: r2(d * 3.14), hint: `원주 = 지름 × 3.14` };
+        return { text: tr(`지름이 ${d}cm 인 원의 원주는?\n(원주율 3.14, 숫자만)`, `What is the circumference of a circle with a diameter of ${d} cm?\n(use π = 3.14, number only)`), answer: r2(d * 3.14), hint: tr(`원주 = 지름 × 3.14`, `Circumference = diameter × 3.14`) };
       }
-      return { text: `반지름이 ${d}cm 인 원의 원주는?\n(원주율 3.14, 숫자만)`, answer: r2(d * 2 * 3.14), hint: `원주 = 반지름 × 2 × 3.14` };
+      return { text: tr(`반지름이 ${d}cm 인 원의 원주는?\n(원주율 3.14, 숫자만)`, `What is the circumference of a circle with a radius of ${d} cm?\n(use π = 3.14, number only)`), answer: r2(d * 2 * 3.14), hint: tr(`원주 = 반지름 × 2 × 3.14`, `Circumference = radius × 2 × 3.14`) };
     },
   },
 ];
@@ -1138,3 +1148,85 @@ export function check(input, answer) {
   if (Number.isNaN(v)) return false;
   return Math.abs(v - answer) < 0.001;
 }
+
+/* 유형 이름은 수학 기록의 열쇠라 한국어로 둔다 — 화면에 보여 줄 때만 사전(T)으로 바꾼다. '기타'는 이름 없는 기록 (store.js) */
+addTerms({
+  '한 자리 덧셈': 'One-digit addition',
+  '한 자리 뺄셈': 'One-digit subtraction',
+  '가르기와 모으기': 'Splitting and joining numbers',
+  '10 만들기': 'Making 10',
+  '묶음과 낱개': 'Tens and ones',
+  '세 수의 덧셈': 'Adding three numbers',
+  '받아올림 있는 덧셈': 'Addition with carrying',
+  '받아내림 있는 뺄셈': 'Subtraction with borrowing',
+  '두 자리 + 한 자리': 'Two-digit + one-digit',
+  '두 자리 뺄셈 (받아내림 없이)': 'Two-digit subtraction (no borrowing)',
+  '□ 안의 수': 'Missing number',
+  '두 자리 덧셈': 'Two-digit addition',
+  '두 자리 뺄셈': 'Two-digit subtraction',
+  '세 자리 수': 'Three-digit numbers',
+  '곱셈구구': 'Times tables',
+  '몇의 몇 배': 'Times as many',
+  '길이 (m와 cm)': 'Length (m and cm)',
+  '시간 (시간과 분)': 'Time (hours and minutes)',
+  '세 수의 덧셈·뺄셈': 'Adding and subtracting three numbers',
+  '□ 안의 수 (곱셈구구)': 'Missing number (times tables)',
+  '네 자리 수': 'Four-digit numbers',
+  '곱셈구구 응용': 'Times tables in use',
+  '구구단 나눗셈': 'Times-table division',
+  '세 자리 덧셈': 'Three-digit addition',
+  '세 자리 뺄셈': 'Three-digit subtraction',
+  '두 자리 × 한 자리': 'Two-digit × one-digit',
+  '나머지 구하기': 'Finding remainders',
+  '덧셈·뺄셈 섞기': 'Mixed addition and subtraction',
+  '□ 안의 수 (덧셈)': 'Missing number (addition)',
+  '세 자리 × 한 자리': 'Three-digit × one-digit',
+  '□ 안의 수 (곱셈)': 'Missing number (multiplication)',
+  '원의 지름과 반지름': 'Diameter and radius',
+  '분수만큼은 얼마': 'Fraction of a number',
+  '소수 한 자리': 'Decimals (tenths)',
+  '단위 바꾸기': 'Converting units',
+  '두 자리 × 두 자리': 'Two-digit × two-digit',
+  '두 자리로 나누기': 'Dividing by two digits',
+  '네 자리 덧셈': 'Four-digit addition',
+  '네 자리 뺄셈': 'Four-digit subtraction',
+  '큰 두 자리 곱셈': 'Big two-digit multiplication',
+  '몫이 두 자리': 'Two-digit quotients',
+  '세 자리 × 두 자리': 'Three-digit × two-digit',
+  '큰 수 덧셈·뺄셈': 'Adding and subtracting big numbers',
+  '분모가 같은 분수 계산': 'Fractions with like denominators',
+  '삼각형의 나머지 각': 'Missing angle of a triangle',
+  '사각형의 나머지 각': 'Missing angle of a quadrilateral',
+  '혼합 계산 (+ ×)': 'Mixed operations (+ ×)',
+  '소수 덧셈·뺄셈': 'Adding and subtracting decimals',
+  '괄호·혼합 계산': 'Brackets and mixed operations',
+  '소수 × 자연수': 'Decimal × whole number',
+  '평균 구하기': 'Finding the mean',
+  '최대공약수': 'Greatest common factor',
+  '최소공배수': 'Least common multiple',
+  '괄호 섞인 3단계': 'Three steps with brackets',
+  '소수 × 소수': 'Decimal × decimal',
+  '4단계 혼합 계산': 'Four-step mixed operations',
+  '평균에서 거꾸로': 'Working back from the mean',
+  '직사각형 둘레·넓이': 'Rectangle perimeter and area',
+  '어림하기': 'Rounding',
+  '분수 × 자연수': 'Fraction × whole number',
+  '삼각형·평행사변형 넓이': 'Area of triangles and parallelograms',
+  '분모가 다른 분수 덧셈': 'Adding fractions with unlike denominators',
+  '직육면체 모서리': 'Edges of a cuboid',
+  '분수 나눗셈': 'Dividing fractions',
+  '소수 나눗셈': 'Dividing decimals',
+  '백분율 구하기': 'Finding a percentage',
+  '몇 %인가': 'What percent?',
+  '자연수 ÷ 분수': 'Whole number ÷ fraction',
+  '할인 계산': 'Discounts',
+  '비례배분': 'Sharing in a ratio',
+  '원의 넓이': 'Area of a circle',
+  '백분율 증가': 'Percentage increase',
+  '세 몫 비례배분': 'Sharing in a three-part ratio',
+  '할인 전 가격': 'Price before discount',
+  '각기둥·각뿔': 'Prisms and pyramids',
+  '직육면체 부피·겉넓이': 'Cuboid volume and surface area',
+  '원주': 'Circumference',
+  '기타': 'Other',
+});

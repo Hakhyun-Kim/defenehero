@@ -37,10 +37,13 @@ const files = walk(path.join(ROOT, 'src')).map(f => path.relative(ROOT, f))
 /* 수학 문제 생성기는 영어 문장을 붙이는 중이다 — 붙기 전까지는 ⑤ 가 ⏳ 로 알린다 */
 const PENDING = (f) => !MATH_EN && (f.startsWith('src/mathgen/') || f === 'src/math.js');
 const MATH_EN = ((await import('../src/math.js')).LANGS || []).includes('en');
+/* 사전(T)의 열쇠는 한국어 그대로 둔다 — 수학 유형 이름처럼 기록 열쇠로도 쓰이는 낱말이다.
+ * 생성기를 import 하면 그 사전이 채워지므로, 사전에 영어가 있는 한글은 새는 것이 아니다. */
+const { hasTerm } = await import('../src/i18n.js');
 const leaks = [], halfDone = [];
 for (const f of files) {
   if (PARALLEL.has(f) || PENDING(f)) continue;
-  for (const l of leaksIn(path.join(ROOT, f))) leaks.push(`${f}:${l.line} ${l.text.trim().slice(0, 50)}`);
+  for (const l of leaksIn(path.join(ROOT, f)).filter(x => !hasTerm(x.text))) leaks.push(`${f}:${l.line} ${l.text.trim().slice(0, 50)}`);
   for (const l of hangulInEnglish(path.join(ROOT, f))) halfDone.push(`${f}:${l.line} ${l.text.trim().slice(0, 50)}`);
 }
 ok(`소스 ${files.length}개 — tr() 밖 한글 문자열 없음`, !leaks.length, leaks.slice(0, 12).join('\n   '));
@@ -135,7 +138,7 @@ async function child() {
   const E = await import('../src/engine.js');
   const st = E.createGame('normal');
   st.runMemory = { lowestCastle: { wave: 7, pct: 32 }, killsByLane: [3, 9, 1], hitsByLane: [0, 2, 0],
-    toughest: { name: D.ENEMY_TYPES.troll.name, hp: 1200, wave: 9 }, bestCombo: 12, fastest: { sec: 3.4, label: mathEn ? '분수' : '' } };   // 유형 이름은 기록 열쇠(한국어) — 보여 줄 때 사전으로
+    toughest: { name: D.ENEMY_TYPES.troll.name, hp: 1200, wave: 9 }, bestCombo: 12, fastest: { sec: 3.4, label: '분수 나눗셈' } };   // 유형 이름은 기록 열쇠(한국어) — 보여 줄 때 사전으로
   const lines = E.summarizeRun(st);
   ok('판 기억 문장이 영어', lines.length >= 4 && !lines.some(l => HANGUL.test(l)), lines.join(' | '));
 
@@ -143,16 +146,28 @@ async function child() {
   const lanes = combatLanePressure(st);
   ok('길 압박 이름·단계가 영어', !HANGUL.test(JSON.stringify(lanes) + LANE_NAMES.join()));
 
-  /* ⑤ 수학 문제 — 영어 문장이 붙으면 여기서 검사한다 (scripts/math-check.mjs 가 답을 검산한다) */
+  /* ⑤ 수학 문제 — 생성기마다 따로 돈다 (디스패처는 확률로 섞어서 드문 생성기를 놓친다).
+   * 전술 문제는 판이 있어야 나오므로 용사를 세운 판을 만든다. 답은 scripts/math-check.mjs 가 검산한다 */
   if (mathEn) {
     const leak = [];
-    for (let g = 1; g <= 6; g++) for (let lv = 1; lv <= 6; lv++) for (let n = 0; n < 40; n++) {
-      const p = MathGen.gen(g, lv, { remember: false });
-      if (!p) continue;
-      const shown = [p.text, ...(p.hintSteps || [p.hint]), I.T(p.label || '')].join(' ');
-      if (HANGUL.test(shown)) leak.push(`${g}학년 lv${lv} [${p.type || p.label}] ${shown.slice(0, 60)}`);
+    const board = E.createGame('normal');
+    for (const cls of ['knight', 'archer', 'mage', 'guard']) {
+      const h = E.makeHero(board, cls, 1); board.bench.push(h); E.placeHero(board, h.id, board.field.length);
     }
-    ok('수학 문제(1~6학년 × lv1~6)에 한글 없음', !leak.length, leak.slice(0, 8).join('\n   '));
+    for (let w = 1; w < 6; w++) { board.wave++; board.pendingWave = E.buildWave(board); }
+    const counts = {};
+    for (const kind of Object.keys(MathGen.GENERATORS)) {
+      for (let g = 1; g <= 6; g++) for (let lv = 1; lv <= 6; lv++) for (let n = 0; n < 40; n++) {
+        const p = MathGen.gen(g, lv, { remember: false, kind, ctx: kind === 'tactical' ? board : null });
+        if (!p) continue;
+        counts[kind] = (counts[kind] || 0) + 1;
+        const shown = [p.text, ...(p.hintSteps || [p.hint]), p.hint2, p.reveal, I.T(p.label || '')].filter(Boolean).join(' ');
+        if (HANGUL.test(shown)) leak.push(`${g}학년 lv${lv} ${kind}[${p.type || p.label}] ${shown.slice(0, 60)}`);
+      }
+    }
+    const kinds = Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(' · ');
+    ok(`수학 문제(1~6학년 × lv1~6 · ${kinds})에 한글 없음`, !leak.length && Object.keys(counts).length === Object.keys(MathGen.GENERATORS).length,
+      leak.slice(0, 8).join('\n   ') || `문제가 안 나온 생성기: ${Object.keys(MathGen.GENERATORS).filter(k => !counts[k]).join()}`);
   } else {
     console.log('⏳ 수학 문제 영어 문장은 아직 — 문제 글자는 한국어로 나온다');
   }
