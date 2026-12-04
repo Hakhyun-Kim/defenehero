@@ -1488,6 +1488,48 @@ button { font-family: inherit; }
   overflow-x: auto;
 }
 .mvert.pop { animation: probpop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
+
+/* ===== 도형 판 (src/board.js) =====
+   손으로 만지는 문제. 손가락으로 누를 것들(꼭짓점·조각·자르는 선)은 넉넉하게,
+   반짝임 없이 색과 위치만 바뀐다. 화면이 낮으면 판이 먼저 줄어든다(입력·확인 버튼이 밀려나지 않게). */
+.mboard {
+  margin: 0 auto 12px;
+  padding: 8px;
+  background: #fffdf4;
+  border: 2px solid #e2d5a8;
+  border-radius: 12px;
+  max-width: 520px;
+  touch-action: none;           /* 끌기가 화면 스크롤로 새지 않게 */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mboard svg { display: block; width: 100%; height: auto; max-height: 34vh; }
+.mboard.locked { opacity: 0.85; }
+.mb-tools { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.mb-tools button {
+  min-width: 54px; padding: 6px 12px; border-radius: 10px; border: 2px solid #cdd6e2;
+  background: #fff; font-size: 20px; font-weight: 800; color: #33415c; cursor: pointer;
+}
+.mb-tools button:active { transform: translateY(1px); }
+.mb-readout { font-size: 13px; color: #7a6a3a; font-weight: 700; }
+.mb-cap { font-size: 15px; font-weight: 800; fill: #5a6a84; }
+.mb-tick { font-size: 15px; font-weight: 800; fill: #33415c; }
+.mb-tick.sm { font-size: 10px; font-weight: 600; fill: #6b7a94; }
+.mb-unit { font-size: 12px; fill: #8a7a4a; }
+.mb-dim { font-size: 14px; font-weight: 800; fill: #2b7a52; }
+.mb-spin { transform-box: fill-box; transform-origin: center; transition: transform 0.28s ease; }
+.mb-part { fill: #ffffff; stroke: #33415c; stroke-width: 2; cursor: pointer; transition: fill 0.12s; }
+.mb-part.on { fill: #ffb547; }
+.mb-ruler { cursor: grab; }
+.mb-ruler:active { cursor: grabbing; }
+.mb-knob { cursor: grab; }
+.mb-vert { fill: #ffffff; stroke: #2478e0; stroke-width: 3; cursor: pointer; }
+.mb-vert.sel { fill: #2478e0; }
+.mb-vert.nope { stroke: #ff4d6d; }
+.mb-cut { stroke: #b9a47a; stroke-width: 2; stroke-dasharray: 6 6; pointer-events: none; }
+.mb-cut.on { stroke: #ff4d6d; stroke-width: 5; stroke-dasharray: none; }
+.mb-hit { cursor: pointer; }
+body.calm .mb-spin { transition: none; }
 .mv-title { font-size: 11px; color: #a08c50; margin-bottom: 6px; }
 .mv-grid {
   display: grid;
@@ -2374,6 +2416,8 @@ body.app-mobile .modal-card {
   body.app-mobile .modal-card h2 { font-size: 16px; margin-bottom: 2px; }
   body.app-mobile .mgrade { font-size: 11px; padding: 2px 8px; margin-bottom: 4px; }
   body.app-mobile .mproblem { font-size: 19px; padding: 8px 10px; margin-bottom: 6px; }
+  body.app-mobile .mboard { padding: 4px; margin-bottom: 6px; }
+  body.app-mobile .mboard svg { max-height: 30vh; }
   body.app-mobile .mrow { margin-bottom: 6px; }
   body.app-mobile .mrow input { font-size: 20px; padding: 6px 10px; }
   body.app-mobile .mrow .big { padding: 6px 14px; font-size: 13px; }

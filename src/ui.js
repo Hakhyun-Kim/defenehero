@@ -5,6 +5,7 @@ import * as D from './data.js';
 import * as E from './engine.js';
 import { combatLanePressure } from './app/combat-focus.js';
 import { createFlashGate } from './app/visual-safety.js';
+import { mountBoard } from './board.js';
 import { tr, T as T_label } from './i18n.js';
 
 /* 데모 봇 프로필 이름은 스크립트 인자이기도 해서 한국어 그대로 두고, 보여 줄 때만 바꾼다 */
@@ -116,7 +117,7 @@ export class UI {
       'demoBtn', 'demoBar', 'demoCaption', 'demoExit',
       'revealModal', 'revealCard', 'revealTier', 'revealArt', 'revealName', 'revealDesc',
       'mHintBtn', 'mHint', 'mDiff', 'mSteps', 'mStreak', 'mTimer', 'mTimerFill', 'mTimerText',
-      'mQuiz', 'mVert', 'mTries',
+      'mQuiz', 'mVert', 'mTries', 'mBoard',
       'wavePreview', 'bossBar', 'bossBarFill', 'bossBarName', 'bossWarnBanner',
       'saveBtn', 'loadBtn', 'loadFile',
       'sellModeBtn', 'sellInfo', 'sellAllBtn', 'sellGoBtn',
@@ -263,7 +264,7 @@ export class UI {
       if (ev.key !== 'Escape') ev.stopPropagation();
       if (ev.key === 'Enter') h.onClosetSave();
     });
-    el.mSubmit.addEventListener('click', () => h.onMathSubmit(el.mInput.value));
+    el.mSubmit.addEventListener('click', () => h.onMathSubmit(this.mathValue()));
     el.mNext.addEventListener('click', h.onMathNext);
     el.mClose.addEventListener('click', h.onMathClose);
     el.mHintBtn.addEventListener('click', h.onHint);
@@ -276,7 +277,9 @@ export class UI {
      * 버튼이나 배경을 한 번 클릭하면 포커스가 거기 남아서, 답을 쓰고 Enter를 눌러도
      * 입력창 핸들러가 안 돌던 문제가 있었다. */
     el.mathModal.addEventListener('mousedown', (ev) => {
-      if (this._answered || ev.target.closest('button')) return;
+      /* 판(도형)을 만지는 중에 입력창으로 포커스를 뺏으면 폰에서는 자판이 올라와 판을 덮는다 */
+      if (this._answered || ev.target.closest('button') || ev.target.closest('#mBoard')) return;
+      if (this._boardOwns) return;
       setTimeout(() => el.mInput.focus(), 0);
     });
     el.mInput.addEventListener('keydown', (ev) => {
@@ -1478,6 +1481,7 @@ export class UI {
     bounce(el.mProblem);
     if (o.pop) bounce(el.mDiff);
     this._armVert(o.vert);
+    this._armBoard(o.board);
     /* 포기에 대가가 따르는지에 따라 버튼 문구가 달라진다 — 누르기 전에 알아야 한다.
      * 재도전에 이미 돈을 썼다면 그 액수까지 적는다: 끝까지 풀면 절반이 돌아오는데
      * 지금 포기하면 전부 사라진다는 걸 버튼 위에서 보여 주는 게 가장 정직하다. */
@@ -1485,7 +1489,27 @@ export class UI {
     el.mClose.textContent = !o.canGiveUp ? tr('닫기 (Esc)', 'Close (Esc)')
       : (lost ? tr(`🏳 포기 (💰${lost} 날아감)`, `🏳 Give up (lose 💰${lost})`) : tr('🏳 포기 (Esc)', '🏳 Give up (Esc)'));
     el.mClose.classList.toggle('giveup', !!o.canGiveUp);
-    setTimeout(() => el.mInput.focus(), 30);
+    if (!this._boardOwns) setTimeout(() => el.mInput.focus(), 30);
+  }
+  /* ---------- 도형 판 ----------
+   * 판이 답을 내는 문제(조각 돌리기·색칠·각 그리기…)는 입력칸을 숨기고, 확인 버튼이 판의 값을 낸다.
+   * 자로 재기처럼 판이 도구일 뿐인 문제는 입력칸을 그대로 둔다 (board.input). */
+  _armBoard(board) {
+    const el = this.el;
+    if (this._board) { this._board.destroy(); this._board = null; }
+    this._boardOwns = !!(board && !board.input);
+    el.mInput.classList.toggle('hidden', this._boardOwns);
+    el.mSubmit.textContent = this._boardOwns ? tr('다 했어요!', 'Done!') : tr('확인!', 'Check!');
+    if (!board) { el.mBoard.className = 'mboard hidden'; return; }
+    this._board = mountBoard(el.mBoard, board);
+  }
+  /* 지금 제출할 값 — 판이 답을 내면 판의 값, 아니면 입력칸. 아직 아무것도 안 했으면 빈 문자열(제출 안 됨) */
+  mathValue() {
+    if (this._boardOwns && this._board) {
+      const v = this._board.value();
+      return v == null ? '' : String(v);
+    }
+    return this.el.mInput.value;
   }
   /* 남은 시간 바 — 매 프레임 호출되므로 바뀔 때만 DOM을 만진다 */
   setTimer(left, max) {
@@ -1529,6 +1553,7 @@ export class UI {
     this._timerWarn = false;
     el.mInput.disabled = true;
     el.mSubmit.disabled = true;
+    if (this._board) this._board.lock();
     el.mFeedback.textContent = text;
     el.mFeedback.className = `mfeedback ${ok ? 'ok' : 'no'}`;
     if (nextLabel) {
@@ -1540,6 +1565,7 @@ export class UI {
   }
   hideMath() {
     clearTimeout(this._vertT);
+    this._armBoard(null);
     this.el.mVert.classList.add('hidden');
     this.el.mathModal.classList.add('hidden');
   }

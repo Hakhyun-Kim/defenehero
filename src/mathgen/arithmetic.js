@@ -780,7 +780,9 @@ const G5 = [
   {
     id: 'avgMiss', min: 5, sec: 50, label: '평균에서 거꾸로', make: (o) => {
       const m = ri(15, at(o, 40, 60));
-      const s = at(o, 6, 9);
+      /* ⬜ = m − (흔들림 셋의 합) 이라 폭이 크면 음수가 나온다 (m=15, 흔들림 +6·+8·+9 → −2).
+       * 평균(avg)과 같은 이유로 폭을 m이 감당할 만큼으로 줄인다. math-check ⑧이 잡았다. */
+      const s = Math.max(1, Math.min(at(o, 6, 9), Math.floor((m - 1) / 3)));
       const a = m + ri(-s, s), b = m + ri(-s, s), c = m + ri(-s, s);
       const x = m * 4 - (a + b + c);
       return {

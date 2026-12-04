@@ -1282,7 +1282,7 @@ document.addEventListener('keydown', (ev) => {
      * isComposing: 한글 IME 조합을 확정하는 Enter는 제출이 아니다. */
     if (!ui.isAnswered() && key === 'Enter' && !ev.isComposing) {
       ev.preventDefault();
-      flow.submitMath(ui.el.mInput.value);
+      flow.submitMath(ui.mathValue());
       ui.el.mInput.focus();
       return;
     }

@@ -41,7 +41,7 @@ main.js ─┬─ app/      오케스트레이션 (store · mathflow)
          ├─ demo.js → bot.js    자동 플레이 (사람과 같은 경로만 사용)
          └─ engine.js → engine/  순수 게임 로직 (DOM/THREE 금지)
                           └─ data.js → balance/  튜닝 상수
-math.js → mathgen/    문제 생성기 (arithmetic=교과서 산술, tactical=판을 읽는 문제)
+math.js → mathgen/    문제 생성기 (arithmetic=교과서 산술, tactical=판을 읽는 문제, geometry=손으로 만지는 도형)
 story.js              내러티브 텍스트 (이야기 비트 · 별지기 수다)
 ```
 
@@ -62,6 +62,7 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/app/mathflow.js` | **수학 관문 흐름** — 난이도 뽑기·제한 시간·재도전·힌트·환급. `createMathFlow(ctx)` 팩토리로 main이 조립 |
 | `src/analytics.js` | **데이터 분석** — GameAnalytics 래퍼 (프로그레션, 수학 결과, 커스텀 이벤트). `src/analytics.config.js`에서 키를 로드 |
 | `src/analytics.config.js` | GameKey/SecretKey (**커밋됨** — 공개 전제 값). 수집 허용 위치는 `analytics.js`의 `COLLECT_HOSTS` |
+| `src/mathgen/geometry.js` · `src/board.js` | **도형 문제** — 생성기(무엇을 묻나 + `boardValue` 채점)와 문제창 안의 SVG 판(끌고 누르기). 판의 값은 반드시 `boardValue`로만 — 화면이 따로 세면 "맞게 했는데 틀렸대요"가 된다 |
 | `src/app/combat-focus.js` | **길별 압박** — 세 길의 위험도를 HUD용으로 요약하는 순수 함수 (엔진 상태를 읽기만 한다) |
 | `src/app/visual-safety.js` | **화면 안전** — 전체 화면 번쩍임 문 · 차분한 화면 판정 |
 | `src/app/layout.js` | **앱 전용 레이아웃** — 앱에서만 컨트롤을 ⚙️ 설정 모달로 옮기고 벤치를 탭으로 만든다 |

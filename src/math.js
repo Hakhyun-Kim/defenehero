@@ -27,15 +27,21 @@
 
 import * as arithmetic from './mathgen/arithmetic.js';
 import * as tactical from './mathgen/tactical.js';
+import * as geometry from './mathgen/geometry.js';
 
 /* 사용 가능한 생성기 — 새 생성기는 여기에 한 줄 추가하면 끝 */
-export const GENERATORS = { arithmetic, tactical };
+export const GENERATORS = { arithmetic, tactical, geometry };
 export const DEFAULT_KIND = 'arithmetic';
 
 /* 낼 수 있는 상황이면 이 확률로 전술 문제를 낸다.
  * 전부 전술로 하지 않는 이유: 전술 문제는 판을 읽어야 해서 무겁고, 준비 단계에
  * 용사가 없으면 아예 못 낸다. 가끔 섞일 때 "어, 이건 내 판 얘기잖아"가 산다. */
 export const TACTICAL_CHANCE = 0.35;
+
+/* 판을 만지는 도형 문제가 나올 확률 (그 학년·난이도에 도형 유형이 있을 때만).
+ * 산술보다 한 문제가 길다(조각을 돌리고 선을 긋는다) — 넷에 하나쯤이 "어, 이번엔 손으로!"가 산다.
+ * 전술보다 뒤에 본다: 판을 읽는 문제가 나올 수 있으면 그게 먼저다. */
+export const GEOMETRY_CHANCE = 0.25;
 
 /* ---------- 힌트를 두 단계로 쪼갠다 ----------
  * ★ 예전엔 힌트 하나에 "어떻게 푸는가"와 "정답의 첫 숫자"가 같이 들어 있었다.
@@ -49,7 +55,8 @@ export const TACTICAL_CHANCE = 0.35;
  *   여기서 떼어 낸다. 같은 함수로 만든 문자열이라 정확히 일치하고, 없으면 그냥 만든다. */
 function splitHint(prob) {
   if (!prob) return prob;
-  const tail = arithmetic.answerHint(prob.answer);
+  /* 판 문제(도형)는 "정답은 3자리 수"가 어색하다 — 270°를 돌리라는 말이 아니니까. 제 실마리를 쓴다 */
+  const tail = prob.hint2 || arithmetic.answerHint(prob.answer);
   const full = String(prob.hint || '');
   const strategy = full.endsWith(tail) ? full.slice(0, -tail.length).trim() : full;
   prob.hintSteps = [strategy || tail, strategy ? tail : ''].filter(Boolean);
@@ -64,11 +71,16 @@ export function gen(grade, lv = 1, opts = {}) {
     ctx = null,
     kind = null,
     tactical: chance = TACTICAL_CHANCE,
+    geometry: gChance = GEOMETRY_CHANCE,
   } = opts;
   if (kind) return splitHint(GENERATORS[kind].gen(grade, lv, remember, ctx));
   if (ctx && chance > 0 && Math.random() < chance) {
     const p = GENERATORS.tactical.gen(grade, lv, remember, ctx);
     if (p) return splitHint(p);            // 낼 수 없으면 조용히 산술로
+  }
+  if (gChance > 0 && Math.random() < gChance) {
+    const p = GENERATORS.geometry.gen(grade, lv, remember);
+    if (p) return splitHint(p);            // 이 학년·난이도에 도형 유형이 없으면 산술로
   }
   return splitHint(GENERATORS.arithmetic.gen(grade, lv, remember));
 }

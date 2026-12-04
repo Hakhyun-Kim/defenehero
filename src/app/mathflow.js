@@ -155,6 +155,7 @@ export function createMathFlow(ctx) {
       grade: modal.grade, lv: modal.lv, text: prob.text, label: prob.label,
       time: modal.timeMax, streak, pop,
       vert: prob.vert,
+      board: prob.board || null,           // 도형 문제의 판 (src/board.js 가 그린다)
       /* 틀렸을 때 얼마가 드는지 미리 보여 준다 — 답을 넣기 전에 알아야 판돈이 된다 */
       retry: cost ? retryPlan() : null,
       /* 지금 포기하면 무엇을 잃는지 버튼에 적는다 — 누르기 전에 알아야 한다 */
@@ -250,8 +251,11 @@ export function createMathFlow(ctx) {
     if (ctx.onMathDone) ctx.onMathDone(modal.grade, modal.prob.label, false, false);
     SFX.timeOut();
     ui.flashHit();
-    afterMiss(tr(`⏰ 시간 초과! 정답은 ${modal.prob.answer} 이에요.`, `⏰ Time's up! The answer is ${modal.prob.answer}.`));
+    afterMiss(tr(`⏰ 시간 초과! 정답은 ${shownAnswer(modal.prob)} 이에요.`, `⏰ Time's up! The answer is ${shownAnswer(modal.prob)}.`));
   }
+
+  /* 판 문제(도형)의 답은 "270"이 아니라 "시계 방향 270°"다 — 아이가 만진 것의 말로 돌려준다 */
+  function shownAnswer(prob) { return prob.reveal || prob.answer; }
 
   function submitMath(value) {
     if (!modal.prob || ui.isAnswered() || !String(value).trim()) return;
@@ -376,7 +380,7 @@ export function createMathFlow(ctx) {
       }
     } else {
       SFX.wrong();
-      afterMiss(tr(`😢 아쉬워요! 정답은 ${modal.prob.answer} 이에요.`, `😢 So close! The answer is ${modal.prob.answer}.`));
+      afterMiss(tr(`😢 아쉬워요! 정답은 ${shownAnswer(modal.prob)} 이에요.`, `😢 So close! The answer is ${shownAnswer(modal.prob)}.`));
       return;
     }
     ctx.refreshAll();

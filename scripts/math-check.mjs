@@ -19,6 +19,7 @@ import * as M from '../src/math.js';
 import * as D from '../src/data.js';
 import * as E from '../src/engine.js';
 import * as T from '../src/mathgen/tactical.js';
+import * as G from '../src/mathgen/geometry.js';
 import { mulberry32 } from '../src/bot.js';
 
 const N = Number(process.argv[2]) || 3000;
@@ -106,7 +107,8 @@ for (const p of problems) {
   {
     const cap = { 1: 100, 2: 9999 }[p.grade];
     const nums = (p.text.match(/\d+(\.\d+)?/g) || []).map(Number);
-    if (cap && (p.answer > cap || nums.some(n => n > cap) || !Number.isInteger(p.answer))) {
+    /* 판 문제(도형)는 답을 손으로 쓰지 않는다 — 조각을 세 번 돌린 결과가 270°일 뿐이다 */
+    if (cap && p.kind !== 'geometry' && (p.answer > cap || nums.some(n => n > cap) || !Number.isInteger(p.answer))) {
       fails.저학년한도.push(`${p.grade}학년 [${p.type}]: "${p.text.split('\n')[0]}" = ${p.answer}`);
     }
   }
@@ -359,7 +361,7 @@ for (const grade of [3, 4, 5, 6]) {
   for (let lv = 1; lv <= MAXLV; lv++) {
     if (T.ready(3, lv, state)) tacFail(`lv${lv}: 아무 정보도 없는데 전술 문제를 낼 수 있다고 한다`);
     if (T.gen(3, lv, false, state) !== null) tacFail(`lv${lv}: 낼 수 없는데 문제를 만들어 냈다`);
-    const p = M.gen(3, lv, { remember: false, ctx: state, tactical: 1 });
+    const p = M.gen(3, lv, { remember: false, ctx: state, tactical: 1, geometry: 0 });
     if (!p || p.kind !== 'arithmetic') tacFail(`lv${lv}: 전술이 불가능한데 산술로 되돌아가지 않았다`);
   }
 }
@@ -403,6 +405,92 @@ if (tac.length) {
   for (const lv of [1, 3, 5]) {
     const p = T.gen(5, lv, false, state);
     if (p) console.log(`  lv${lv} ${p.label} → ${p.text.replace(/\n/g, ' ')} = ${p.answer}`);
+  }
+}
+
+/* ---------- 도형 문제 (판을 만져서 푸는 문제) ----------
+ * 판 문제에서 제일 나쁜 사고는 "맞게 했는데 틀렸대요"다. 아이는 화면을 의심하지 못한다.
+ * 그래서 문제마다 ① 정답을 만드는 판 상태가 실제로 있는지 ② 그 상태를 판이 정답으로 세는지
+ * ③ 아무것도 안 한 판이 정답으로 세지지 않는지 ④ 돌린 조각이 다른 각도에서 같은 모양이 되지 않는지
+ * (회전 대칭이면 답이 둘이 된다)를 기계가 확인한다. 판의 값은 화면과 같은 G.boardValue 로 잰다. */
+const geo = [];
+const geoFail = (m) => geo.push(m);
+let geoCount = 0;
+const geoTypes = new Set();
+const BLANK = { rotate: { turns: 0 }, parts: { on: [] }, angle: { deg: 0 }, diag: { lines: [] }, rect: {}, cut: { v: [], h: [] } };
+for (const grade of [1, 2, 3, 4, 5, 6]) {
+  for (let lv = 1; lv <= MAXLV; lv++) {
+    for (let i = 0; i < 200; i++) {
+      const p = G.gen(grade, lv, false);
+      if (!p) break;
+      geoCount++;
+      geoTypes.add(p.type);
+      const b = p.board;
+      const tag = `${grade}학년 lv${lv} [${p.type}]`;
+      if (!b || !b.type) { geoFail(`${tag}: 판이 없다`); continue; }
+      if (!(Number.isInteger(p.answer) && p.answer > 0)) geoFail(`${tag}: 답이 자연수가 아니다 (${p.answer})`);
+      if (!p.label || !(p.sec > 0)) geoFail(`${tag}: 카드에 적을 정보가 없다`);
+      if (p.lv - p.min > 1) geoFail(`${tag}: 난이도 하한선 위반 (min=${p.min})`);
+      if (p.kind !== 'geometry') geoFail(`${tag}: kind가 geometry가 아니다`);
+      if (/undefined|NaN/.test(`${p.text}${p.hint}${p.hint2 || ''}${p.reveal || ''}`)) geoFail(`${tag}: 문장이 깨졌다 "${p.text}"`);
+      for (const m of `${p.text}\n${p.hint}\n${p.hint2 || ''}`.matchAll(/\{(\d+)\/(\d+)\}/g)) {
+        if (gcd(Number(m[1]), Number(m[2])) !== 1) geoFail(`${tag}: 약분되는 분수 ${m[0]}`);
+      }
+      if (b.type === 'ruler') {
+        if (!b.input) geoFail(`${tag}: 자로 재기는 입력칸에 쓴다`);
+        const want = b.unit === 'cm' ? b.len / 10 : b.len;
+        if (want !== p.answer) geoFail(`${tag}: 막대 ${b.len}mm 인데 정답이 ${p.answer}${b.unit}`);
+        if (b.len > 140 || b.len < 20) geoFail(`${tag}: 막대 ${b.len}mm 가 자(15cm)에 안 맞는다`);
+        continue;
+      }
+      if (b.input) geoFail(`${tag}: 판의 값이 곧 답인데 입력칸을 쓴다고 한다`);
+      const s = G.solvedState(b, p.answer);
+      if (!s) { geoFail(`${tag}: 정답 ${p.answer} 을 만드는 판 상태가 없다`); continue; }
+      if (G.boardValue(b, s) !== p.answer) geoFail(`${tag}: 정답 상태를 판이 ${G.boardValue(b, s)} 로 센다 (정답 ${p.answer})`);
+      if (G.boardValue(b, BLANK[b.type]) === p.answer) geoFail(`${tag}: 아무것도 안 했는데 정답이다`);
+      if (b.type === 'rotate') {
+        const goal = G.rotateCells(b.cells, b.target);
+        for (let k = 0; k < 4; k++) {
+          if (k !== b.target % 4 && G.sameCells(G.rotateCells(b.cells, k), goal)) {
+            geoFail(`${tag}: 조각 ${b.piece} 이(가) ${k * 90}°에서도 같은 모양 — 답이 둘이다`);
+          }
+        }
+      }
+      if (b.type === 'diag') {
+        const sides = Array.from({ length: b.n }, (_, k) => `${k}-${(k + 1) % b.n}`);
+        if (G.boardValue(b, { lines: sides }) !== 0) geoFail(`${tag}: 변을 대각선으로 센다`);
+      }
+      if (b.type === 'cut') {
+        /* 크기가 다른 조각은 0 — 첫 세로선을 한 칸 옆에 그으면 "똑같이"가 깨져야 한다 */
+        const [a] = b.split;
+        if (a >= 2 && b.w / a > 1 && G.boardValue(b, { v: [b.w / a - 1], h: [] }) !== 0) geoFail(`${tag}: 크기가 다른 조각을 똑같다고 센다`);
+      }
+      if (b.type === 'parts' && p.answer >= b.parts) geoFail(`${tag}: 칠할 조각(${p.answer})이 전체(${b.parts}) 이상이다`);
+      if (b.type === 'angle' && (p.answer % b.snap !== 0 || p.answer <= 0 || p.answer >= 180)) geoFail(`${tag}: 각 ${p.answer}° 를 ${b.snap}° 눈금으로 못 그린다`);
+    }
+  }
+}
+/* 모든 조각이 회전 대칭이 없어야 한다 (뽑히지 않은 조각까지) */
+for (const [key, cells] of Object.entries(G.PIECES)) {
+  for (let k = 1; k < 4; k++) if (G.sameCells(G.rotateCells(cells, k), G.rotateCells(cells, 0))) geoFail(`조각 ${key}: ${k * 90}° 회전 대칭`);
+}
+for (const id of G.TYPE_IDS) if (!geoTypes.has(id)) geoFail(`유형 ${id} 가 어느 학년·난이도에서도 안 나온다`);
+/* 디스패처를 거쳐도 나오는가 (확률이 0이 되면 판 문제가 조용히 사라진다) */
+{
+  let seen = 0;
+  for (let i = 0; i < 400; i++) if (M.gen(4, 3, { remember: false }).kind === 'geometry') seen++;
+  if (seen < 40) geoFail(`디스패처에서 도형 문제가 너무 드물다 (${seen}/400)`);
+  for (let i = 0; i < 200; i++) if (M.gen(4, 3, { remember: false, geometry: 0 }).kind === 'geometry') { geoFail('geometry: 0 인데 도형 문제가 나온다'); break; }
+}
+console.log(`\n--- 도형 문제 (판을 만지는 문제 ${geoCount}개 · 유형 ${geoTypes.size}개) ---`);
+if (geo.length) {
+  bad = true;
+  for (const m of [...new Set(geo)].slice(0, 8)) console.log(`   ❌ ${m}`);
+} else {
+  console.log('  ✅ 정답 상태 존재 · 판이 정답으로 셈 · 빈 판은 오답 · 회전 대칭 없음 · 학년/난이도 모두 통과');
+  for (const g of [1, 3, 5]) {
+    const p = G.gen(g, 3, false) || G.gen(g, 1, false);
+    if (p) console.log(`  ${g}학년 ${p.label} → ${p.text.replace(/\n/g, ' ')} = ${p.answer}`);
   }
 }
 
