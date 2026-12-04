@@ -1225,8 +1225,8 @@ document.addEventListener('click', (ev) => {
 });
 
 /* 한글 IME 상태에서도 단축키가 통하도록 매핑 */
-const KO = { 'ㄴ': 's', 'ㅔ': 'p', 'ㅊ': 'c', 'ㅂ': 'q', 'ㄱ': 'r', 'ㅌ': 'x', 'ㅗ': 'h', 'ㅡ': 'm', 'ㄹ': 'f',
-             'ㅁ': 'a', 'ㄷ': 'e', 'ㅍ': 'v', 'ㅠ': 'b' };
+const KO = { 'ㄴ': 's', 'ㅔ': 'p', 'ㅊ': 'c', 'ㅂ': 'q', 'ㄱ': 'r', 'ㅌ': 'x', 'ㅗ': 'h', 'ㅡ': 'm', 'ㄹ': 'f',   // i18n-ok — 키 자모 표
+             'ㅁ': 'a', 'ㄷ': 'e', 'ㅍ': 'v', 'ㅠ': 'b' };   // i18n-ok
 
 document.addEventListener('keydown', (ev) => {
   let key = ev.key;
@@ -1558,8 +1558,8 @@ window.addEventListener('pointerdown', () => { music.sync(); }, { once: true });
  * ② 3D 캔버스에 그리는 글자는 아예 폴백 폰트로 구워져 텍스처에 박힌다. */
 if (document.fonts && document.fonts.load) {
   Promise.all([
-    document.fonts.load('16px Jua', '용사 수학 디펜스'),
-    document.fonts.load('700 27px Gaegu', '0123456789 문제'),
+    document.fonts.load('16px Jua', '용사 수학 디펜스'),   // i18n-ok — 글꼴 미리 받기
+    document.fonts.load('700 27px Gaegu', '0123456789 문제'),   // i18n-ok
   ]).catch(() => {});
 }
 
@@ -1616,7 +1616,7 @@ demo.attach({
 
 /* ?demo=고수 로 열면 바로 시작. 콘솔에서는 __game.demo.start('보통') */
 if (urlParams.has('demo')) {
-  setTimeout(() => demo.start(urlParams.get('demo') || '고수'), 900);
+  setTimeout(() => demo.start(urlParams.get('demo') || '고수'), 900);   // i18n-ok — 프로필 열쇠
 }
 
 /* 디버그 훅 (자동 검증/테스트용) */

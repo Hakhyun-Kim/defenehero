@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import * as D from '../data.js';
 import { wx, wz, glowTexture } from './common.js';
 import { SHAKE_CAP } from '../app/visual-safety.js';
+import { FEAST_CHEERS } from '../story.js';
 
 export const fxMethods = {
   /* ---------- 파티클 ---------- */
@@ -363,7 +364,7 @@ export const fxMethods = {
     this.party = {
       t: 0, dur: 5.2, x, z, star: starId,
       confT: 0, cheerT: 0.35, ringT: 1.1,
-      lines: lines || { star: ['만세!'], crowd: ['와아아!'] },
+      lines: lines || FEAST_CHEERS,
       said: 0,
     };
   },

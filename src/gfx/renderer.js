@@ -11,6 +11,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import * as D from '../data.js';
 import { CHAMP_CHAT, FEAST_CHEERS } from '../story.js';
+import { tr } from '../i18n.js';
 import { S, wx, wz, emojiTexture, blobTexture } from './common.js';
 import { makeHumanHero, makeChampion } from './units3d.js';
 import { worldMethods } from './world.js';
@@ -784,7 +785,7 @@ export class Renderer3D {
           /* 방패 장벽: 바닥에 퍼지는 충격파 + 정지 표시 */
           this._blockWave(x3, z3, ev.range * S);
           this.burst(x3, 0.5, z3, 0x9fd0ff, 16, 3.2, { grav: 1.5, ttl: 0.4 });
-          this.showNumber(x3, 2.4, z3, '🛡️ 멈춰!', '#9fd0ff', 1.1);
+          this.showNumber(x3, 2.4, z3, tr('🛡️ 멈춰!', '🛡️ Halt!'), '#9fd0ff', 1.1);
           this.addShake(0.2);
           break;
         }
@@ -798,7 +799,7 @@ export class Renderer3D {
           this.showNumber(x3, 2.2, z3, `+${ev.gold}💰`, '#ffd93d', ev.boss ? 1.3 : (ev.midBoss ? 1.1 : 0.9));
           /* 배율이 "올라가는 순간"에만 알린다 — 처치마다 띄우면 글자가 겹쳐 쌓인다 */
           if (ev.combo === D.COMBO.x2At || ev.combo === D.COMBO.x3At) {
-            this.showNumber(x3, 3.0, z3, `골드 ${ev.mul}배!`, '#ff8a3d', 1.25);
+            this.showNumber(x3, 3.0, z3, tr(`골드 ${ev.mul}배!`, `Gold ×${ev.mul}!`), '#ff8a3d', 1.25);
           }
           this.addShake(ev.boss ? 0.6 : (ev.midBoss ? 0.3 : 0.07));
           break;
@@ -875,7 +876,7 @@ export class Renderer3D {
         case 'bossEnrage':
           this.burst(x3, 1.2, z3, 0xff2200, 36, 5.5, { grav: 2 });
           this.burst(x3, 0.8, z3, 0xffcc00, 18, 3.2);
-          this.showNumber(x3, 3.0, z3, '분노!!', '#ff3322', 1.4);
+          this.showNumber(x3, 3.0, z3, tr('분노!!', 'Enraged!!'), '#ff3322', 1.4);
           this.addShake(0.55);
           break;
         case 'waveEnd':
@@ -905,7 +906,7 @@ export class Renderer3D {
           break;
         case 'champKo':
           this.burst(x3, 0.8, z3, 0xaab4d4, 22, 3.6);
-          this.showBubble(ev.x, ev.y - 6, '으윽… 별이 빙글빙글…', 2.6);
+          this.showBubble(ev.x, ev.y - 6, tr('으윽… 별이 빙글빙글…', 'Ugh… seeing stars…'), 2.6);
           this.addShake(0.3);
           break;
         case 'champLevel': {
@@ -922,7 +923,7 @@ export class Renderer3D {
           this._starfall(x3, z3);
           break;
         case 'starAuto':
-          if (this.champView) this.showBubble(this.champView.pos.x, this.champView.pos.y, '별똥별은 아껴 두면 녹슬어요!', 2.2);
+          if (this.champView) this.showBubble(this.champView.pos.x, this.champView.pos.y, tr('별똥별은 아껴 두면 녹슬어요!', 'Shooting Stars rust if you save them!'), 2.2);
           break;
         case 'ultCast': {
           const hits = ev.hits || [];

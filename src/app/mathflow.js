@@ -13,6 +13,7 @@ import * as D from '../data.js';
 import * as E from '../engine.js';
 import * as MathGen from '../math.js';
 import { SFX } from '../sfx.js';
+import { tr } from '../i18n.js';
 
 /* ---------- 난이도 뽑기 ----------
  * ★ 관문의 난이도는 조합 등급을 한가운데 두고 위아래로 한 칸씩 흔들린다.
@@ -29,7 +30,7 @@ import { SFX } from '../sfx.js';
  *   변덕은 남기고 연출만 걷어낸 셈이다. */
 
 /* 환급 배수에 붙는 이름 — 슬롯 번호가 아니라 **배수 자체**를 설명한다. */
-const mulName = (mul) => (mul > 1 ? '센 문제' : '순한 문제');
+const mulName = (mul) => (mul > 1 ? tr('센 문제', 'Tough') : tr('순한 문제', 'Gentle'));
 
 const CLOSE_MS = 1500;      // 닫기 — 결과(환급·별조각·공격력)를 읽을 만큼은 보여 준다
 const RETRY_MS = 2600;      // 실패로 관문이 끝났을 때 — 정답을 읽을 시간
@@ -64,7 +65,7 @@ export function createMathFlow(ctx) {
     const pre = comboInfo(pending);
     /* 골드가 모자란 조합은 문제를 내지 않는다 — 풀고 나서 실패하면 노력이 통째로 날아간다 */
     if (mode === 'combine' && pre && state.gold < pre.cost) {
-      ui.toast(`조합에 💰${pre.cost}이 필요해요 (지금 💰${state.gold}) — 몬스터를 잡아 모아 보세요 ⚔️`, 'bad');
+      ui.toast(tr(`조합에 💰${pre.cost}이 필요해요 (지금 💰${state.gold}) — 몬스터를 잡아 모아 보세요 ⚔️`, `Combining needs 💰${pre.cost} (you have 💰${state.gold}) — defeat monsters to earn it ⚔️`), 'bad');
       return;
     }
     modal.mode = mode;
@@ -86,14 +87,15 @@ export function createMathFlow(ctx) {
     modal.minLeft = 1;                     // 단계별 남은 시간 비율의 최솟값
     modal.fails = 0;                        // 이 관문에서 틀린 횟수 (재도전 값이 여기에 비례한다)
     modal.retrySpent = 0;                   // 재도전에 쓴 골드 — 끝내 맞히면 절반 돌아온다
-    let title = '✏️ 지혜의 시험!';
+    let title = tr('✏️ 지혜의 시험!', '✏️ Test of Wisdom!');
     if (mode === 'combine' && pending) {
       if (pending.kind === 'rankup') {
         const C = D.CLASSES[pending.cls];
-        title = `⚗️ 조합 시험! (${C.name} ${D.TIERS[pending.tier].name}×2)`;
+        title = tr(`⚗️ 조합 시험! (${C.name} ${D.TIERS[pending.tier].name}×2)`, `⚗️ Combine test! (${C.name} ${D.TIERS[pending.tier].name}×2)`);
       } else {
         const R = D.CLASSES[pending.result];
-        title = `${R.mythic ? '🌌 신화의 시험!' : '⚗️ 조합 시험!'} (${R.emoji} ${R.name} 만들기)`;
+        title = tr(`${R.mythic ? '🌌 신화의 시험!' : '⚗️ 조합 시험!'} (${R.emoji} ${R.name} 만들기)`,
+          `${R.mythic ? '🌌 Mythic test!' : '⚗️ Combine test!'} (making ${R.emoji} ${R.name})`);
       }
     }
     ui.showMath(title, modal.base);
@@ -116,11 +118,11 @@ export function createMathFlow(ctx) {
     SFX.challenge(lv);
     /* 난이도가 저절로 움직였으면 반드시 말해 준다 — 말없이 조용히 조이면
      * "왜 갑자기 어려워졌지?"가 되고, 아이는 자기가 못한다고 생각한다. */
-    if (modal.adapt > 0) ui.toast('🔥 요즘 척척 맞히고 있어요 — 문제가 한 칸 올라갔어요!', 'good');
-    else if (modal.adapt < 0) ui.toast('🌱 잠깐 숨 고르기 — 문제가 한 칸 쉬워졌어요');
+    if (modal.adapt > 0) ui.toast(tr('🔥 요즘 척척 맞히고 있어요 — 문제가 한 칸 올라갔어요!', '🔥 You\'re on a roll — problems just went up a step!'), 'good');
+    else if (modal.adapt < 0) ui.toast(tr('🌱 잠깐 숨 고르기 — 문제가 한 칸 쉬워졌어요', '🌱 Take a breather — problems just got a step easier'));
     if (modal.card.shards) {
       SFX.shard();
-      ui.toast(`🔴 센 문제가 나왔어요! 한 번에 맞히면 ✨별조각 +${modal.card.shards}`, 'good');
+      ui.toast(tr(`🔴 센 문제가 나왔어요! 한 번에 맞히면 ✨별조각 +${modal.card.shards}`, `🔴 A tough one! Get it first try for ✨ +${modal.card.shards} star shards`), 'good');
     }
     newProblem(true);
   }
@@ -147,8 +149,8 @@ export function createMathFlow(ctx) {
     const bonus = [];
     /* 배수가 1이 아니면 항상 적는다 — 깎일 때(순한 문제 ×0.5)도 왜 적은지 말해 줘야 한다 */
     if (Math.abs(mul - 1) > 0.01) bonus.push(`🎯${mulName(mul)} ×${mul.toFixed(2)}`);
-    if (streak >= 1) bonus.push(`🔥${streak + 1}연승 ×${D.streakMul(streak + 1).toFixed(2)}`);
-    const shard = modal.card && modal.card.shards ? ` ✨별조각 +${modal.card.shards}` : '';
+    if (streak >= 1) bonus.push(tr(`🔥${streak + 1}연승 ×${D.streakMul(streak + 1).toFixed(2)}`, `🔥${streak + 1} in a row ×${D.streakMul(streak + 1).toFixed(2)}`));
+    const shard = modal.card && modal.card.shards ? tr(` ✨별조각 +${modal.card.shards}`, ` ✨ +${modal.card.shards} star shards`) : '';
     ui.setProblem({
       grade: modal.grade, lv: modal.lv, text: prob.text, label: prob.label,
       time: modal.timeMax, streak, pop,
@@ -163,8 +165,8 @@ export function createMathFlow(ctx) {
       hintPrice: D.hintCost(modal.lv),
       canGiveUp: modal.mode === 'combine' && !!modal.pending,
       reward: refund
-        ? `⏱ 빨리 한 번에 맞힐수록 환급이 커져요! (기본 💰${refund}${bonus.length ? ' · ' + bonus.join(' ') : ''})${shard}`
-        : '맞히면 조합 성공!',
+        ? tr(`⏱ 빨리 한 번에 맞힐수록 환급이 커져요! (기본 💰${refund}${bonus.length ? ' · ' + bonus.join(' ') : ''})${shard}`, `⏱ Faster first-try answers refund more! (base 💰${refund}${bonus.length ? ' · ' + bonus.join(' ') : ''})${shard}`)
+        : tr('맞히면 조합 성공!', 'Get it right to combine!'),
     });
   }
 
@@ -192,7 +194,7 @@ export function createMathFlow(ctx) {
     E.lockCombo(ctx.getState(), E.comboKey(p));
     streak = 0;
     modal.pending = null;                  // 여기서 비워야 재도전 경로로 새 문제가 나가지 않는다
-    ui.toast(`🔒 ${why} — 이 조합은 이번 웨이브엔 못 해요 (웨이브를 치르면 다시 열려요)`, 'bad');
+    ui.toast(tr(`🔒 ${why} — 이 조합은 이번 웨이브엔 못 해요 (웨이브를 치르면 다시 열려요)`, `🔒 ${why} — this combine is closed for this wave (it reopens after a wave)`), 'bad');
     return true;
   }
 
@@ -200,7 +202,7 @@ export function createMathFlow(ctx) {
   function giveUpMath() {
     if (modal.mode === 'combine' && modal.pending) {
       SFX.wrong();
-      lockPending('문제를 포기했어요');
+      lockPending(tr('문제를 포기했어요', 'You gave up on the problem'));
     }
     closeMathAll();
     ctx.refreshAll();
@@ -218,10 +220,10 @@ export function createMathFlow(ctx) {
     if (modal.mode === 'combine' && modal.pending) {
       if (!plan || !plan.afford) {
         const why = plan
-          ? `재도전에 💰${plan.price}이 필요한데 조합 골드(💰${modal.info.cost})까지는 모자라요`
-          : '더 도전할 수 없어요';
+          ? tr(`재도전에 💰${plan.price}이 필요한데 조합 골드(💰${modal.info.cost})까지는 모자라요`, `A retry costs 💰${plan.price}, which would cut into the combine gold (💰${modal.info.cost})`)
+          : tr('더 도전할 수 없어요', 'No more tries');
         lockPending(why);
-        ui.mathFeedback(false, `${msg} 여기까지! 이 조합은 이번 웨이브엔 못 해요.`, null);
+        ui.mathFeedback(false, tr(`${msg} 여기까지! 이 조합은 이번 웨이브엔 못 해요.`, `${msg} That's it for now! This combine is closed for this wave.`), null);
         autoNext(RETRY_MS);                // 결과를 읽을 시간을 준 뒤 알아서 닫힌다
         ctx.refreshAll();
         return;
@@ -229,12 +231,12 @@ export function createMathFlow(ctx) {
       /* 답을 넣은 Enter가 그대로 흘러 재도전까지 사 버리지 않게 잠깐 잠가 둔다.
        * 골드가 나가는 버튼은 "손이 미끄러져서" 눌리면 안 된다. */
       modal.retryArmAt = performance.now() + RETRY_ARM_MS;
-      ui.mathFeedback(false, `${msg} 다시 풀어 볼까요? (💰${plan.price})`,
-        `🔁 다시 도전 (💰${plan.price} · Enter)`);
+      ui.mathFeedback(false, tr(`${msg} 다시 풀어 볼까요? (💰${plan.price})`, `${msg} Try again? (💰${plan.price})`),
+        tr(`🔁 다시 도전 (💰${plan.price} · Enter)`, `🔁 Try again (💰${plan.price} · Enter)`));
       ctx.refreshAll();
       return;
     }
-    ui.mathFeedback(false, msg, '🔁 다시 도전 (Enter)');
+    ui.mathFeedback(false, msg, tr('🔁 다시 도전 (Enter)', '🔁 Try again (Enter)'));
     ctx.refreshAll();
   }
 
@@ -248,7 +250,7 @@ export function createMathFlow(ctx) {
     if (ctx.onMathDone) ctx.onMathDone(modal.grade, modal.prob.label, false, false);
     SFX.timeOut();
     ui.flashHit();
-    afterMiss(`⏰ 시간 초과! 정답은 ${modal.prob.answer} 이에요.`);
+    afterMiss(tr(`⏰ 시간 초과! 정답은 ${modal.prob.answer} 이에요.`, `⏰ Time's up! The answer is ${modal.prob.answer}.`));
   }
 
   function submitMath(value) {
@@ -279,7 +281,7 @@ export function createMathFlow(ctx) {
           ? E.combineRankUp(state, p.cls, Number(p.tier))
           : E.combineRecipe(state, p.result);
         if (!r.ok && r.reason === 'gold') {
-          afterCorrect(`정답! 그런데 조합 골드가 부족해요 (💰${r.cost} 필요)`);
+          afterCorrect(tr(`정답! 그런데 조합 골드가 부족해요 (💰${r.cost} 필요)`, `Correct! But there isn't enough gold to combine (need 💰${r.cost})`));
           ctx.refreshAll();
           return;
         }
@@ -287,14 +289,14 @@ export function createMathFlow(ctx) {
           SFX.combine();
           if (ctx.onHeroBorn) ctx.onHeroBorn(r.hero);
           const C = D.CLASSES[r.hero.cls];
-          let msg = `🎉 정답! ${D.TIERS[r.hero.tier].name} ${C.name} ${C.emoji} 탄생! (💰-${r.cost})`;
+          let msg = tr(`🎉 정답! ${D.TIERS[r.hero.tier].name} ${C.name} ${C.emoji} 탄생! (💰-${r.cost})`, `🎉 Correct! A ${D.TIERS[r.hero.tier].name} ${C.name} ${C.emoji} is born! (💰-${r.cost})`);
           if (r.lucky) {
-            msg = `🍀 럭키!! 두 등급 점프! ${D.TIERS[r.hero.tier].name} ${C.name} ${C.emoji} 탄생! (💰-${r.cost})`;
+            msg = tr(`🍀 럭키!! 두 등급 점프! ${D.TIERS[r.hero.tier].name} ${C.name} ${C.emoji} 탄생! (💰-${r.cost})`, `🍀 Lucky!! Two-rank jump! A ${D.TIERS[r.hero.tier].name} ${C.name} ${C.emoji} is born! (💰-${r.cost})`);
             renderer.celebrate(0x7fd45e, true);
             SFX.summon(3);
           }
           if (p.kind === 'recipe') {
-            ui.toast(`📖 도감 해금! ✨ [${C.name}] ${C.desc}`, 'good');
+            ui.toast(tr(`📖 도감 해금! ✨ [${C.name}] ${C.desc}`, `📖 New codex entry! ✨ [${C.name}] ${C.desc}`), 'good');
             renderer.celebrate(0xd8b4ff, true);
           }
           if (firstTry) {
@@ -304,7 +306,7 @@ export function createMathFlow(ctx) {
             const power = D.speedPower(modal.minLeft);
             if (power > 0) {
               E.empowerHero(r.hero, power);
-              msg += ` ⚡빠른 풀이! 공격력 +${Math.round(power * 100)}%`;
+              msg += tr(` ⚡빠른 풀이! 공격력 +${Math.round(power * 100)}%`, ` ⚡Quick solve! Attack +${Math.round(power * 100)}%`);
               renderer.celebrate(0xffe066, false);
             }
             /* 정확 + 속도 + 연승 + 나온 난이도 = 환급. 시계를 보며 푸는 이유가 여기서 생긴다 */
@@ -312,10 +314,10 @@ export function createMathFlow(ctx) {
             const sm = D.streakMul(streak);
             const cm = modal.card ? modal.card.mul : 1;
             const back = E.refundFirstTry(state, r.cost, modal.grade, speed * sm * cm);
-            const tags = [`⚡속도 +${Math.round((speed - 1) * 100)}%`];
+            const tags = [tr(`⚡속도 +${Math.round((speed - 1) * 100)}%`, `⚡speed +${Math.round((speed - 1) * 100)}%`)];
             if (Math.abs(cm - 1) > 0.01) tags.push(`🎯${mulName(cm)} ×${cm.toFixed(2)}`);
-            if (sm > 1) tags.push(`🔥${streak}연승 ×${sm.toFixed(2)}`);
-            msg += ` ✅ 한 번에 정답! 💰+${back} 환급 (${tags.join(' · ')})`;
+            if (sm > 1) tags.push(tr(`🔥${streak}연승 ×${sm.toFixed(2)}`, `🔥${streak} in a row ×${sm.toFixed(2)}`));
+            msg += tr(` ✅ 한 번에 정답! 💰+${back} 환급 (${tags.join(' · ')})`, ` ✅ First try! 💰+${back} refund (${tags.join(' · ')})`);
             /* 센 문제가 나왔는데 한 번에 통과했을 때만 별조각 — 흔해지면 의미가 없다.
              * 판이 끝날 때까지 기다리지 않고 바로 준다: 지금 이 순간의 보상이라야 다음에도 반갑다. */
             const sh = modal.card ? modal.card.shards : 0;
@@ -323,7 +325,7 @@ export function createMathFlow(ctx) {
               store.shards = store.shards + sh;
               state.mathShards = (state.mathShards || 0) + sh;
               SFX.shard();
-              msg += ` ✨별조각 +${sh}!`;
+              msg += tr(` ✨별조각 +${sh}!`, ` ✨ +${sh} star shards!`);
             }
           } else {
             /* ★ 늦게 맞혔어도 0은 아니다 (mathgate.js 참고).
@@ -336,21 +338,21 @@ export function createMathFlow(ctx) {
             const power = D.speedPower(modal.minLeft) * D.PERSIST_POWER;
             if (power > 0.005) {
               E.empowerHero(r.hero, power);
-              msg += ` 공격력 +${Math.round(power * 100)}%`;
+              msg += tr(` 공격력 +${Math.round(power * 100)}%`, ` Attack +${Math.round(power * 100)}%`);
             }
-            msg += ` 💪 포기하지 않았어요! 💰+${back} 환급`;
-            if (give) msg += ` · 🔁재도전 💰+${give} 반환`;
+            msg += tr(` 💪 포기하지 않았어요! 💰+${back} 환급`, ` 💪 You didn't give up! 💰+${back} refund`);
+            if (give) msg += tr(` · 🔁재도전 💰+${give} 반환`, ` · 🔁retry 💰+${give} returned`);
             SFX.streak(2);
-            ui.toast('💪 끝까지 풀었어요! 포기했으면 하나도 못 받았을 거예요', 'good');
+            ui.toast(tr('💪 끝까지 풀었어요! 포기했으면 하나도 못 받았을 거예요', '💪 You solved it in the end! Giving up would have earned nothing'), 'good');
           }
-          if (r.hero.tier >= 4) ui.toast(`🌌 신화 등급 [${C.name}] 탄생!! 최강의 용사예요!`, 'good');
+          if (r.hero.tier >= 4) ui.toast(tr(`🌌 신화 등급 [${C.name}] 탄생!! 최강의 용사예요!`, `🌌 A Mythic [${C.name}] is born!! The strongest hero!`), 'good');
           /* 영웅(2) 이상 탄생은 확실한 연출로 */
           if (r.hero.tier >= 2) {
             renderer.combineFlourish(r.pad, r.hero.tier);
             ui.flashCombine(r.hero.tier);
           }
           if (r.pad >= 0) {
-            msg += ' 🎯 그 자리에 바로 배치!';
+            msg += tr(' 🎯 그 자리에 바로 배치!', ' 🎯 Placed right there!');
             renderer.burst((D.PADS[r.pad].x - D.FIELD_W / 2) / 36, 0.5, (D.PADS[r.pad].y - D.FIELD_H / 2) / 36, 0x7fff9e, 12, 2.4);
           }
           modal.pending = null;
@@ -365,16 +367,16 @@ export function createMathFlow(ctx) {
              * 남은 조합 후보를 다시 세야 "다음 문제 / 닫기"를 옳게 고른다 */
             afterCorrect(msg);
           }
-          if (r.hero.tier === 3) ui.toast(`👑 전설! [${D.LEGEND_ABILITIES[r.hero.cls].name}] ${D.LEGEND_ABILITIES[r.hero.cls].desc}`, 'good');
+          if (r.hero.tier === 3) ui.toast(tr(`👑 전설! [${D.LEGEND_ABILITIES[r.hero.cls].name}] ${D.LEGEND_ABILITIES[r.hero.cls].desc}`, `👑 Legendary! [${D.LEGEND_ABILITIES[r.hero.cls].name}] ${D.LEGEND_ABILITIES[r.hero.cls].desc}`), 'good');
         } else {
-          afterCorrect('정답! 그런데 조합 재료가 부족해요…');
+          afterCorrect(tr('정답! 그런데 조합 재료가 부족해요…', 'Correct! But the combine ingredients are missing…'));
         }
       } else {
-        afterCorrect('🎉 정답!');
+        afterCorrect(tr('🎉 정답!', '🎉 Correct!'));
       }
     } else {
       SFX.wrong();
-      afterMiss(`😢 아쉬워요! 정답은 ${modal.prob.answer} 이에요.`);
+      afterMiss(tr(`😢 아쉬워요! 정답은 ${modal.prob.answer} 이에요.`, `😢 So close! The answer is ${modal.prob.answer}.`));
       return;
     }
     ctx.refreshAll();
@@ -404,8 +406,8 @@ export function createMathFlow(ctx) {
     const next = E.bestCombo(state);
     const blocked = next ? null : E.listCombos(state).find(c => !c.affordable);
     const tail = next
-      ? ' — 조합을 더 할 수 있어요 (C)'
-      : (blocked ? ` — 골드가 모자라 여기까지! (다음 조합 💰${blocked.cost})` : '');
+      ? tr(' — 조합을 더 할 수 있어요 (C)', ' — you can combine more (C)')
+      : (blocked ? tr(` — 골드가 모자라 여기까지! (다음 조합 💰${blocked.cost})`, ` — out of gold for now! (next combine 💰${blocked.cost})`) : '');
     ui.mathFeedback(true, baseMsg + tail, null);
     const token = ++autoCloseToken;
     autoNextPending = true;                // 기다리는 중 Enter = "지금 바로 닫기"
@@ -433,8 +435,8 @@ export function createMathFlow(ctx) {
     const r = E.buyRetry(state, modal.info ? modal.info.cost : 0, modal.fails);
     if (!r.ok) {
       /* afterMiss가 미리 막지만, 그 사이 골드가 줄었을 수도 있다 (동시에 성 수리 등) */
-      lockPending(`재도전에 💰${r.cost}이 필요해요`);
-      ui.mathFeedback(false, '골드가 모자라 여기까지! 이 조합은 이번 웨이브엔 못 해요.', null);
+      lockPending(tr(`재도전에 💰${r.cost}이 필요해요`, `A retry needs 💰${r.cost}`));
+      ui.mathFeedback(false, tr('골드가 모자라 여기까지! 이 조합은 이번 웨이브엔 못 해요.', 'Out of gold for now! This combine is closed for this wave.'), null);
       autoNext(RETRY_MS);
       ctx.refreshAll();
       return;
@@ -443,7 +445,7 @@ export function createMathFlow(ctx) {
     modal.retrySpent = (modal.retrySpent || 0) + r.cost;
     /* 낸 돈이 "날아간 돈"이 아니라 "끝까지 풀면 돌아오는 보증금"임을 그 자리에서 말해 준다 —
      * 포기 버튼 앞에서 한 번 더 붙어 보게 만드는 건 이 한 줄이다 */
-    ui.toast(`🔁 재도전 (💰-${r.cost}) — 끝내 맞히면 💰${Math.round(r.cost * D.RETRY_BACK)} 돌려받아요!`, 'bad');
+    ui.toast(tr(`🔁 재도전 (💰-${r.cost}) — 끝내 맞히면 💰${Math.round(r.cost * D.RETRY_BACK)} 돌려받아요!`, `🔁 Retry (💰-${r.cost}) — solve it and get 💰${Math.round(r.cost * D.RETRY_BACK)} back!`), 'bad');
     newProblem();
     ctx.refreshAll();
   }
@@ -466,11 +468,11 @@ export function createMathFlow(ctx) {
        * 문제를 다 풀고 나서야 "골드가 부족해요"를 보는 건 제일 나쁜 결말이라 미리 막는다. */
       const need = modal.info ? modal.info.cost : 0;
       if (need && state.gold - price < need) {
-        ui.toast(`힌트(💰${price})를 사면 조합 골드가 모자라요 — 조합에 💰${need} 필요 (지금 💰${state.gold})`, 'bad');
+        ui.toast(tr(`힌트(💰${price})를 사면 조합 골드가 모자라요 — 조합에 💰${need} 필요 (지금 💰${state.gold})`, `Buying the hint (💰${price}) would leave too little to combine — need 💰${need} (have 💰${state.gold})`), 'bad');
         return;
       }
       const r = E.useHint(state, price);
-      if (!r.ok) { ui.toast(`힌트에는 💰${r.cost}이 필요해요!`, 'bad'); return; }
+      if (!r.ok) { ui.toast(tr(`힌트에는 💰${r.cost}이 필요해요!`, `The hint costs 💰${r.cost}!`), 'bad'); return; }
     }
     modal.hintStep = step + 1;
     /* 실마리(2단계)까지 봤을 때만 "한 번에 맞힘" 자격을 잃는다 —
@@ -479,9 +481,9 @@ export function createMathFlow(ctx) {
     SFX.tap();
     ui.showHint(steps.slice(0, step + 1),
       modal.hintStep < steps.length ? { free, price } : null);
-    if (free) ui.toast('💡 두 번 틀렸으니 힌트는 공짜예요 — 포기하지 말고 끝까지!', 'good');
-    else if (step === 0) ui.toast(`💡 풀이 방법을 봤어요 (💰-${price}) — 아직 환급은 살아 있어요!`);
-    else ui.toast(`💡 정답 실마리까지 봤어요 (💰-${price}) — 환급은 없어요`, 'bad');
+    if (free) ui.toast(tr('💡 두 번 틀렸으니 힌트는 공짜예요 — 포기하지 말고 끝까지!', '💡 Two misses, so hints are free — keep going!'), 'good');
+    else if (step === 0) ui.toast(tr(`💡 풀이 방법을 봤어요 (💰-${price}) — 아직 환급은 살아 있어요!`, `💡 You saw how to solve it (💰-${price}) — the refund is still on!`));
+    else ui.toast(tr(`💡 정답 실마리까지 봤어요 (💰-${price}) — 환급은 없어요`, `💡 You saw the answer clue (💰-${price}) — no refund this time`), 'bad');
     ctx.refreshAll();
   }
 

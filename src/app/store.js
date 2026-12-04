@@ -106,7 +106,7 @@ export function mathAdd(grade, label, ok, clean) {
   mathLog.total++;
   if (ok) mathLog.correct++;
   if (clean) mathLog.clean++;
-  const key = `${grade}|${label || '기타'}`;
+  const key = `${grade}|${label || '기타'}`;   // i18n-ok — 기록 열쇠 (보여 줄 땐 사전으로 바꾼다)
   const t = mathLog.types[key] || (mathLog.types[key] = { t: 0, c: 0, cl: 0 });
   t.t++;
   if (ok) t.c++;

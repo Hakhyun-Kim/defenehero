@@ -76,7 +76,10 @@ export function scanSource(src) {
 }
 
 /** 파일에서 tr() 밖에 있는 한글 문자열 — [{ line, text }] */
-export function leaksIn(file, allowLine = () => false) {
+/* GLSL 셰이더 소스(템플릿 리터럴)는 안의 주석이 한국어라도 화면에 안 나간다 */
+const isShader = (t) => /\b(uniform|varying|void main|#include|gl_FragColor|vec[234]|discard)\b/.test(t);
+
+export function leaksIn(file, allowLine = isShader) {
   const src = fs.readFileSync(file, 'utf8');
   const lines = src.split('\n');
   /* 화면에 안 나가는 한글(키보드 자모 표·글꼴 미리 받기·봇 프로필 인자)은 그 줄에 i18n-ok 를 단다 */

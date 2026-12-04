@@ -631,9 +631,6 @@ export class UI {
     /* ②③ 레시피 도감 — 특수(2세대) / 신화(3세대)
      * "재료 하나 더"라고만 쓰면 무엇이 모자란지 알 수가 없다.
      * 부족한 재료를 크게 그리고, 그 자리에서 바로 할 행동(소환/선행 조합)을 준다. */
-    const RECIPE_STATE_LABEL = {
-      ready: '', gold: '골드 부족', material: '재료 필요', cap: '등급 천장', gap: '등급 안 맞음',
-    };
     const renderRecipes = (gen) => {
       let out = '';
       for (const r of D.RECIPES.filter(x => x.gen === gen)) {

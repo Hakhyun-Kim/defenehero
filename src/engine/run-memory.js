@@ -11,6 +11,7 @@
  * (constellation-defense 의 engine/run-memory.js 를 이 게임의 사건에 맞게 옮김)
  * ===================================================== */
 import * as D from '../data.js';
+import { tr, T } from '../i18n.js';
 
 const LANES = 3;
 
@@ -68,7 +69,7 @@ export function restoreRunMemory(raw) {
   return m;
 }
 
-const LANE_NAMES = ['왼쪽', '가운데', '오른쪽'];
+const LANE_NAMES = tr(['왼쪽', '가운데', '오른쪽'], ['left', 'middle', 'right']);
 
 /* 결과 화면에 보여 줄 문장들 — 있는 기억만. 빈 판(0웨이브 함락 등)이면 빈 배열 */
 export function summarizeRun(state) {
@@ -76,18 +77,24 @@ export function summarizeRun(state) {
   const lines = [];
   if (m.lowestCastle && m.lowestCastle.pct < 100) {
     lines.push(m.lowestCastle.pct <= 0
-      ? `🏰 ${m.lowestCastle.wave}웨이브에서 성이 무너졌어요`
-      : `😰 가장 위험했던 순간: ${m.lowestCastle.wave}웨이브, 성 체력 ${m.lowestCastle.pct}%`);
+      ? tr(`🏰 ${m.lowestCastle.wave}웨이브에서 성이 무너졌어요`, `🏰 The castle fell on wave ${m.lowestCastle.wave}`)
+      : tr(`😰 가장 위험했던 순간: ${m.lowestCastle.wave}웨이브, 성 체력 ${m.lowestCastle.pct}%`,
+        `😰 Closest call: wave ${m.lowestCastle.wave}, castle at ${m.lowestCastle.pct}%`));
   }
   const busiest = m.killsByLane.indexOf(Math.max(...m.killsByLane));
   if (m.killsByLane[busiest] > 0) {
     const leaks = Math.max(...m.hitsByLane);
     const leaky = leaks > 0 ? m.hitsByLane.indexOf(leaks) : -1;
-    lines.push(`🛣️ 가장 바빴던 길: ${LANE_NAMES[busiest]} (${m.killsByLane[busiest]}마리 처치)`
-      + (leaky >= 0 ? ` · 가장 많이 뚫린 길: ${LANE_NAMES[leaky]} (${leaks}번)` : ' · 한 번도 안 뚫렸어요!'));
+    lines.push(tr(`🛣️ 가장 바빴던 길: ${LANE_NAMES[busiest]} (${m.killsByLane[busiest]}마리 처치)`,
+      `🛣️ Busiest road: ${LANE_NAMES[busiest]} (${m.killsByLane[busiest]} defeated)`)
+      + (leaky >= 0 ? tr(` · 가장 많이 뚫린 길: ${LANE_NAMES[leaky]} (${leaks}번)`, ` · most breached: ${LANE_NAMES[leaky]} (${leaks}×)`)
+        : tr(' · 한 번도 안 뚫렸어요!', ' · never breached!')));
   }
-  if (m.toughest) lines.push(`💥 가장 센 적: ${m.toughest.name} (체력 ${m.toughest.hp.toLocaleString()}, ${m.toughest.wave}웨이브)`);
-  if (m.bestCombo >= D.COMBO.x2At) lines.push(`🔥 최고 연속 처치: ${m.bestCombo}콤보`);
-  if (m.fastest) lines.push(`⚡ 가장 빨리 맞힌 문제: ${m.fastest.sec}초${m.fastest.label ? ` (${m.fastest.label})` : ''}`);
+  if (m.toughest) lines.push(tr(`💥 가장 센 적: ${m.toughest.name} (체력 ${m.toughest.hp.toLocaleString()}, ${m.toughest.wave}웨이브)`,
+    `💥 Toughest enemy: ${m.toughest.name} (HP ${m.toughest.hp.toLocaleString()}, wave ${m.toughest.wave})`));
+  if (m.bestCombo >= D.COMBO.x2At) lines.push(tr(`🔥 최고 연속 처치: ${m.bestCombo}콤보`, `🔥 Best combo: ${m.bestCombo}`));
+  /* 유형 이름은 기록 열쇠라 한국어로 저장된다 — 보여 줄 때만 사전으로 바꾼다 */
+  if (m.fastest) lines.push(tr(`⚡ 가장 빨리 맞힌 문제: ${m.fastest.sec}초${m.fastest.label ? ` (${m.fastest.label})` : ''}`,
+    `⚡ Fastest answer: ${m.fastest.sec}s${m.fastest.label ? ` (${T(m.fastest.label)})` : ''}`));
   return lines;
 }

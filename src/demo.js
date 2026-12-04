@@ -10,6 +10,9 @@
  * 데모 전용 지름길을 만들면 데모에서만 되는 버그가 생긴다.
  * ===================================================== */
 import * as Bot from './bot.js';
+import { tr } from './i18n.js';
+
+const PROFILE_EN = { 초보: 'beginner', 보통: 'average', 고수: 'expert' };   // i18n-ok
 
 /* 사람이 보기 좋은 속도. 너무 빠르면 뭘 하는지 안 보이고, 느리면 지루하다 */
 const PACE = {
@@ -21,7 +24,7 @@ const PACE = {
 
 export const demo = {
   active: false,
-  profileName: '고수',
+  profileName: '고수',   // i18n-ok — 봇 프로필 열쇠(스크립트 인자)
   t: 0,              // 다음 행동까지 남은 시간
   midT: 0,           // 전투 중 판단 주기
   api: null,
@@ -34,9 +37,9 @@ export const demo = {
   resolveProfile(name) {
     if (!name) return null;
     if (Bot.PROFILES[name]) return name;
-    const alias = { novice: '초보', beginner: '초보', easy: '초보',
-                    normal: '보통', mid: '보통',
-                    expert: '고수', pro: '고수', hard: '고수' };
+    const alias = { novice: '초보', beginner: '초보', easy: '초보',   // i18n-ok
+                    normal: '보통', mid: '보통', average: '보통',       // i18n-ok
+                    expert: '고수', pro: '고수', hard: '고수' };      // i18n-ok
     return alias[String(name).toLowerCase()] || null;
   },
 
@@ -48,7 +51,7 @@ export const demo = {
     this.t = 0.6;
     this.midT = 0;
     this.api.onStart(this.profileName, Bot.PROFILES[this.profileName]);
-    this.say(`🎬 데모 — ${this.profileName} 플레이어가 대신 플레이합니다`);
+    this.say(tr(`🎬 데모 — ${this.profileName} 플레이어가 대신 플레이합니다`, `🎬 Demo — a ${PROFILE_EN[this.profileName] || this.profileName} player is playing for you`));
     return true;
   },
 
@@ -101,7 +104,7 @@ export const demo = {
     /* ④ 게임오버 — 잠깐 보여 주고 새 판 */
     if (state.phase === 'over') {
       if (this.t <= 0) {
-        this.say(`🎬 ${state.wave}웨이브에서 성이 무너졌어요 — 다시 시작합니다`);
+        this.say(tr(`🎬 ${state.wave}웨이브에서 성이 무너졌어요 — 다시 시작합니다`, `🎬 The castle fell on wave ${state.wave} — starting over`));
         A.newGame();
         this.t = 1.0;
       } else if (this.t > PACE.restart) {
@@ -115,7 +118,7 @@ export const demo = {
       if (this.t > 0) return;
       const act = Bot.nextPrepAction(state, P, state.rng || Math.random);
       if (!act) {
-        this.say(`⚔️ ${state.wave}웨이브 시작!`);
+        this.say(tr(`⚔️ ${state.wave}웨이브 시작!`, `⚔️ Wave ${state.wave}, go!`));
         A.startWave();
         this.t = 0.8;
         return;
@@ -131,12 +134,12 @@ export const demo = {
       this.midT = 2;
       /* 별지기 마법 — 봇과 같은 판단 (bot.js) */
       if (Bot.wantsUlt(state, P)) {
-        this.say('🌌 은하수! 하늘의 별을 전부 쏟아붓습니다');
+        this.say(tr('🌌 은하수! 하늘의 별을 전부 쏟아붓습니다', '🌌 Milky Way! Pouring down every star in the sky'));
         A.ult();
         return;
       }
       if (Bot.wantsStar(state, P)) {
-        this.say('☄️ 별똥별로 지원 사격!');
+        this.say(tr('☄️ 별똥별로 지원 사격!', '☄️ Shooting Star for support!'));
         A.spell();
         return;
       }
@@ -156,29 +159,29 @@ export const demo = {
     const A = this.api;
     switch (act.type) {
       case 'summon':
-        this.say('🎲 용사를 소환합니다');
+        this.say(tr('🎲 용사를 소환합니다', '🎲 Summoning a hero'));
         A.summon();
         break;
       case 'combine': {
         const name = A.comboLabel(act.combo);
-        this.say(`⚗️ ${name} 조합 — 수학 문제를 풉니다`);
+        this.say(tr(`⚗️ ${name} 조합 — 수학 문제를 풉니다`, `⚗️ Combining ${name} — solving the math problem`));
         A.openCombine(act.action);
         break;
       }
       case 'place':
-        this.say(`📍 ${A.heroLabel(act.hero)}를 좋은 자리에 배치`);
+        this.say(tr(`📍 ${A.heroLabel(act.hero)}를 좋은 자리에 배치`, `📍 Placing ${A.heroLabel(act.hero)} in a good spot`));
         A.place(act.heroId, act.pad);
         break;
       case 'castle':
-        this.say(`🏰 성을 강화합니다 (${act.key})`);
+        this.say(tr(`🏰 성을 강화합니다 (${act.key})`, `🏰 Upgrading the castle (${act.key})`));
         A.castle(act.key);
         break;
       case 'skill':
-        this.say(`✨ 별지기의 별자리를 잇습니다 — [${act.skill.name}]`);
+        this.say(tr(`✨ 별지기의 별자리를 잇습니다 — [${act.skill.name}]`, `✨ Connecting the Starkeeper's stars — [${act.skill.name}]`));
         A.skill(act.key);
         break;
       case 'feast':
-        this.say('🎉 남는 골드로 잔치를 벌입니다 — 누가 승급할까요?');
+        this.say(tr('🎉 남는 골드로 잔치를 벌입니다 — 누가 승급할까요?', '🎉 Spending spare gold on a feast — who gets promoted?'));
         A.feast();
         break;
     }

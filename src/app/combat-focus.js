@@ -8,8 +8,9 @@
  * 벤치 용사를 어느 발판에 놓을지가 여기서 갈린다.
  * (constellation-defense 의 combat-focus 를 옮김 — DOM을 모르는 순수 함수라 Node 검사가 돌린다) */
 import * as D from '../data.js';
+import { tr } from '../i18n.js';
 
-export const LANE_NAMES = ['왼쪽', '가운데', '오른쪽'];
+export const LANE_NAMES = tr(['왼쪽', '가운데', '오른쪽'], ['Left', 'Mid', 'Right']);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 /* 단계 문턱 — 진행도(가장 앞선 적이 길의 몇 %까지 왔나)와 무게(진행 + 보스 가중의 합).
@@ -37,17 +38,17 @@ export function combatLanePressure(state) {
 
   return lanes.map((lane) => {
     let tier = 'clear';
-    let label = '조용';
+    let label = tr('조용', 'Quiet');
     if (lane.count) {
       tier = 'watch';
-      label = '오는 중';
+      label = tr('오는 중', 'Coming');
       if (lane.maxProgress >= PRESSED.progress || lane.score >= PRESSED.score || lane.midBoss) {
         tier = 'pressed';
-        label = lane.midBoss ? '중간 보스' : '위험';
+        label = lane.midBoss ? tr('중간 보스', 'Mid-boss') : tr('위험', 'Danger');
       }
       if (lane.maxProgress >= CRITICAL.progress || lane.score >= CRITICAL.score || lane.boss) {
         tier = 'critical';
-        label = lane.boss ? '보스!' : '성문 앞!';
+        label = lane.boss ? tr('보스!', 'Boss!') : tr('성문 앞!', 'At the gate!');
       }
     }
     /* 막대는 "얼마나 가까이 왔나"가 주(72%), 무게가 보조(28%). 보스가 있으면 꽉 채운다. */

@@ -48,7 +48,7 @@ export const Analytics = {
 
     // fork·미러·로컬 개발의 트래픽이 대시보드에 섞이지 않게 한다 (수집 자체를 시작하지 않는다)
     if (!isCollectingOrigin()) {
-      console.log('[Analytics] 이 실행 위치는 수집 대상이 아닙니다 — 콘솔 로깅만 합니다.');
+      console.log('[Analytics] 이 실행 위치는 수집 대상이 아닙니다 — 콘솔 로깅만 합니다.');   // i18n-ok — 개발자 콘솔
       return;
     }
 
@@ -64,12 +64,12 @@ export const Analytics = {
       if (GA_CONFIG.gameKey && GA_CONFIG.secretKey) {
         GameAnalytics.initialize(GA_CONFIG.gameKey, GA_CONFIG.secretKey);
         initialized = true;
-        console.log('[Analytics] GameAnalytics initialized successfully!');
+        console.log('[Analytics] GameAnalytics initialized successfully!');   // i18n-ok — 개발자 콘솔
       } else {
-        console.warn('[Analytics] Key 없음 — 콘솔 로깅만 합니다. src/analytics.config.js 에 키를 넣으세요.');
+        console.warn('[Analytics] Key 없음 — 콘솔 로깅만 합니다. src/analytics.config.js 에 키를 넣으세요.');   // i18n-ok — 개발자 콘솔
       }
     } catch (e) {
-      console.error('[Analytics] Failed to initialize GameAnalytics:', e);
+      console.error('[Analytics] Failed to initialize GameAnalytics:', e);   // i18n-ok — 개발자 콘솔
     }
   },
 

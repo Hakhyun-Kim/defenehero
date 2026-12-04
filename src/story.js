@@ -11,9 +11,11 @@
  * 새 문구를 넣을 때도 둘 중 하나는 지킬 것.
  *
  * 순수 데이터 + 순수 함수. 렌더러도 엔진도 모른다.
+ * 한국어(_KO)와 영어(_EN) 표를 따로 두고, 부팅 때 고른 언어 쪽을 내보낸다.
  * ===================================================== */
+import { tr } from './i18n.js';
 
-export const BEATS = {
+const BEATS_KO = {
   prologue: {
     icon: '📜', title: '왕국 최후의 방어선',
     lines: [
@@ -174,7 +176,7 @@ export function beatForWave(wave) {
 
 /* 웨이브 시작 한 줄 — 이번에 뭐가 오는지 알려 주면서 톤도 살린다.
  * 이야기 모달과 달리 매 웨이브 나오므로 짧게. */
-const WAVE_QUIPS = [
+const WAVE_QUIPS_KO = [
   '마왕군이 또 온다. 세어 보진 않았다.',
   '이번엔 좀 많아 보인다. 착각이면 좋겠다.',
   '정찰병: 「많습니다.」 그게 보고의 전부였다.',
@@ -188,14 +190,15 @@ const WAVE_QUIPS = [
 export function waveQuip(wave, rng = Math.random) {
   /* 보스가 오는 판은 따로 경고가 뜨니 잡담을 겹치지 않는다 */
   if (wave % 5 === 0) return null;
-  return WAVE_QUIPS[Math.floor(rng() * WAVE_QUIPS.length) % WAVE_QUIPS.length];
+  const Q = tr(WAVE_QUIPS_KO, WAVE_QUIPS_EN);
+  return Q[Math.floor(rng() * Q.length) % Q.length];
 }
 
 /* ---------- 별지기의 수다 ----------
  * 준비 단계에 루나가 배치된 용사 곁을 어슬렁거리며 나눈다.
  * [루나의 말, 상대의 대답] 짝 — 대답은 상대 용사 머리 위 말풍선으로 뜬다.
  * 톤 규칙은 이야기와 같다: 세는 것에 서툰 세계 + 김빠지는 마지막 한 마디. */
-export const CHAMP_CHAT = {
+const CHAMP_CHAT_KO = {
   any: [
     ['오늘 몬스터 몇 마리 왔는지 세어 봤어요?', '세다가 잊어버렸습니다.'],
     ['마왕은 왜 자꾸 쳐들어올까요?', '멈추는 법을 못 세서 그렇답니다.'],
@@ -233,7 +236,7 @@ export const CHAMP_CHAT = {
 /* 잔치에서 용사들이 주고받는 한 마디.
  * star = 승급한 당사자(첫 마디를 맡는다), crowd = 나머지가 돌아가며.
  * 짧아야 한다 — 말풍선은 한 줄이고, 0.85초마다 다음 사람이 받는다. */
-export const FEAST_CHEERS = {
+const FEAST_CHEERS_KO = {
   star: [
     '나 승급했어! 🎉',
     '한 뼘 컸다!',
@@ -254,3 +257,229 @@ export const FEAST_CHEERS = {
     '잘 먹겠습니다!',
   ],
 };
+
+/* ---------- English — 같은 열쇠, 같은 톤 ----------
+ * 직역하지 않는다: 개그는 "김빠지는 마지막 한 줄"이 살아 있으면 된다.
+ * 열쇠와 줄 구조(빈 줄 = 문단)는 한국어와 같아야 한다 — scripts/i18n-check.mjs 가 맞춰 본다. */
+const BEATS_EN = {
+  prologue: {
+    icon: '📜', title: 'The Kingdom\'s Last Line',
+    lines: [
+      'Word has come: the Demon Army is marching.',
+      'The kingdom\'s last line of defense is this one castle.',
+      'And the one who will guard it is — you. Just you.',
+      '',
+      '[ Troops: 0 · Gold: a little · Confidence: checking ]',
+    ],
+  },
+  w1: {
+    icon: '🐢', title: 'The Slowest Squad',
+    lines: [
+      'The goblins ran away.',
+      'Turns out they were the slowest squad in the whole Demon Army.',
+      '',
+      '…Sending the slowest squad first? Does the Demon King not know what order means?',
+    ],
+  },
+  w2: {
+    icon: '⚗️', title: 'The Kingdom\'s Strange Arithmetic',
+    lines: [
+      'Magic in this kingdom is a little strange.',
+      'Combine two heroes, and you get one stronger hero.',
+      '',
+      '2 − 1 = 1. Mathematically correct. Emotionally, a bit much.',
+    ],
+  },
+  w3: {
+    icon: '🧮', title: 'The Scout\'s Report',
+    lines: [
+      'The scout is back.',
+      '"The Demon King tried to count his troops and got it wrong. He keeps getting it wrong."',
+      '',
+      'So today, more are coming than planned.',
+      'Who knew not being able to count could be this scary.',
+    ],
+  },
+  w4: {
+    icon: '👹', title: 'Something Big Is Coming',
+    lines: [
+      'Something big is coming.',
+      '',
+      '"…Couldn\'t we just talk it out?"',
+      'No. A soldier once asked twelve times. It was no all twelve times.',
+      '',
+      'Right. To your posts.',
+    ],
+  },
+  w5: {
+    icon: '🏆', title: 'The First Commander\'s Last Words',
+    lines: [
+      'You defeated the Demon Army\'s First Commander.',
+      'As he fell, he cried, "This can\'t be! There were way more of us!"',
+      '',
+      '…There were a lot. They just couldn\'t count them.',
+    ],
+  },
+  w10: {
+    icon: '🌙', title: 'The Tenth Night',
+    lines: [
+      'The tenth night.',
+      'The enemy isn\'t shrinking. If anything, there are more.',
+      '',
+      'You suddenly wonder: how many does the Demon King even have?',
+      '…He probably doesn\'t know either.',
+    ],
+  },
+  w15: {
+    icon: '📖', title: 'The Ones Who Were Numbers',
+    lines: [
+      'You asked a captured goblin,',
+      '"Why do you keep coming?"',
+      '"Dunno. We were just… numbers. They said we were born to be counted."',
+      '',
+      'For the first time, winning felt strange.',
+    ],
+  },
+  w20: {
+    icon: '🕯️', title: 'The Side That Decides the End',
+    lines: [
+      'The Demon King can\'t do math.',
+      'So he never decided on an end. He doesn\'t know how many to send, or for how long.',
+      '',
+      'In the end, the side that can count is the one that ends this war.',
+      '…That\'s you.',
+    ],
+  },
+  w25: {
+    icon: '⭐', title: 'Counting on the Walls',
+    lines: [
+      'Up on the walls, the soldiers were quietly counting something.',
+      'Arrows left, time left, people left.',
+      'Nobody told them to.',
+      '',
+      'The side that learns to count is the one that decides the end.',
+    ],
+  },
+  w30: {
+    icon: '🌅', title: 'The Thirtieth Morning',
+    lines: [
+      'You held for thirty nights.',
+      'The kingdom\'s history book recorded one sentence:',
+      '"The castle did not fall, because the sums were right."',
+      '',
+      'The historian says they still don\'t know what it means.',
+    ],
+  },
+  firstLegend: {
+    icon: '👑', title: 'What It Takes to Be a Legend',
+    lines: [
+      'A Legendary hero has awakened.',
+      'Not just anyone becomes a legend.',
+      'It takes exactly two heroes\' worth of material, and one problem.',
+      '',
+      '…Now that you say it out loud, that\'s oddly specific.',
+    ],
+  },
+  firstMythic: {
+    icon: '🌌', title: 'A Typo in the History Book',
+    lines: [
+      'Mythic rank.',
+      'A word that appears exactly three times in the kingdom\'s history book.',
+      'Two of those were typos.',
+      '',
+      'This time it\'s real.',
+    ],
+  },
+  castleHurt: {
+    icon: '🧱', title: 'The Wall Officer',
+    lines: [
+      'A crack appeared in the wall.',
+      'The wall officer said, "No problem. That crack was always there."',
+      '',
+      'It was not.',
+    ],
+  },
+  champIntro: {
+    icon: '🌠', title: 'The Kingdom\'s Last Knight',
+    lines: [
+      'Someone is waving at you from the castle gate.',
+      'Starkeeper {name} — the last knight left in the kingdom.',
+      '"I\'ll guard the roads! How many monsters? …I lost count, but still."',
+      '',
+      'That\'s fine. You do the counting. {name} does the slashing.',
+      '[ Shooting Star: A · Milky Way: E · Constellation: V · tap the portrait for the closet ]',
+    ],
+  },
+};
+
+const WAVE_QUIPS_EN = [
+  'The Demon Army is coming again. Nobody counted.',
+  'Looks like a lot this time. Hopefully that\'s wrong.',
+  'Scout: "Lots." That was the whole report.',
+  'The gate is locked. At least there\'s a gate to lock.',
+  'The soldiers have started counting. A good sign.',
+  'The Demon Army still doesn\'t know how many of them there are.',
+  'Today\'s goal: one more than yesterday.',
+  'The drum sounded. The drum officer is thrilled.',
+];
+
+const CHAMP_CHAT_EN = {
+  any: [
+    ['Did you count how many monsters came today?', 'Lost count partway.'],
+    ['Why does the Demon King keep attacking?', 'They say he can\'t count to "stop".'],
+    ['Did you see the crack in the wall?', 'It was always there.'],
+    ['Today\'s goal is one more than yesterday!', 'What yesterday was is a secret.'],
+    ['These pads are really sturdy.', 'The pad officer will be delighted.'],
+    ['Aren\'t you scared?', 'Payday scares me more.'],
+    ['Counting stars always calms me down.', 'Counting monsters would help too.'],
+    ['Look at my sword, it\'s starlight!', 'Please switch it off at bedtime.'],
+  ],
+  byCls: {
+    knight:  [['Fancy a sword duel?', '…I\'m on duty.']],
+    guard:   [['Can I hide behind your shield for a sec?', 'One shield per person.']],
+    archer:  [['How many arrows are left?', 'You want me to count… one, two…']],
+    mage:    [['Can that orb tell fortunes?', 'It says monsters are coming tomorrow too.']],
+    paladin: [['How do you switch on the halo?', 'Live honestly and it turns on.']],
+    seraph:  [['Can I touch your wings, just once?', 'That tickles.']],
+  },
+  feast: [
+    'Party time~!! 🎉',
+    'You can put down your spears today!',
+    'Let\'s count how many came… no, let\'s just have fun!',
+    'Save some for me!',
+  ],
+  solo: [
+    'No soldiers at all… with this many pads.',
+    'Walked the roads three times. Still three roads.',
+    'One star, two stars… not counting monsters, though.',
+    'Patrol all clear! …No one to report to, though.',
+  ],
+};
+
+const FEAST_CHEERS_EN = {
+  star: [
+    'I got promoted! 🎉',
+    'I grew a whole inch!',
+    'This cape is brand new!',
+    'Can I have seconds?',
+    'Today\'s my day! 🎉',
+  ],
+  crowd: [
+    'Wooo! 🎉',
+    'Congrats!',
+    'One more rice cake!',
+    'Me too, me too!',
+    'Hooray!',
+    'One more round! …tomorrow!',
+    'Where\'s my share?',
+    'Dance, dance~ 💃',
+    'Is today a day off?',
+    'Thanks for the food!',
+  ],
+};
+
+export const STORY_KO = { BEATS: BEATS_KO, WAVE_QUIPS: WAVE_QUIPS_KO, CHAMP_CHAT: CHAMP_CHAT_KO, FEAST_CHEERS: FEAST_CHEERS_KO };
+export const STORY_EN = { BEATS: BEATS_EN, WAVE_QUIPS: WAVE_QUIPS_EN, CHAMP_CHAT: CHAMP_CHAT_EN, FEAST_CHEERS: FEAST_CHEERS_EN };
+export const BEATS = tr(BEATS_KO, BEATS_EN);
+export const CHAMP_CHAT = tr(CHAMP_CHAT_KO, CHAMP_CHAT_EN);
+export const FEAST_CHEERS = tr(FEAST_CHEERS_KO, FEAST_CHEERS_EN);

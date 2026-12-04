@@ -18,6 +18,7 @@
  * 세로/가로는 CSS 가 가른다 — 회전할 때마다 DOM 을 도로 옮기는 것보다,
  * 옮긴 채로 두고 화면만 미디어 쿼리로 바꾸는 쪽이 되돌릴 것이 없어 안전하다.
  * ===================================================== */
+import { tr } from '../i18n.js';
 
 /* 짧은 변 기준. 폰은 가로로 눕혀도 360~430, 태블릿도 768 — 여기까지 손안 화면으로 본다.
  * 터치 노트북(1080)·터치 모니터는 걸러진다. */
@@ -84,7 +85,7 @@ export function applyAppLayout() {
     tabbody.insertBefore(bench, tabbody.firstChild);
     const btn = doc.createElement('button');
     btn.dataset.tab = 'summon';
-    btn.textContent = '🎲 소환';
+    btn.textContent = tr('🎲 소환', '🎲 Summon');
     tabs.insertBefore(btn, tabs.firstChild);
   }
 
