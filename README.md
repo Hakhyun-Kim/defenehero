@@ -404,7 +404,7 @@ URL 옵션: `?gfx=high|lite|min` 그래픽 강제, `?rafshim` 숨김 탭/자동�
 
    src/main.js           컨트롤러 (고정 타임스텝 루프, 이벤트→사운드/이펙트 배선)
    src/analytics.js      GameAnalytics 통합 모듈 (프로그레션 · 수학 풀이 추적)
-   src/analytics.config.js          비공개 개인 키 (git-ignored)
+   src/analytics.config.js          GameAnalytics 키 (커밋됨 — 웹 SDK 특성상 공개 전제)
    src/analytics.config.example.js  오픈소스 커밋용 키 템플릿
    scripts/balance-bot.mjs        난이도 시뮬레이션 봇
    scripts/balance-baseline.json  밸런스 회귀 기준선
@@ -414,9 +414,9 @@ URL 옵션: `?gfx=high|lite|min` 그래픽 강제, `?rafshim` 숨김 탭/자동�
    유저 이탈률, 스테이지 진도, 수학 문제 유형별 정답률을 분석하여 게임 밸런스를 개선하기 위해 **GameAnalytics(AnalyticsIQ)**가 연동되어 있습니다.
 
    - **수집 지표**: 게임 시작/실패/승리 (`ProgressionEvent`), 웨이브 클리어 (`Wave_1~30`), 수학 문제 정답/오답 (`Math:Grade_X:유형:결과`)
-   - **오픈소스 보안 키 관리**:
-     - 개인 `GameKey` 및 `SecretKey`는 [`src/analytics.config.js`](src/analytics.config.js)에 보관하며, [`.gitignore`](.gitignore)에 등록되어 GitHub 커밋에서 제외됩니다.
-     - 오픈소스 커밋용 예시 템플릿인 [`src/analytics.config.example.js`](src/analytics.config.example.js)가 제공되며, 최초 `npm run build` 실행 시 `analytics.config.js`가 없을 경우 자동으로 템플릿이 복사되어 빌드 에러 없이 실행됩니다.
+   - **수집 위치**: 공식 웹판(`hakhyun-kim.github.io`)에서만 보낸다. fork·미러·로컬 개발은 콘솔 로깅만 한다.
+   - **안드로이드 앱(Play)은 수집하지 않는다** — 어린이 대상 앱이라 가족 정책을 따르고, 스토어에 "수집하는 데이터 없음"으로 신고한다.
+   - **키**: [`src/analytics.config.js`](src/analytics.config.js)에 커밋되어 있다. 웹 SDK가 브라우저에서 이 키로 서명하므로 숨길 수 없는 값이고, fork 유입은 키가 아니라 실행 위치 게이트가 막는다.
 
    밸런스 수치는 `src/balance/` 안에서만 고친다. `src/data.js`·`src/math.js`·`src/engine.js`는
    경로를 지키기 위한 재수출 지점이다 — 소비자는 배럴 하나만 import 하므로 내부 구조를

@@ -22,14 +22,23 @@ export { GA_CONFIG };
  * 커스텀 도메인을 붙이면 여기에 추가할 것. */
 const COLLECT_HOSTS = ['hakhyun-kim.github.io'];
 
-/* 안드로이드 앱은 Capacitor 가 localhost 로 띄우므로 호스트명으로는 로컬 개발과
- * 구분되지 않는다. 그렇다고 window.Capacitor 존재 여부로 가르면 안 된다 —
- * Capacitor 코어는 웹 빌드에도 shim 을 심어서 브라우저에서도 객체가 존재한다
- * (getPlatform() === 'web'). 실제로 네이티브인지를 물어야 한다. */
+/* 안드로이드 앱(Play)에서는 수집하지 않는다.
+ * 어린이 대상 앱은 Google Play 가족 정책을 따르고, 거기서는 SDK 가 모은 것도 앱의 수집으로 본다.
+ * 스토어에 "수집하는 데이터 없음"으로 신고하므로 그 말이 사실이어야 한다 (2026-12 결정 —
+ * 밸런스 데이터는 웹판에서만 모은다). 예전에는 네이티브를 수집 대상으로 열어 두었는데,
+ * PLAY_STORE.md 의 신고 내용과 어긋나 있었다.
+ * 네이티브 판별은 window.Capacitor 존재 여부로 하면 안 된다 — Capacitor 코어는 웹 빌드에도
+ * shim 을 심어서 브라우저에서도 객체가 존재한다 (getPlatform() === 'web'). 실제로 네이티브인지를 물어야 한다.
+ * 앱은 localhost 로 뜨므로 호스트 게이트만으로도 걸러지지만, 앱의 호스트명 설정이 바뀌어도
+ * 새지 않도록 네이티브를 먼저 명시적으로 막는다. */
+function isNativeApp() {
+  const cap = window.Capacitor;
+  return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+}
+
 function isCollectingOrigin() {
   if (typeof window === 'undefined') return false;
-  const cap = window.Capacitor;
-  if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return true;
+  if (isNativeApp()) return false;
   return COLLECT_HOSTS.includes(window.location.hostname);
 }
 
