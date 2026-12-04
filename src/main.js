@@ -597,7 +597,7 @@ function loadGame(data) {
   }
   gameOverToken++;                     // 예약된 게임오버 연출이 불러온 판을 덮지 않게
   state = next;
-  if (Number.isFinite(data.grade) && data.grade >= 3 && data.grade <= 6) {
+  if (Number.isFinite(data.grade) && data.grade >= 1 && data.grade <= 6) {
     grade = data.grade;
     ui.setGradeActive(grade);
   }
@@ -1377,7 +1377,7 @@ document.addEventListener('keydown', (ev) => {
     case 'f': cycleField(1); return;
     case 'r': if (selHero != null && !ui.el.recallBtn.classList.contains('hidden')) ui.el.recallBtn.click(); return;
     case 'x': if (selHero != null) ui.el.sellBtn.click(); return;
-    case '3': case '4': case '5': case '6': setGradeKey(Number(lower)); return;
+    case '1': case '2': case '3': case '4': case '5': case '6': setGradeKey(Number(lower)); return;
     case '7': ui.el.castleRows.querySelector('button[data-key="repair"]')?.click(); return;
     case '8': ui.el.castleRows.querySelector('button[data-key="fortify"]')?.click(); return;
     case '9': ui.el.castleRows.querySelector('button[data-key="tower"]')?.click(); return;

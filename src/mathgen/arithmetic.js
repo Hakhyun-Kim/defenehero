@@ -1,5 +1,5 @@
 /* =====================================================
- * 수학 문제 생성기 (3학년 ~ 6학년) × 난이도 6단계
+ * 수학 문제 생성기 (1학년 ~ 6학년) × 난이도 6단계
  * gen(grade, lv) -> { text, answer, hint, label, sec, lv, grade, type }
  *
  * 학년 = "무엇을 묻는가"(교과 범위), 난이도(lv) = "얼마나 조이는가".
@@ -32,6 +32,9 @@ const at = (over, lo, hi) => Math.round(lo + (hi - lo) * over);
 const firstDigit = (ans) => String(Math.abs(ans)).replace('.', '')[0];
 const digitHint = (ans) => {
   const s = String(Math.abs(ans));
+  /* 한 자리 정답에 "맨 앞 숫자는 7!"을 주면 그게 곧 정답이다 — 1·2학년 문제는
+   * 대부분 한 자리라서, 실마리를 사는 순간 문제가 끝나 버렸다. 크기만 알려 준다. */
+  if (/^\d$/.test(s)) return ans < 5 ? '정답은 5보다 작은 수예요!' : '정답은 5이거나 5보다 큰 수예요!';
   return s.includes('.')
     ? `정답에 소수점이 있어요. 맨 앞 숫자는 ${firstDigit(ans)}!`
     : `정답은 ${s.length}자리 수예요. 맨 앞 숫자는 ${firstDigit(ans)}!`;
@@ -100,6 +103,275 @@ const vertN = (p, terms, value) => {
  *   label : 카드에 적히는 이름
  *   make(over) : 실제 문제 생성. over 0 = 해금 직후, 1 = 한 칸 위 난이도
  * ===================================================== */
+
+/* ---------- 1학년: 9까지의 수 · 가르기와 모으기 · 받아올림 덧셈 · 100까지의 수 ----------
+ * 1학년은 아직 세로셈을 배우지 않는다 — 칸을 띄우지 않는다(손가락·연결 큐브로 세는 학년).
+ * 문장제는 그대로 쓴다: 숫자 몇 개로 끝나는 "골드 3개, 보석 4개"는 1학년도 읽는다. */
+const G1 = [
+  {
+    id: 'add9', min: 1, sec: 12, label: '한 자리 덧셈', make: (o) => {
+      const a = ri(1, at(o, 5, 7)), b = ri(1, at(o, 9, 10) - a);
+      return maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
+        `${a}에서 ${b}만큼 이어서 세어 봐요. ${digitHint(a + b)}`);
+    },
+  },
+  {
+    id: 'sub9', min: 1, sec: 12, label: '한 자리 뺄셈', make: (o) => {
+      const a = ri(3, at(o, 9, 10)), b = ri(1, a - 1);
+      return maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
+        `${a}개에서 ${b}개를 지우면 몇 개가 남을까요? ${digitHint(a - b)}`);
+    },
+  },
+  {
+    id: 'split', min: 1, sec: 14, label: '가르기와 모으기', make: (o) => {
+      const n = ri(4, at(o, 9, 10)), a = ri(1, n - 1);
+      if (Math.random() < 0.5) {
+        return {
+          text: `${n}은(는) ${a}와(과) ⬜ (으)로 가를 수 있어요.\n⬜ 에 들어갈 수는?`, answer: n - a,
+          hint: `${n}개 중에서 ${a}개를 떼어 내면 남는 만큼이에요.`,
+        };
+      }
+      return {
+        text: `${a}와(과) ⬜ 를 모으면 ${n}이(가) 돼요.\n⬜ 에 들어갈 수는?`, answer: n - a,
+        hint: `${a}에서 ${n}까지 몇 칸을 더 가야 할까요?`,
+      };
+    },
+  },
+  {
+    id: 'make10', min: 2, sec: 14, label: '10 만들기', make: (o) => {
+      const a = ri(1, 9);
+      if (o > 0.5 && Math.random() < 0.5) {
+        const c = ri(1, 8);
+        return {
+          text: `${a} + ⬜ + ${c} 에서 앞의 두 수로 10을 만들어요.\n⬜ 에 들어갈 수는?`, answer: 10 - a,
+          hint: `${a}와(과) 모아서 10이 되는 수를 찾아요.`,
+        };
+      }
+      return {
+        text: `${a} + ⬜ = 10\n⬜ 에 들어갈 수는?`, answer: 10 - a,
+        hint: `손가락 10개 중에서 ${a}개를 접으면 몇 개가 펴져 있을까요?`,
+      };
+    },
+  },
+  {
+    id: 'tens', min: 2, sec: 14, label: '묶음과 낱개', make: (o) => {
+      const t = ri(1, at(o, 5, 9)), u = ri(0, 9);
+      if (Math.random() < 0.5) {
+        return {
+          text: `10개씩 묶음 ${t}개와 낱개 ${u}개는 모두 몇 개일까요?`, answer: t * 10 + u,
+          hint: `10개씩 묶음 ${t}개는 ${t * 10}이에요. 거기에 낱개를 붙여요.`,
+        };
+      }
+      const n = t * 10 + u;
+      return {
+        text: `${n}은(는) 10개씩 묶음 ⬜ 개와 낱개 ${u}개예요.\n⬜ 에 들어갈 수는?`, answer: t,
+        hint: `두 자리 수의 앞 숫자가 10개씩 묶음의 수예요.`,
+      };
+    },
+  },
+  {
+    id: 'add3n', min: 3, sec: 18, label: '세 수의 덧셈', make: (o) => {
+      const a = ri(1, at(o, 5, 7)), b = ri(1, at(o, 5, 7)), c = ri(1, at(o, 5, 8));
+      return {
+        text: `${a} + ${b} + ${c} = ?`, answer: a + b + c,
+        hint: `앞의 두 수부터! ${a} + ${b} = ${a + b}, 거기에 ${c}를 더해요.`,
+      };
+    },
+  },
+  {
+    id: 'addCarry1', min: 3, sec: 18, label: '받아올림 있는 덧셈', make: (o) => {
+      /* (몇) + (몇) = (십몇) — 1학년 2학기 핵심. 10을 만들고 남은 걸 붙인다 */
+      let a, b;
+      do { a = ri(at(o, 5, 3), 9); b = ri(at(o, 5, 3), 9); } while (a + b <= 10);
+      return maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
+        `${a}에 ${10 - a}을(를) 더하면 10! 남은 ${b - (10 - a)}을(를) 더 붙여요.`);
+    },
+  },
+  {
+    id: 'subBorrow1', min: 4, sec: 20, label: '받아내림 있는 뺄셈', make: (o) => {
+      /* (십몇) − (몇) — 낱개끼리 못 빼는 것만 낸다 */
+      let a, b;
+      do { a = ri(11, at(o, 15, 18)); b = ri(2, 9); } while (a % 10 >= b || a - b < 1);
+      return maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
+        `${a}에서 먼저 ${a - 10}을(를) 빼서 10을 만들고, 남은 ${b - (a - 10)}을(를) 더 빼요.`);
+    },
+  },
+  {
+    id: 'add21', min: 4, sec: 20, label: '두 자리 + 한 자리', make: (o) => {
+      /* 1학년 범위는 받아올림이 없는 덧셈까지 — 낱개끼리 더해서 10이 안 넘게 */
+      const t = ri(1, at(o, 5, 8)), u = ri(0, 7), b = ri(1, 9 - u);
+      const a = t * 10 + u;
+      if (o > 0.5 && Math.random() < 0.5) {
+        const c = ri(1, 9 - t) * 10;
+        return maybeWord('add', a, c, a + c, `${a} + ${c} = ?`,
+          `10개씩 묶음끼리 더해요. 낱개 ${u}은(는) 그대로! ${digitHint(a + c)}`);
+      }
+      return maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
+        `낱개끼리 더해요: ${u} + ${b}. 10개씩 묶음 ${t}개는 그대로! ${digitHint(a + b)}`);
+    },
+  },
+  {
+    id: 'sub22n', min: 5, sec: 22, label: '두 자리 뺄셈 (받아내림 없이)', make: (o) => {
+      const t1 = ri(3, 9), u1 = ri(2, 9), t2 = ri(1, t1 - 1), u2 = ri(0, u1);
+      const a = t1 * 10 + u1, b = t2 * 10 + u2;
+      return maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
+        `10개씩 묶음끼리, 낱개끼리 따로 빼요. ${digitHint(a - b)}`);
+    },
+  },
+  {
+    id: 'missing1', min: 5, sec: 20, label: '□ 안의 수', make: (o) => {
+      const x = ri(2, 9), b = ri(2, 9);
+      if (Math.random() < 0.5) {
+        return {
+          text: `⬜ + ${b} = ${x + b}\n⬜ 에 들어갈 수는?`, answer: x,
+          hint: `${x + b}에서 ${b}을(를) 빼면 돼요.`,
+        };
+      }
+      return {
+        text: `${x + b} − ⬜ = ${x}\n⬜ 에 들어갈 수는?`, answer: b,
+        hint: `${x}에서 ${x + b}까지 몇을 더 가야 할까요?`,
+      };
+    },
+  },
+];
+
+/* ---------- 2학년: 세·네 자리 수 / 받아올림 있는 두 자리 덧셈·뺄셈 / 곱셈구구 / 길이·시간 ---------- */
+const G2 = [
+  {
+    id: 'add22c', min: 1, sec: 22, label: '두 자리 덧셈', make: (o) => {
+      /* 2학년은 받아올림이 있는 두 자리 덧셈이 핵심 — 일의 자리 합이 10을 넘게 */
+      let a, b;
+      do { a = ri(14, at(o, 58, 89)); b = ri(12, at(o, 39, 89)); } while (a % 10 + b % 10 < 10 || (o < 0.5 && a + b > 99));
+      return vert(maybeWord('add', a, b, a + b, `${a} + ${b} = ?`,
+        `일의 자리부터 더하고, 10이 넘으면 십의 자리로 1을 올려요! ${digitHint(a + b)}`), '+', a, b);
+    },
+  },
+  {
+    id: 'sub22b', min: 1, sec: 24, label: '두 자리 뺄셈', make: (o) => {
+      let a, b;
+      do { a = ri(31, at(o, 70, 98)); b = ri(12, a - 5); } while (a % 10 >= b % 10);
+      return vert(maybeWord('sub', a, b, a - b, `${a} − ${b} = ?`,
+        `일의 자리끼리 뺄 수 없으면 십의 자리에서 10을 빌려와요! ${digitHint(a - b)}`), '−', a, b);
+    },
+  },
+  {
+    id: 'place3', min: 1, sec: 16, label: '세 자리 수', make: (o) => {
+      const h = ri(1, 9), t = ri(0, 9), u = ri(0, 9);
+      if (Math.random() < 0.5) {
+        return {
+          text: `100이 ${h}개, 10이 ${t}개, 1이 ${u}개인 수는?`, answer: h * 100 + t * 10 + u,
+          hint: `백의 자리 ${h}, 십의 자리 ${t}, 일의 자리 ${u} 를 차례로 써요.`,
+        };
+      }
+      /* "숫자 9는 얼마?"를 물을 때 같은 숫자가 두 번 나오면 어느 9인지 모른다 — 셋 다 다르게 */
+      let tt, uu;
+      do { tt = ri(1, 9); uu = ri(0, 9); } while (tt === h || uu === h || uu === tt);
+      const n = h * 100 + tt * 10 + uu;
+      return {
+        text: `${n}에서 숫자 ${tt}은(는) 얼마를 나타낼까요?`, answer: tt * 10,
+        hint: `${tt}은(는) 십의 자리에 있어요. 10이 몇 개인지 생각해요.`,
+      };
+    },
+  },
+  {
+    id: 'times', min: 2, sec: 12, label: '곱셈구구', make: (o) => {
+      /* 교과서 순서: 2·5단 → 3·6단 → 4·8단 → 7·9단. 해금 직후엔 앞쪽 단만 */
+      const b = pick(o < 0.5 ? [2, 5, 3, 6] : [4, 8, 7, 9, 6]), a = ri(2, 9);
+      return maybeWord('mul', a, b, a * b, `${b} × ${a} = ?`,
+        `${b}단을 외워요: ${b}, ${b * 2}, ${b * 3}, … ${digitHint(a * b)}`);
+    },
+  },
+  {
+    id: 'times2', min: 2, sec: 16, label: '몇의 몇 배', make: (o) => {
+      const b = ri(2, at(o, 5, 9)), a = ri(2, 9);
+      return {
+        text: `${b}의 ${a}배는 얼마일까요?`, answer: a * b,
+        hint: `${b}를 ${a}번 더한 것과 같아요: ${b} × ${a}`,
+      };
+    },
+  },
+  {
+    id: 'lenM', min: 3, sec: 20, label: '길이 (m와 cm)', make: (o) => {
+      const m = ri(1, at(o, 3, 6)), cm = ri(5, 95);
+      const r = Math.random();
+      if (r < 0.4) {
+        return {
+          text: `${m}m ${cm}cm 는 몇 cm 일까요?`, answer: m * 100 + cm,
+          hint: `1m = 100cm 예요. ${m}m는 ${m * 100}cm!`,
+        };
+      }
+      if (r < 0.7 || o < 0.5) {
+        return {
+          text: `${m * 100 + cm}cm 는 ${m}m ⬜cm 예요.\n⬜ 에 들어갈 수는?`, answer: cm,
+          hint: `100cm = 1m 예요. ${m * 100}cm를 떼어 내면 남는 cm가 답이에요.`,
+        };
+      }
+      const m2 = ri(1, 3), cm2 = ri(1, 99 - cm);
+      return {
+        text: `${m}m ${cm}cm + ${m2}m ${cm2}cm 는 몇 cm 일까요?`, answer: (m + m2) * 100 + cm + cm2,
+        hint: `m는 m끼리, cm는 cm끼리 더한 뒤 cm로 바꿔요.`,
+      };
+    },
+  },
+  {
+    id: 'timeMin', min: 3, sec: 20, label: '시간 (시간과 분)', make: (o) => {
+      const h = ri(1, at(o, 2, 3)), m = ri(1, 11) * 5;
+      if (Math.random() < 0.5) {
+        return {
+          text: `${h}시간 ${m}분은 몇 분일까요?`, answer: h * 60 + m,
+          hint: `1시간 = 60분 이에요. ${h}시간은 ${h * 60}분!`,
+        };
+      }
+      return {
+        text: `${h * 60 + m}분은 ${h}시간 ⬜분이에요.\n⬜ 에 들어갈 수는?`, answer: m,
+        hint: `60분이 1시간이에요. ${h * 60}분을 떼어 내요.`,
+      };
+    },
+  },
+  {
+    id: 'triple2', min: 4, sec: 26, label: '세 수의 덧셈·뺄셈', make: (o) => {
+      const a = ri(25, at(o, 55, 78)), b = ri(12, at(o, 38, 49)), c = ri(11, Math.min(a + b - 5, at(o, 40, 60)));
+      return vertN({
+        text: `${a} + ${b} − ${c} = ?`, answer: a + b - c,
+        hint: `앞에서부터! ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`,
+      }, [{ v: a }, { v: b, op: '+' }, { v: c, op: '−' }]);
+    },
+  },
+  {
+    id: 'missingTimes', min: 4, sec: 16, label: '□ 안의 수 (곱셈구구)', make: (o) => {
+      const b = ri(2, at(o, 6, 9)), x = ri(2, 9);
+      return {
+        text: `⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, answer: x,
+        hint: `${b}단을 차례로 외우다가 ${b * x}이(가) 나오는 곳을 찾아요.`,
+      };
+    },
+  },
+  {
+    id: 'place4', min: 5, sec: 18, label: '네 자리 수', make: (o) => {
+      const th = ri(1, 9), h = ri(0, 9), t = ri(0, 9), u = ri(0, 9);
+      if (Math.random() < 0.5) {
+        return {
+          text: `1000이 ${th}개, 100이 ${h}개, 10이 ${t}개, 1이 ${u}개인 수는?`, answer: th * 1000 + h * 100 + t * 10 + u,
+          hint: `천·백·십·일의 자리에 차례로 ${th}, ${h}, ${t}, ${u} 를 써요. 0도 빼먹지 말기!`,
+        };
+      }
+      const hh = h || 4, n = th * 1000 + hh * 100 + t * 10 + u;
+      return {
+        text: `${n}에서 백의 자리 숫자가 나타내는 값은?`, answer: hh * 100,
+        hint: `앞에서 두 번째 숫자가 백의 자리예요. 100이 몇 개일까요?`,
+      };
+    },
+  },
+  {
+    id: 'timesWord', min: 5, sec: 24, label: '곱셈구구 응용', make: (o) => {
+      const b = ri(3, 9), a = ri(3, 9), c = ri(1, b - 1);
+      return {
+        text: `물약을 한 상자에 ${b}개씩 ${a}상자 담고,\n낱개로 ${c}개가 더 있어요. 물약은 모두 몇 개일까요?`, answer: a * b + c,
+        hint: `먼저 ${b} × ${a} = ${a * b}. 거기에 낱개 ${c}개를 더해요.`,
+      };
+    },
+  },
+];
 
 /* ---------- 3학년: 세 자리 덧셈·뺄셈 / 곱셈 / 나눗셈 ---------- */
 const G3 = [
@@ -189,6 +461,59 @@ const G3 = [
       return {
         text: `⬜ × ${b} = ${b * x}\n⬜ 에 들어갈 수는?`, answer: x,
         hint: `곱셈의 반대는 나눗셈! ${b * x} ÷ ${b} 를 계산해요. ${digitHint(x)}`,
+      };
+    },
+  },
+  /* --- 3학년 교과의 나머지 단원: 원 · 분수 · 소수 · 길이/시간/들이/무게 --- */
+  {
+    id: 'circleD', min: 2, sec: 14, label: '원의 지름과 반지름', make: (o) => {
+      const r = ri(2, at(o, 9, 25));
+      if (Math.random() < 0.5) {
+        return { text: `반지름이 ${r}cm 인 원의 지름은 몇 cm 일까요?`, answer: r * 2, hint: `지름은 반지름의 2배예요.` };
+      }
+      return { text: `지름이 ${r * 2}cm 인 원의 반지름은 몇 cm 일까요?`, answer: r, hint: `반지름은 지름의 반이에요. ${r * 2} ÷ 2` };
+    },
+  },
+  {
+    id: 'fracOf', min: 3, sec: 24, label: '분수만큼은 얼마', make: (o) => {
+      let n, d;
+      do { d = ri(2, at(o, 5, 8)); n = ri(1, d - 1); } while (gcd(n, d) !== 1);
+      const k = ri(2, at(o, 5, 8)), whole = d * k;
+      return {
+        text: `구슬 ${whole}개의 {${n}/${d}} 은(는) 몇 개일까요?`, answer: n * k,
+        hint: `${whole}개를 똑같이 ${d}묶음으로 나누면 한 묶음은 ${k}개. 그중 ${n}묶음이에요.`,
+      };
+    },
+  },
+  {
+    id: 'decTenth', min: 3, sec: 16, label: '소수 한 자리', make: (o) => {
+      const n = ri(11, at(o, 49, 99));
+      if (Math.random() < 0.5) {
+        return { text: `0.1이 ${n}개인 수는 얼마일까요?`, answer: r2(n / 10), hint: `0.1이 10개면 1이에요. ${n}개면 ${Math.floor(n / 10)}와(과) 0.1이 ${n % 10}개!` };
+      }
+      return { text: `${r2(n / 10)}은(는) 0.1이 몇 개인 수일까요?`, answer: n, hint: `1은 0.1이 10개예요. 소수점을 빼고 읽어 봐요.` };
+    },
+  },
+  {
+    id: 'units3', min: 4, sec: 22, label: '단위 바꾸기', make: (o) => {
+      const big = ri(1, at(o, 4, 9));
+      /* 해금 직후엔 몇백 단위(2km 300m)만, 한 칸 위에선 아무 세 자리(2km 47m)까지 */
+      const small = o < 0.5 ? ri(1, 9) * 100 : ri(10, 999);
+      const kinds = [
+        { b: 'km', s: 'm', k: 1000 }, { b: 'L', s: 'mL', k: 1000 }, { b: 'kg', s: 'g', k: 1000 },
+        { b: '분', s: '초', k: 60 },
+      ];
+      const u = pick(kinds);
+      const sm = u.k === 60 ? ri(1, 11) * 5 : small;
+      if (Math.random() < 0.5) {
+        return {
+          text: `${big}${u.b} ${sm}${u.s} 는 몇 ${u.s} 일까요?`, answer: big * u.k + sm,
+          hint: `1${u.b} = ${u.k}${u.s} 예요. ${big}${u.b}는 ${big * u.k}${u.s}!`,
+        };
+      }
+      return {
+        text: `${big * u.k + sm}${u.s} 는 ${big}${u.b} ⬜${u.s} 예요.\n⬜ 에 들어갈 수는?`, answer: sm,
+        hint: `1${u.b} = ${u.k}${u.s}. ${big * u.k}${u.s}를 떼어 내고 남는 만큼이에요.`,
       };
     },
   },
@@ -290,6 +615,46 @@ const G4 = [
         text: `${a} + ${b} − ${c} = ?`, answer: a + b - c,
         hint: `앞에서부터! ${a} + ${b} = ${a + b}, 거기서 ${c}를 빼요.`,
       }, [{ v: a }, { v: b, op: '+' }, { v: c, op: '−' }]);
+    },
+  },
+  /* --- 4학년 교과의 나머지 단원: 분수의 덧셈·뺄셈 · 각도 · 삼각형/사각형 --- */
+  {
+    id: 'fracSame', min: 2, sec: 24, label: '분모가 같은 분수 계산', make: (o) => {
+      /* 정답이 분수라 입력칸에 못 쓴다 — 분모를 고정해 두고 "분자"를 묻는다.
+       * 4학년은 아직 약분을 배우지 않으니 {6/9} 꼴의 결과도 그대로 맞다. */
+      let d, a, b;
+      const add = Math.random() < 0.5;
+      do {
+        d = ri(5, at(o, 9, 13)); a = ri(1, d - 2); b = ri(1, d - 1);
+      } while (gcd(a, d) !== 1 || gcd(b, d) !== 1 || (add ? a + b >= d : a <= b));
+      if (add) {
+        return {
+          text: `{${a}/${d}} + {${b}/${d}} = {⬜/${d}}\n⬜ 에 들어갈 수는?`, answer: a + b,
+          hint: `분모가 같으면 분모는 그대로, 분자끼리 더해요.`,
+        };
+      }
+      return {
+        text: `{${a}/${d}} − {${b}/${d}} = {⬜/${d}}\n⬜ 에 들어갈 수는?`, answer: a - b,
+        hint: `분모가 같으면 분모는 그대로, 분자끼리 빼요.`,
+      };
+    },
+  },
+  {
+    id: 'angleTri', min: 3, sec: 24, label: '삼각형의 나머지 각', make: (o) => {
+      const a = ri(3, at(o, 9, 14)) * 5, b = ri(3, Math.min(at(o, 12, 18), 34 - a / 5)) * 5;
+      return {
+        text: `삼각형의 두 각이 ${a}°, ${b}° 예요.\n나머지 한 각은 몇 도일까요?`, answer: 180 - a - b,
+        hint: `삼각형의 세 각을 모두 더하면 180° 예요. 180 − ${a} − ${b}`,
+      };
+    },
+  },
+  {
+    id: 'angleQuad', min: 4, sec: 28, label: '사각형의 나머지 각', make: (o) => {
+      const a = ri(12, 24) * 5, b = ri(12, 24) * 5, c = ri(10, Math.min(30, 68 - a / 5 - b / 5)) * 5;
+      return {
+        text: `사각형의 세 각이 ${a}°, ${b}°, ${c}° 예요.\n나머지 한 각은 몇 도일까요?`, answer: 360 - a - b - c,
+        hint: `사각형의 네 각을 모두 더하면 360° 예요.`,
+      };
     },
   },
 ];
@@ -421,6 +786,76 @@ const G5 = [
       return {
         text: `${a}, ${b}, ${c}, ⬜ 네 수의 평균이 ${m} 이에요.\n⬜ 는 얼마일까요?`, answer: x,
         hint: `네 수의 합은 ${m} × 4 = ${m * 4}. 거기서 ${a} + ${b} + ${c} = ${a + b + c} 를 빼요.`,
+      };
+    },
+  },
+  /* --- 5학년 교과의 나머지 단원: 다각형의 둘레와 넓이 · 어림 · 분수의 덧셈과 곱셈 --- */
+  {
+    id: 'rect', min: 1, sec: 22, label: '직사각형 둘레·넓이', make: (o) => {
+      const w = ri(3, at(o, 12, 25)), h = ri(2, at(o, 9, 18));
+      if (Math.random() < 0.5) {
+        return { text: `가로 ${w}cm, 세로 ${h}cm 인 직사각형의 넓이는?\n(단위 없이 숫자만)`, answer: w * h, hint: `직사각형의 넓이 = 가로 × 세로` };
+      }
+      return { text: `가로 ${w}cm, 세로 ${h}cm 인 직사각형의 둘레는?\n(단위 없이 숫자만)`, answer: 2 * (w + h), hint: `둘레 = (가로 + 세로) × 2` };
+    },
+  },
+  {
+    id: 'round', min: 2, sec: 20, label: '어림하기', make: (o) => {
+      const n = ri(1012, at(o, 4999, 9899));
+      const how = pick(['올림', '버림', '반올림']);
+      const place = pick(o < 0.5 ? [100] : [10, 100, 1000]);
+      const name = { 10: '십', 100: '백', 1000: '천' }[place];
+      const v = how === '올림' ? Math.ceil(n / place) * place
+        : how === '버림' ? Math.floor(n / place) * place : Math.round(n / place) * place;
+      return {
+        text: `${n}을(를) ${how}하여 ${name}의 자리까지 나타내면?`, answer: v,
+        hint: how === '반올림' ? `${name}의 자리 바로 아래 숫자가 5 이상이면 올리고, 4 이하면 버려요.`
+          : how === '올림' ? `${name}의 자리 아래가 0이 아니면 ${name}의 자리를 1 올려요.` : `${name}의 자리 아래를 모두 0으로 만들어요.`,
+      };
+    },
+  },
+  {
+    id: 'fracMulNat', min: 2, sec: 24, label: '분수 × 자연수', make: (o) => {
+      let n, d;
+      do { d = ri(2, at(o, 6, 9)); n = ri(1, d - 1); } while (gcd(n, d) !== 1);
+      const m = d * ri(2, at(o, 5, 9));
+      return {
+        text: `{${n}/${d}} × ${m} = ?`, answer: (n * m) / d,
+        hint: `${m}을(를) ${d}로 먼저 나누고(${m / d}), ${n}을(를) 곱해요.`,
+      };
+    },
+  },
+  {
+    id: 'triArea', min: 3, sec: 26, label: '삼각형·평행사변형 넓이', make: (o) => {
+      const b = ri(3, at(o, 12, 20)), h = ri(2, at(o, 10, 16)) * 2;
+      const r = Math.random();
+      if (r < 0.4) return { text: `밑변 ${b}cm, 높이 ${h}cm 인 삼각형의 넓이는?\n(단위 없이 숫자만)`, answer: (b * h) / 2, hint: `삼각형의 넓이 = 밑변 × 높이 ÷ 2` };
+      if (r < 0.7 || o < 0.5) return { text: `밑변 ${b}cm, 높이 ${h}cm 인 평행사변형의 넓이는?\n(단위 없이 숫자만)`, answer: b * h, hint: `평행사변형의 넓이 = 밑변 × 높이` };
+      const top = ri(2, b + 4);
+      return { text: `윗변 ${top}cm, 아랫변 ${b}cm, 높이 ${h}cm 인\n사다리꼴의 넓이는? (단위 없이 숫자만)`, answer: ((top + b) * h) / 2, hint: `사다리꼴의 넓이 = (윗변 + 아랫변) × 높이 ÷ 2` };
+    },
+  },
+  {
+    id: 'fracAddDiff', min: 4, sec: 34, label: '분모가 다른 분수 덧셈', make: (o) => {
+      /* 통분한 분모를 미리 적어 주고 분자만 묻는다 — 답을 분수로 입력할 수는 없으니까 */
+      let a, b, n1, n2, L;
+      do {
+        a = ri(2, at(o, 5, 8)); b = ri(2, at(o, 6, 9));
+        n1 = ri(1, a - 1); n2 = ri(1, b - 1); L = lcm(a, b);
+      } while (a === b || gcd(n1, a) !== 1 || gcd(n2, b) !== 1 || L === a || L === b
+        || n1 * (L / a) + n2 * (L / b) >= L || L > 40);
+      return {
+        text: `{${n1}/${a}} + {${n2}/${b}} = {⬜/${L}}\n⬜ 에 들어갈 수는?`, answer: n1 * (L / a) + n2 * (L / b),
+        hint: `두 분수를 분모 ${L}로 통분해요: 분자에 각각 ${L / a}, ${L / b}을(를) 곱해요.`,
+      };
+    },
+  },
+  {
+    id: 'cuboidEdge', min: 5, sec: 30, label: '직육면체 모서리', make: (o) => {
+      const a = ri(2, at(o, 9, 15)), b = ri(2, at(o, 9, 15)), c = ri(2, at(o, 9, 15));
+      return {
+        text: `가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인 직육면체의\n모든 모서리 길이의 합은? (숫자만)`, answer: 4 * (a + b + c),
+        hint: `직육면체는 같은 길이의 모서리가 4개씩 3쌍이에요. (${a} + ${b} + ${c}) × 4`,
       };
     },
   },
@@ -570,9 +1005,44 @@ const G6 = [
       };
     },
   },
+  /* --- 6학년 교과의 나머지 단원: 각기둥·각뿔 · 직육면체 부피와 겉넓이 · 원주 --- */
+  {
+    id: 'prism', min: 2, sec: 22, label: '각기둥·각뿔', make: (o) => {
+      const n = ri(3, at(o, 6, 8));
+      const nm = ['', '', '', '삼', '사', '오', '육', '칠', '팔'][n] + '각';
+      const isPrism = Math.random() < 0.6;
+      const what = pick(['면', '모서리', '꼭짓점']);
+      const ans = isPrism ? { 면: n + 2, 모서리: 3 * n, 꼭짓점: 2 * n }[what] : { 면: n + 1, 모서리: 2 * n, 꼭짓점: n + 1 }[what];
+      const hint = isPrism
+        ? { 면: '밑면 2개 + 옆면(밑면의 변 수만큼)', 모서리: '밑면의 변 수 × 3', 꼭짓점: '밑면의 꼭짓점 수 × 2' }[what]
+        : { 면: '밑면 1개 + 옆면(밑면의 변 수만큼)', 모서리: '밑면의 변 수 × 2', 꼭짓점: '밑면의 꼭짓점 수 + 꼭대기 1개' }[what];
+      return { text: `${nm}${isPrism ? '기둥' : '뿔'}의 ${what}은(는) 몇 개일까요?`, answer: ans, hint };
+    },
+  },
+  {
+    id: 'volume', min: 3, sec: 32, label: '직육면체 부피·겉넓이', make: (o) => {
+      const a = ri(2, at(o, 8, 12)), b = ri(2, at(o, 8, 12)), c = ri(2, at(o, 7, 10));
+      if (o < 0.5 || Math.random() < 0.5) {
+        return { text: `가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인\n직육면체의 부피는? (숫자만, cm³)`, answer: a * b * c, hint: `부피 = 가로 × 세로 × 높이` };
+      }
+      return {
+        text: `가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm 인\n직육면체의 겉넓이는? (숫자만, cm²)`, answer: 2 * (a * b + b * c + c * a),
+        hint: `서로 마주 보는 면이 같아요. (${a}×${b} + ${b}×${c} + ${c}×${a}) × 2`,
+      };
+    },
+  },
+  {
+    id: 'circum', min: 3, sec: 28, label: '원주', make: (o) => {
+      const d = ri(2, at(o, 10, 20));
+      if (Math.random() < 0.5) {
+        return { text: `지름이 ${d}cm 인 원의 원주는?\n(원주율 3.14, 숫자만)`, answer: r2(d * 3.14), hint: `원주 = 지름 × 3.14` };
+      }
+      return { text: `반지름이 ${d}cm 인 원의 원주는?\n(원주율 3.14, 숫자만)`, answer: r2(d * 2 * 3.14), hint: `원주 = 반지름 × 2 × 3.14` };
+    },
+  },
 ];
 
-const GENS = { 3: G3, 4: G4, 5: G5, 6: G6 };
+const GENS = { 1: G1, 2: G2, 3: G3, 4: G4, 5: G5, 6: G6 };
 
 export const MAX_LV = 6;          // 6 = 도전 카드 전용 (유형은 5단계와 같고 수가 가장 크다)
 

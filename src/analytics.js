@@ -151,7 +151,7 @@ export const Analytics = {
 
   /**
    * 수학 문제 결과 추적
-   * @param {number} grade 학년 (3~6)
+   * @param {number} grade 학년 (1~6)
    * @param {string} label 문제 유형 라벨 (예: "덧셈", "두 자릿수 곱셈")
    * @param {boolean} ok 정답 여부
    * @param {boolean} clean 한 번에 맞혔는지 여부

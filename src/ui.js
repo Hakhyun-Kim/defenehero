@@ -1367,7 +1367,8 @@ export class UI {
    * (문자열을 그대로 넣지 않고 DOM으로 조립한다 — innerHTML을 쓸 이유가 없다) */
   _writeMath(el, text) {
     el.textContent = '';
-    const re = /\{(-?\d+)\/(\d+)\}/g;
+    /* 분자 자리에 ⬜ 가 올 수 있다 — 정답이 분수인 문제는 분모를 고정하고 분자만 묻는다 */
+    const re = /\{(-?\d+|⬜)\/(\d+)\}/g;
     let last = 0, m;
     while ((m = re.exec(text)) !== null) {
       if (m.index > last) el.append(text.slice(last, m.index));

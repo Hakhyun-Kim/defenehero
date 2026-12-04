@@ -37,13 +37,13 @@ function evalText(text) {
 
 const MAXLV = 6;
 const problems = [];
-for (const grade of [3, 4, 5, 6]) {
+for (const grade of [1, 2, 3, 4, 5, 6]) {
   for (let lv = 1; lv <= MAXLV; lv++) {
     for (let i = 0; i < N / MAXLV; i++) problems.push({ grade, lv, ...M.gen(grade, lv) });
   }
 }
 
-const fails = { 계산불일치: [], 약분가능: [], 한줄분수: [], 무한소수: [], 난이도미달: [], 정보누락: [], 세로셈불일치: [] };
+const fails = { 계산불일치: [], 약분가능: [], 한줄분수: [], 무한소수: [], 난이도미달: [], 정보누락: [], 세로셈불일치: [], 음수정답: [], 저학년한도: [] };
 let checked = 0;
 
 for (const p of problems) {
@@ -97,6 +97,17 @@ for (const p of problems) {
       fails.세로셈불일치.push(`${p.grade}학년 [${p.type}]: 칸에 쓸 수 없는 수 ${bad}`);
     } else if (Math.abs(got - want) > 1e-9) {
       fails.세로셈불일치.push(`${p.grade}학년 [${p.type}]: 칸은 ${shown} = ${got} 인데 ${v.value != null ? '적어 둔 값' : '정답'}은 ${want}`);
+    }
+  }
+  /* ⑧ 초등 산술에는 음수가 없다 — 차를 구하다 거꾸로 빼면 바로 여기서 걸린다 */
+  if (p.answer < 0) fails.음수정답.push(`${p.grade}학년 [${p.type}]: answer=${p.answer} "${p.text.split('\n')[0]}"`);
+  /* ⑨ 1·2학년은 수의 범위가 교과서로 정해져 있다 (1학년 100까지, 2학년 네 자리 수까지).
+   *    문제에 나온 수도, 정답도 그 안이어야 한다 — 1학년에게 세 자리를 내밀면 못 읽는다. */
+  {
+    const cap = { 1: 100, 2: 9999 }[p.grade];
+    const nums = (p.text.match(/\d+(\.\d+)?/g) || []).map(Number);
+    if (cap && (p.answer > cap || nums.some(n => n > cap) || !Number.isInteger(p.answer))) {
+      fails.저학년한도.push(`${p.grade}학년 [${p.type}]: "${p.text.split('\n')[0]}" = ${p.answer}`);
     }
   }
   /* ① 식을 실제로 풀어 본다 */
