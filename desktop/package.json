@@ -1,0 +1,21 @@
+{
+  "name": "defenehero-desktop",
+  "productName": "Hero Math Defense",
+  "version": "2.1.0",
+  "description": "용사 수학 디펜스 — PC(Steam 등)용 데스크톱 판",
+  "private": true,
+  "main": "main.cjs",
+  "author": "Hakhyun Kim",
+  "scripts": {
+    "web": "npm --prefix .. run build && node copy-web.cjs",
+    "start": "npm run web && electron-forge start",
+    "smoke": "npm run web && electron . --desktop-smoke",
+    "package": "npm run web && electron-forge package",
+    "make": "npm run web && electron-forge make"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "7.11.2",
+    "@electron-forge/maker-zip": "7.11.2",
+    "electron": "45.6.1"
+  }
+}

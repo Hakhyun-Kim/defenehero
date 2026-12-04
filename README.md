@@ -4,6 +4,7 @@
 |---|---|
 | 🎮 **직접 플레이** | **https://hakhyun-kim.github.io/defenehero/** |
 | 🎬 **데모 보기 (설치·조작 없이 바로)** | **https://hakhyun-kim.github.io/defenehero/?demo=expert** |
+| 📦 **배포 (itch.io · Steam · Google Play)** | [PUBLISHING.md](PUBLISHING.md) |
 
 데모 링크를 열면 **AI가 알아서 플레이하는 것을 구경**할 수 있습니다. 게임 안에서는
 🎬 데모 버튼이나 **D 키**로 언제든 켜고 끌 수 있어요.

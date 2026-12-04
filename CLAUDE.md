@@ -155,5 +155,6 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 
 - `README.md` — 플레이어/방문자용 게임 소개 + 설계 결정 기록 (되도록 함께 갱신)
 - `CREDITS.md` — 방법론 출처
+- `PUBLISHING.md` — 배포 (웹 · itch.io zip `npm run package:web` · Steam 용 Electron `desktop/` · Play). `desktop/` 은 electron 을 루트 CI 에 끌어들이지 않으려고 따로 둔 하위 패키지다
 - 밸런스 기준선: 의도한 밸런스 변경이면 `node scripts/balance-bot.mjs 150 check`로 새 중앙값을 재고
   `scripts/balance-baseline.json`의 medians를 손으로 갱신한다
