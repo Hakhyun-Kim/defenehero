@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build-web.mjs",
+    "package:web": "node scripts/package-web.mjs",
     "watch": "esbuild src/main.js --bundle --outfile=dist/game.js --format=iife --watch",
     "balance": "node scripts/balance-bot.mjs",
     "serve": "node scripts/serve.mjs",
