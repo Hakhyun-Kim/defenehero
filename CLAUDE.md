@@ -89,6 +89,7 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/analytics.js` | **데이터 분석** — GameAnalytics 래퍼 (프로그레션, 수학 결과, 커스텀 이벤트). `src/analytics.config.js`에서 키를 로드 |
 | `src/analytics.config.js` | GameKey/SecretKey (**커밋됨** — 공개 전제 값). 수집 허용 위치는 `analytics.js`의 `COLLECT_HOSTS` |
 | `src/mathgen/geometry.js` · `src/board.js` | **도형 문제** — 생성기(무엇을 묻나 + `boardValue` 채점)와 문제창 안의 SVG 판(끌고 누르기). 판의 값은 반드시 `boardValue`로만 — 화면이 따로 세면 "맞게 했는데 틀렸대요"가 된다 |
+| `src/app/share.js` | **친구에게 알리기** — 카카오톡 공유(웹판·키 있을 때만, 누를 때 SDK 로드) → 기기 공유창 → 링크 복사. 키는 `app/kakao.config.js`(커밋됨). 미리보기 그림 `og-image.png` 는 `scripts/make-og-image.mjs` 로 만든다 — 이미지 파일 없음 원칙의 유일한 예외 (미리보기 봇은 게임을 실행하지 않는다) |
 | `src/app/combat-focus.js` | **길별 압박** — 세 길의 위험도를 HUD용으로 요약하는 순수 함수 (엔진 상태를 읽기만 한다) |
 | `src/app/visual-safety.js` | **화면 안전** — 전체 화면 번쩍임 문 · 차분한 화면 판정 |
 | `src/app/layout.js` | **앱 전용 레이아웃** — 앱에서만 컨트롤을 ⚙️ 설정 모달로 옮기고 벤치를 탭으로 만든다 |
@@ -136,6 +137,7 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
   브라우저에서 이 키로 HMAC 서명을 만들므로 배포본에 노출될 수밖에 없다. 대신 fork·미러·로컬의
   트래픽이 대시보드에 섞이지 않게 `analytics.js`의 `COLLECT_HOSTS` 게이트가 실행 위치를 본다.
   **키를 숨기거나 암호화하는 방식으로 fork를 막으려 하지 말 것** — fork는 복호화 코드까지 가져간다.
+  **카카오 SDK 도 같은 원칙** — 앱·fork·itch 에서는 불러오지 않고(`share.js` 의 `KAKAO_HOSTS`·`isNativeApp()`), 웹에서도 공유를 누를 때만 불러온다.
   **안드로이드 앱(Play)은 수집하지 않는다** — 어린이 앱은 가족 정책상 SDK 수집도 앱의 수집이고, 스토어에
   "수집 없음"으로 신고한다. 네이티브는 `Capacitor.isNativePlatform()`으로 가른다 (웹 빌드에도 `window.Capacitor`
   shim이 있어 존재 여부로 판별하면 모든 브라우저가 걸린다). 키가 없어도 게임이 멈추지 않고 콘솔 로깅으로 대체한다.

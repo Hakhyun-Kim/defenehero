@@ -6,6 +6,7 @@ import * as E from './engine.js';
 import { combatLanePressure } from './app/combat-focus.js';
 import { createFlashGate } from './app/visual-safety.js';
 import { mountBoard } from './board.js';
+import { shareLabel, kakaoAvailable } from './app/share.js';
 import { tr, T as T_label } from './i18n.js';
 
 /* 데모 봇 프로필 이름은 스크립트 인자이기도 해서 한국어 그대로 두고, 보여 줄 때만 바꾼다 */
@@ -128,7 +129,7 @@ export class UI {
       'bookBtn', 'bookDot', 'bookModal', 'bookTabs', 'bookBody', 'bookClose',
       'optBtn', 'optModal', 'optClose',
       'victoryModal', 'victoryTitle', 'victoryStats', 'victoryShards', 'victoryMsg',
-      'victoryTrialBtn', 'victoryContinueBtn', 'victoryShareBtn', 'loopChip',
+      'victoryTrialBtn', 'victoryContinueBtn', 'victoryShareBtn', 'victoryTellBtn', 'tellBtn', 'loopChip',
       'revealCard', 'rarityFlash',
       'tabs', 'heroDot', 'combineDot', 'helpBtn', 'helpBox',
       'champChip', 'champFace', 'champName', 'champLv', 'champKoTag', 'champHpFill', 'champXpFill',
@@ -228,6 +229,13 @@ export class UI {
     el.victoryShareBtn.addEventListener('click', h.onShare);
     el.restartBtn.addEventListener('click', h.onRestart);
     el.shareBtn.addEventListener('click', h.onShare);
+    /* 친구에게 알리기 — 카톡이 되는 곳에서만 카톡이라고 적는다 (app/share.js) */
+    for (const b of [el.tellBtn, el.victoryTellBtn]) {
+      b.textContent = shareLabel();
+      b.classList.toggle('kakao', kakaoAvailable());
+    }
+    el.tellBtn.addEventListener('click', () => h.onTell(false));
+    el.victoryTellBtn.addEventListener('click', () => h.onTell(true));
     for (const b of [el.weeklyBtn, el.overWeeklyBtn, el.startWeeklyBtn]) b.addEventListener('click', h.onWeekly);
     el.overNormalBtn.addEventListener('click', h.onNormalGame);
     el.recallBtn.addEventListener('click', () => h.onRecall());
@@ -1703,6 +1711,17 @@ export class UI {
     this.el.sfxBtn.classList.toggle('off', sfxOff);
     this.el.bgmBtn.textContent = bgmOff ? tr('🔇 배경음', '🔇 Music') : tr('🎵 배경음', '🎵 Music');
     this.el.bgmBtn.classList.toggle('off', bgmOff);
+  }
+
+  /* 친구에게 알리기의 결과 — 토스트는 모달 뒤에 깔려 안 보이므로 누른 버튼 글자로 알린다 */
+  tellResult(how) {
+    const msg = how === 'copied' ? tr('✅ 주소 복사! 카톡에 붙여 넣기', '✅ Link copied! Paste it in a chat')
+      : how === 'fail' ? tr('주소: play.metah.dev', 'Link: play.metah.dev') : null;
+    if (!msg) return;
+    const btns = [this.el.tellBtn, this.el.victoryTellBtn];
+    for (const b of btns) b.textContent = msg;
+    clearTimeout(this._tellT);
+    this._tellT = setTimeout(() => { for (const b of btns) b.textContent = shareLabel(); }, 2600);
   }
 
   /* ---------- 기록 카드 (공유용 PNG) ---------- */

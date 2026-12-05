@@ -103,6 +103,7 @@ export const TEXT_EN = {
   '웨이브가 끝날 때마다 자동 저장돼요 · 💾 버튼으로 파일 저장도 됩니다': 'The game autosaves after every wave · 💾 also saves to a file',
   '💥 성이 함락되었어요…': '💥 The castle has fallen…',
   '📸 기록 카드': '📸 Record card',
+  '🔗 친구에게 알리기': '🔗 Tell a friend',
   '🏰 보통 게임으로': '🏰 Back to a normal game',
   '🔄 처음부터 다시 도전! (Enter)': '🔄 Try again from the start! (Enter)',
   '📖 도감 · 기록': '📖 Codex · Records',

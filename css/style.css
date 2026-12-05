@@ -1155,6 +1155,9 @@ button { font-family: inherit; }
 #sellBtn { background: #ffe9e3; color: #c0392b; }
 #overMetaBtn { background: #efe6ff; color: #5b2fb8; }
 #shareBtn { background: #e3f0ff; color: #1a5cb0; }
+.rowbtns button.tell { background: #e6f7ec; color: #1e7b45; }
+/* 카카오톡 공유는 카카오 노란색 — 부모가 "이게 카톡 버튼"임을 한눈에 알게 (카카오 공유 버튼 디자인 가이드의 색) */
+.rowbtns button.tell.kakao { background: #FEE500; color: #191919; }
 
 /* ===== 모달 ===== */
 .modal {

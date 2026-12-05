@@ -18,6 +18,7 @@ import {
 import { createMathFlow } from './app/mathflow.js';
 import { useAppLayout, applyAppLayout, isNativeApp } from './app/layout.js';
 import { setupPwa, installedToast } from './app/pwa.js';
+import { shareRun } from './app/share.js';
 import { wantsCalm } from './app/visual-safety.js';
 import { SplashScreen } from '@capacitor/splash-screen';
 import Analytics from './analytics.js';
@@ -1078,6 +1079,15 @@ const handlers = {
     if (!(save && loadGame(save))) newGame(store.diff);
   },
   onShare() { ui.makeShareCard(state, store.best(state.difficulty)); },
+  /* 친구에게 알리기 — 카톡 → 기기 공유창 → 링크 복사 (app/share.js). 연타로 공유창이 두 번 뜨지 않게 잠근다 */
+  async onTell(victory) {
+    if (handlers._telling) return;
+    handlers._telling = true;
+    SFX.tap();
+    try {
+      ui.tellResult(await shareRun(state, { victory }));
+    } finally { handlers._telling = false; }
+  },
   onDragStart, onDragMove, onDragEnd,
   onMathSubmit: flow.submitMath,
   onMathNext: flow.advanceMath,

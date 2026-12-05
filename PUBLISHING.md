@@ -24,6 +24,28 @@ manifest · sw.js · icons/ 는 `npm run build` 가 www/ 에도 복사하지만,
 
 ---
 
+## 0. 카카오톡 공유 (웹판)
+
+결과 화면(성 함락 · 30웨이브 완주)의 **💬 카카오톡 공유** 버튼이 "OO웨이브 도달 · 수학 몇 문제 정답" 카드를
+play.metah.dev 링크와 함께 카톡으로 보낸다. 코드는 `src/app/share.js`, 키는 `src/app/kakao.config.js`.
+
+- **키가 비어 있으면** 버튼이 "🔗 친구에게 알리기"가 되어 폰의 공유창(여기서도 카톡을 고를 수 있다)이나 링크 복사로 대신한다.
+- **카카오 SDK 는 공유를 누른 순간에만** 불러온다. 결과 화면만 봐서는 카카오와 아무 통신도 없다.
+- **안드로이드 앱 · itch · 데스크톱에서는 SDK 를 불러오지 않는다** (`KAKAO_HOSTS` 와 `isNativeApp()`). 앱의 "수집 없음" 신고를 지키려는 것.
+- 링크 미리보기 그림은 루트의 `og-image.png`(1200×630) — index.html 의 og 태그와 카톡 카드가 함께 쓴다.
+  게임 모습이 바뀌면 `npm run build && npm run serve` 를 켜 둔 채 `NODE_PATH=$(npm root -g) node scripts/make-og-image.mjs`.
+
+### 키 받기 (사람이 직접, 한 번)
+1. [카카오디벨로퍼스](https://developers.kakao.com) → 내 애플리케이션 → **애플리케이션 추가하기** (앱 이름 "용사 수학 디펜스", 회사명 메타에이치, 카테고리 게임).
+2. **앱 키(플랫폼 키) → JavaScript 키**를 복사해 `src/app/kakao.config.js` 의 `KAKAO_JS_KEY` 에 넣는다 (커밋해도 되는 값).
+3. 같은 JavaScript 키 설정의 **JavaScript SDK 도메인**에 `https://play.metah.dev` 를 등록한다 — 여기 없는 곳에서는 SDK 가 거절된다.
+4. **앱 → 제품 링크 관리 → 웹 도메인**에 `https://play.metah.dev` 를 등록한다 — 여기 없는 주소는 카톡 메시지의 링크·버튼이 열리지 않는다.
+5. `npm run build` 후 main 에 커밋·푸시. 카카오톡 공유는 기본 템플릿이라 따로 "활성화"나 검수가 필요 없다.
+
+미리보기가 옛 그림으로 남으면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 주소의 캐시를 지운다.
+
+---
+
 ## 1. itch.io
 
 1. `npm run package:web` → `release/defenehero-web-<버전>.zip`

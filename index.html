@@ -19,6 +19,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&display=swap">
+<!-- 링크 미리보기 (카카오톡 · 메신저 · SNS) — 카카오 공유 카드도 같은 그림을 쓴다 (src/app/share.js).
+     주소는 절대 경로여야 미리보기 봇이 가져간다. 그림은 scripts/make-og-image.mjs 로 다시 만든다. -->
+<meta name="description" content="수학 문제를 풀어야 용사가 강해지는 초등학생(3~6학년) 수학 디펜스 게임. 설치 없이 브라우저에서 바로, 무료.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="용사 수학 디펜스">
+<meta property="og:title" content="🏰 용사 수학 디펜스">
+<meta property="og:description" content="수학을 풀어 용사를 키우고 성을 지키는 초등 수학 디펜스 게임 · 설치 없이 바로 무료로">
+<meta property="og:url" content="https://play.metah.dev/">
+<meta property="og:image" content="https://play.metah.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -281,6 +294,7 @@
     <p id="overMsg" class="over-msg">별조각으로 <b>별의 축복</b>을 받으면 다음 도전이 쉬워져요!</p>
     <div class="rowbtns">
       <button id="overMetaBtn">🌟 별의 축복</button>
+      <button id="tellBtn" class="tell">🔗 친구에게 알리기</button>
       <button id="shareBtn">📸 기록 카드</button>
       <button id="overWeeklyBtn">📅 주간 도전</button>
       <button id="overNormalBtn" class="hidden">🏰 보통 게임으로</button>
@@ -316,6 +330,7 @@
     <p class="victory-note">별지기의 성장은 그대로, 용사·골드·성은 처음부터 · 몬스터가 훨씬 세져요</p>
     <div class="rowbtns">
       <button id="victoryContinueBtn">▶ 계속 지키기 (Enter)</button>
+      <button id="victoryTellBtn" class="tell">🔗 친구에게 알리기</button>
       <button id="victoryShareBtn">📸 기록 카드</button>
     </div>
   </div>
