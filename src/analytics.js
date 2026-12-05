@@ -20,7 +20,7 @@ export { GA_CONFIG };
  * 통째로 가져가므로 난독화/암호화도 무의미하고, 막히는 건 스크래퍼뿐이다.
  * 반면 "어디서 돌고 있는가"는 fork 가 자기 도메인으로 옮기는 순간 반드시 달라진다.
  * 커스텀 도메인을 붙이면 여기에 추가할 것. */
-const COLLECT_HOSTS = ['hakhyun-kim.github.io'];
+const COLLECT_HOSTS = ['play.metah.dev', 'hakhyun-kim.github.io'];
 
 /* 안드로이드 앱(Play)에서는 수집하지 않는다.
  * 어린이 대상 앱은 Google Play 가족 정책을 따르고, 거기서는 SDK 가 모은 것도 앱의 수집으로 본다.

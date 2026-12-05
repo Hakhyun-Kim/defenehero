@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| 🎮 **직접 플레이** | **https://hakhyun-kim.github.io/defenehero/** |
-| 🎬 **데모 보기 (설치·조작 없이 바로)** | **https://hakhyun-kim.github.io/defenehero/?demo=expert** |
+| 🎮 **직접 플레이** | **https://play.metah.dev/** |
+| 🎬 **데모 보기 (설치·조작 없이 바로)** | **https://play.metah.dev/?demo=expert** |
 | 📦 **배포 (itch.io · Steam · Google Play)** | [PUBLISHING.md](PUBLISHING.md) |
 
 데모 링크를 열면 **AI가 알아서 플레이하는 것을 구경**할 수 있습니다. 게임 안에서는
@@ -415,7 +415,7 @@ URL 옵션: `?gfx=high|lite|min` 그래픽 강제, `?rafshim` 숨김 탭/자동�
    유저 이탈률, 스테이지 진도, 수학 문제 유형별 정답률을 분석하여 게임 밸런스를 개선하기 위해 **GameAnalytics(AnalyticsIQ)**가 연동되어 있습니다.
 
    - **수집 지표**: 게임 시작/실패/승리 (`ProgressionEvent`), 웨이브 클리어 (`Wave_1~30`), 수학 문제 정답/오답 (`Math:Grade_X:유형:결과`)
-   - **수집 위치**: 공식 웹판(`hakhyun-kim.github.io`)에서만 보낸다. fork·미러·로컬 개발은 콘솔 로깅만 한다.
+   - **수집 위치**: 공식 웹판(`play.metah.dev`, 예전 주소 `hakhyun-kim.github.io`)에서만 보낸다. fork·미러·로컬 개발은 콘솔 로깅만 한다.
    - **안드로이드 앱(Play)은 수집하지 않는다** — 어린이 대상 앱이라 가족 정책을 따르고, 스토어에 "수집하는 데이터 없음"으로 신고한다.
    - **키**: [`src/analytics.config.js`](src/analytics.config.js)에 커밋되어 있다. 웹 SDK가 브라우저에서 이 키로 서명하므로 숨길 수 없는 값이고, fork 유입은 키가 아니라 실행 위치 게이트가 막는다.
 

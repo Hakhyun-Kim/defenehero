@@ -10,7 +10,7 @@
 | Steam 등 PC | Electron (`desktop/`) | `cd desktop && npm install && npm run package` | ❌ |
 | Google Play | Capacitor (`android/`) | `PLAY_STORE.md` 참고 | ❌ (가족 정책 — 스토어에 "수집 없음" 신고) |
 
-수집 여부는 `src/analytics.js` 의 실행 위치 게이트가 정한다. 공식 웹 주소(`hakhyun-kim.github.io`)가 아니거나
+수집 여부는 `src/analytics.js` 의 실행 위치 게이트가 정한다. 공식 웹 주소(`play.metah.dev` · `hakhyun-kim.github.io`)가 아니거나
 네이티브 앱이면 아무것도 보내지 않는다. 새 판에서 수집하고 싶으면 그 판의 스토어 신고(어린이 정책)를 먼저 고칠 것.
 
 > **Unity Spark / Google Playground 는 쓸 수 없다** (2026-12 확인). Spark 는 말로 설명해 AI 가 새로 만드는 도구라
