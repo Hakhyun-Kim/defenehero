@@ -41,6 +41,10 @@ export const HTML_EN = {
     'Light the earlier star in a constellation to open the next one!',
   '.closet-note': 'Your name and look are saved on this device.<br>They carry over to your next game!',
   '#overMsg': 'Earn <b>star blessings</b> with star shards to make the next try easier!',
+  '.install-steps':
+    '<li>Tap the <b>Share button</b> <span class="ios-share">⬆</span> at the bottom (or top) of the screen</li>' +
+    '<li>Scroll down and tap <b>Add to Home Screen</b></li>' +
+    '<li>Tap <b>Add</b> in the top right. Done!</li>',
 };
 
 /* 한 조각짜리 글자 — 앞뒤 공백을 떼고 똑같으면 바꾼다. */
@@ -126,12 +130,19 @@ export const TEXT_EN = {
   '🌱 게임 난이도': '🌱 Difficulty',
   '❓ 도움말': '❓ Help',
   '🌐 언어': '🌐 Language',
+  '📲 홈 화면에 추가': '📲 Add to Home Screen',
+  '📲 바로가기': '📲 Shortcut',
+  '📲 홈 화면에 추가하면 앱처럼 바로 켤 수 있어요!': '📲 Add it to your home screen to open it like an app!',
+  '추가하기': 'Add',
+  '앱처럼 아이콘을 눌러 바로 시작할 수 있어요!': 'Tap the icon to start right away, just like an app!',
+  '알겠어요': 'Got it',
 };
 
 export const ATTR_EN = {
   '도감·업적·수학 기록 (B)': 'Codex, achievements, math records (B)',
   '이번 주 모두가 같은 판으로 시작하는 10웨이브 도전': 'A 10-wave challenge where everyone starts from the same board this week',
   '게임 설정': 'Game settings',
+  '닫기': 'Close',
   '옷장 열기 — 이름과 모습을 바꿔요!': 'Open the closet — change your name and look!',
   '경험치': 'Experience',
   '별똥별 — 성문에 가까운 적에게 별이 떨어져요 (A)': 'Shooting Star — a star falls on the enemy nearest the gate (A)',

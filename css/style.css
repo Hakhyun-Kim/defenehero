@@ -2605,3 +2605,119 @@ body.calm #hitFlash.on, body.calm #rarityFlash.on { animation: none; }
 body.calm #lowHpVignette.on { animation: none; opacity: 0.5; }
 body.calm .stage.boss-great #bossVignette,
 body.calm .stage.warning #bossVignette { animation: none; }
+
+/* ===== 홈 화면에 추가 (src/app/pwa.js) ===== */
+#installBtn { margin-left: 6px; }
+.opt-section #installBtn { margin-left: 0; width: 100%; min-height: 40px; font-size: 14px; }
+/* 권유 띠 — 코치 칩 자리(전장 아래 가운데)를 빌린다. 둘은 겹칠 일이 없다:
+ * 코치 칩은 첫 판 시작, 권유는 3웨이브 뒤다. */
+#installChip {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid #9d7bff;
+  border-radius: 12px;
+  padding: 8px 8px 8px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  z-index: 8;
+  width: min(92%, 460px);
+  box-shadow: 0 6px 18px rgba(30, 60, 90, 0.3);
+  animation: coachin 0.5s ease-out;
+}
+#installChip span { flex: 1; }
+#installChip button {
+  /* 손가락 하나로 확실히 눌리게 — 44px 이상 */
+  min-height: 44px;
+  border-radius: 10px;
+  border: none;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+#installChipYes { background: linear-gradient(180deg, #9d7bff, #6d43e8); color: #fff; padding: 0 14px; }
+#installChipNo { background: #eef2f7; color: #475569; min-width: 44px; }
+.stage.placing #installChip { opacity: 0.16; pointer-events: none; }
+body.calm #installChip { animation: none; }
+
+.modal-card.install { width: 400px; max-width: 92vw; }
+.install-lead { margin: 4px 0 12px; color: #475569; }
+.install-steps { text-align: left; margin: 0 0 16px 22px; padding: 0; line-height: 1.9; }
+.ios-share {
+  display: inline-block;
+  min-width: 26px;
+  text-align: center;
+  border: 2px solid #2478e0;
+  border-radius: 6px;
+  color: #2478e0;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.modal-card.install .big { width: 100%; }
+
+/* ===== 폰 세로 (폭 ≤ 560px) — 화면 밖으로 밀려나는 것 막기 =====
+ * 360px 세로에서 제목 줄(기록 2개 + 버튼 3개)이 389px 로 넘쳐서, 폰 브라우저가 페이지 전체를
+ * 463px 로 잡고 축소해 보여 줬다 — 모든 글자와 버튼이 20% 작아지고 옆으로 밀렸다.
+ * 한 요소만 넘쳐도 화면 전체가 줄어든다는 게 핵심이다. 그래서 줄을 접어 폭 안에 넣는다.
+ * 모달 카드도 .modal-card.story 처럼 max-width 를 덮어쓴 것들이 430px 폭으로 넘쳤다 —
+ * 아래 규칙이 파일 끝에 있어야 그것들을 이긴다. */
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; gap: 6px; }
+  .topbar h1 { white-space: nowrap; }
+  .top-right { flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: 1 1 auto; min-width: 0; }
+  .top-right > button { white-space: nowrap; padding: 6px 10px; }
+  .modal > .modal-card { max-width: 100%; }
+}
+
+/* ===== 폰 가로 (전체화면 배치) — 오른쪽 판에 가려지는 HUD 를 빈 곳으로 =====
+ * 가로 배치에서는 오른쪽 280px 판이 전장 위에 뜬다. 그런데 웨이브 시작 버튼·코치 칩·다음 웨이브
+ * 미리보기는 "화면 전체"의 가운데에 잡혀 있어서, 640~915px 폭 어디서나
+ *   · 웨이브 시작 버튼이 늘 떠 있는 배치 안내 바 밑에 깔려 눌리지 않았고 (가운데를 누르면 안내 바가 받았다)
+ *   · 다음 웨이브 미리보기가 위쪽 버튼 줄과 겹쳤다.
+ * 그래서 가운데 기준을 "판을 뺀 왼쪽 빈 곳"의 가운데로 옮기고, 웨이브 버튼은 별지기 칩 위로 올린다.
+ * 배치 안내 바는 배치 중일 때만 띄운다 — 여기서는 바가 떠 있는(absolute) 알약이라 숨겨도
+ * 벤치가 밀리지 않는다 (세로 한 줄 배치에서 바를 늘 두는 이유는 ui.setPlacing 주석). */
+@media (orientation: landscape) {
+  body.app-mobile { --free-mid: calc((100% - 288px) / 2); }
+  body.app-mobile .placebar:not(.on) { display: none; }
+  body.app-mobile .placebar { left: var(--free-mid); max-width: calc(100% - 304px); }
+  body.app-mobile .wave-btn { left: var(--free-mid); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px); }
+  body.app-mobile #coachChip,
+  body.app-mobile #installChip {
+    left: var(--free-mid);
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 122px);
+    width: min(calc(100% - 304px), 520px);
+  }
+  /* 미리보기(준비)와 남은 몬스터(전투)는 동시에 뜨지 않는다 — 같은 자리를 나눠 쓴다 */
+  body.app-mobile #wavePreview { top: 98px; left: 10px; transform: none; }
+}
+
+/* ===== 폰 세로 (손안 배치) — 작은 전장 위 HUD 가 서로 덮지 않게 =====
+ * 360px 세로에서 전장은 215px 남짓이다. 데스크톱 크기 그대로인 웨이브 버튼(20px 글자)이
+ * 두 줄로 접혀 별지기 칩을 덮었고, 다음 웨이브 미리보기도 세 줄로 접혔다.
+ * 전장은 4:3 으로 조금 키운다 — 더 키우면 벤치가 화면 밖으로 밀려
+ * "카드 고르고 → 발판 누르기"가 다시 스크롤 왕복이 된다. */
+@media (orientation: portrait) and (max-width: 560px) {
+  body.app-mobile #scene3d { aspect-ratio: 4 / 3; }
+  body.app-mobile .topbar h1 { font-size: 18px; }
+  body.app-mobile .wave-btn {
+    font-size: 15px;
+    padding: 8px 18px;
+    white-space: nowrap;
+    bottom: 64px;
+  }
+  body.app-mobile #wavePreview { white-space: nowrap; top: 6px; padding: 3px 8px; font-size: 12px; }
+  /* 칩은 위쪽(미리보기 아래)으로 — 아래에 두면 첫 판 내내 웨이브 시작 버튼을 덮는다 */
+  body.app-mobile #coachChip,
+  body.app-mobile #installChip { bottom: auto; top: 44px; font-size: 12px; }
+  body.app-mobile #coachChip { padding: 6px 12px; line-height: 1.5; }
+}
+
+/* 손안 화면 위쪽 버튼 줄 — 29px 은 어린이 손가락에 작다 (mobile:check 의 최소 32px).
+ * 34px 이면 가로 배치에서도 오른쪽 판(top 48px) 위에 들어간다. */
+body.app-mobile .top-right > button { min-height: 34px; }

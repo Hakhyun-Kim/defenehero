@@ -19,6 +19,8 @@ npm run demo:check     #   데모를 Node 에서 끝까지 — api 계약 · 헛
 npm run storage:check  #   기기 저장소 — 깨진 localStorage 값으로도 켜지고, 기록이 왕복한다
 npm run i18n:check     #   영어판 — 영어 화면에 한국어가 새지 않는다 (소스 · index.html · 이야기 · 데이터 · 수학 문제)
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
+npm run mobile:check   # 폰 화면 점검 — UI·게임을 고쳤으면 커밋 전 필수 (아래 "모바일 필수")
+npm run icons          # icons/icon.svg → 홈 화면 아이콘 PNG 들 (아이콘을 고쳤을 때만)
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 정답률만 바꿔 "수학이 성을 지키나"를 잰다
 ```
@@ -31,6 +33,30 @@ npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 �
 URL 플래그: `?mute`(소리 끔) · `?gfx=high|lite|min` · `?decor=on|off`(배경 장식) ·
 `?weekly`·`?weekly=2026-W49`(주간 도전으로 바로) · `?lang=en|ko`(언어 — 🌐 버튼이 기기에 저장) · `?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
 
+## 모바일 필수 — 작은 폰 화면에서 늘 테스트한다
+
+아이들은 대부분 **폰**으로 한다. 세로 **360x640** 이 최소 화면이고, 가로도 똑같이 돼야 한다.
+UI·게임(HTML·CSS·ui.js·layout·연출)을 고쳤으면 커밋 전에 **반드시** `npm run mobile:check` 를 돌리고,
+`mobile-shots/` 스크린샷을 눈으로 본 뒤 결과(통과 여부·고친 것)를 보고에 적는다.
+
+- 점검 크기: 360x640 · 640x360 · 390x844 · 844x390 × 한국어/영어 + 아이폰 SE(설치 안내). 터치(tap)로 누른다.
+- **가로 넘침 0** — 요소 하나라도 화면 밖으로 나가면 폰 브라우저가 페이지 전체를 축소해 모든 글자·버튼이 작아진다.
+- **보이는 버튼은 눌려야 한다** — 크기만 보지 말고 한가운데를 실제로 누른다(다른 요소가 덮고 있으면 실패).
+  가로 배치에서 웨이브 시작 버튼이 배치 안내 바 밑에 깔려 안 눌린 적이 있다.
+- 주요 버튼은 32px 이상(권장 44px). 키보드 안내(`(Space)` 등)는 손가락 화면에서 뺀다(`ui.touch`).
+- Playwright 는 개발 도구라 의존성에 없다 — 없으면 `npm i -D playwright && npx playwright install chromium`.
+  (클라우드 세션에는 전역 설치돼 있다: `NODE_PATH=$(npm root -g) npm run mobile:check`)
+- 새 HUD 요소를 전장 위에 띄우면: 가로 배치는 오른쪽 280px 판을 뺀 빈 곳 가운데(`--free-mid`)에,
+  세로 배치는 별지기 칩·웨이브 버튼과 겹치지 않게 둔다.
+
+## 홈 화면에 추가 (PWA)
+
+`manifest.webmanifest` · `sw.js` · `icons/` 가 저장소 루트에 있다 (GitHub Pages 가 그대로 서빙). 등록·설치 버튼은 `src/app/pwa.js`.
+- 서비스 워커는 **웹(https·localhost)에서만** — 안드로이드 앱(Capacitor)·데스크톱(Electron)·itch.io(iframe)·`?nosw` 에서는 등록하지 않는다.
+- 우리 파일은 **네트워크 먼저**(배포가 바로 보이게), 글꼴만 저장본 먼저. 저장 구조를 바꿀 때만 `CACHE` 이름을 올린다.
+- 아이콘 원본은 `icons/icon.svg` 하나 — 고치면 `npm run icons` 로 PNG 를 다시 찍어 함께 커밋한다.
+- 설치 권유는 폰 브라우저에서 3웨이브 뒤 **딱 한 번**(`mathdef_install_nudge`). 데모 중·이미 설치·앱 안 브라우저(카톡 등)에서는 안 띄운다. 아무것도 수집하지 않는다.
+
 ## 아키텍처 — 계층은 아래로만 의존한다
 
 ```
@@ -41,7 +67,7 @@ main.js ─┬─ app/      오케스트레이션 (store · mathflow)
          ├─ demo.js → bot.js    자동 플레이 (사람과 같은 경로만 사용)
          └─ engine.js → engine/  순수 게임 로직 (DOM/THREE 금지)
                           └─ data.js → balance/  튜닝 상수
-math.js → mathgen/    문제 생성기 (arithmetic=교과서 산술, tactical=판을 읽는 문제)
+math.js → mathgen/    문제 생성기 (arithmetic=교과서 산술, tactical=판을 읽는 문제, geometry=손으로 만지는 도형)
 story.js              내러티브 텍스트 (이야기 비트 · 별지기 수다)
 ```
 
@@ -60,8 +86,12 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 | `src/app/i18n-dom.js` | index.html 고정 글자의 영어 표 — 부팅 때 `new UI()` 보다 먼저 한 번 바꾼다 |
 | `src/app/store.js` | localStorage (별조각·축복·자동저장·꾸미기) + 누적 기록(도감 `codex`·수학 `mathLog`·업적 `earned` — 메모리 캐시, `flushRecords()`로 지연 저장) |
 | `src/app/mathflow.js` | **수학 관문 흐름** — 난이도 뽑기·제한 시간·재도전·힌트·환급. `createMathFlow(ctx)` 팩토리로 main이 조립 |
+| `src/analytics.js` | **데이터 분석** — GameAnalytics 래퍼 (프로그레션, 수학 결과, 커스텀 이벤트). `src/analytics.config.js`에서 키를 로드 |
+| `src/analytics.config.js` | GameKey/SecretKey (**커밋됨** — 공개 전제 값). 수집 허용 위치는 `analytics.js`의 `COLLECT_HOSTS` |
+| `src/mathgen/geometry.js` · `src/board.js` | **도형 문제** — 생성기(무엇을 묻나 + `boardValue` 채점)와 문제창 안의 SVG 판(끌고 누르기). 판의 값은 반드시 `boardValue`로만 — 화면이 따로 세면 "맞게 했는데 틀렸대요"가 된다 |
 | `src/app/combat-focus.js` | **길별 압박** — 세 길의 위험도를 HUD용으로 요약하는 순수 함수 (엔진 상태를 읽기만 한다) |
 | `src/app/visual-safety.js` | **화면 안전** — 전체 화면 번쩍임 문 · 차분한 화면 판정 |
+| `src/app/layout.js` | **앱 전용 레이아웃** — 앱에서만 컨트롤을 ⚙️ 설정 모달로 옮기고 벤치를 탭으로 만든다 |
 | `src/gfx/renderer.js` | Renderer3D 본체 (씬·뷰 동기화·이벤트→연출·프레임) |
 | `src/gfx/world.js` `fx.js` | Renderer3D에 **프로토타입 믹스인**으로 붙는 지형/성 · 이펙트 |
 | `src/gfx/units3d.js` | 용사 13종+별지기 3D 모델 · 오프스크린 초상 렌더 |
@@ -102,6 +132,25 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 - **교환·이동은 공격 쿨다운을 유지한다** — 자리를 바꿔 쿨다운을 초기화하는 꼼수 방지.
 - **수학 관문의 골드 원칙**: 재도전·힌트를 사서 조합 골드가 모자라지는 일이 없어야 한다
   (사기 전에 조합 비용을 떼어 놓고 판단). "정답인데 골드 부족"이 최악의 결말.
+- **애널리틱스 수집 범위**: GameAnalytics 키(`src/analytics.config.js`)는 **커밋한다** — 웹 SDK가
+  브라우저에서 이 키로 HMAC 서명을 만들므로 배포본에 노출될 수밖에 없다. 대신 fork·미러·로컬의
+  트래픽이 대시보드에 섞이지 않게 `analytics.js`의 `COLLECT_HOSTS` 게이트가 실행 위치를 본다.
+  **키를 숨기거나 암호화하는 방식으로 fork를 막으려 하지 말 것** — fork는 복호화 코드까지 가져간다.
+  **안드로이드 앱(Play)은 수집하지 않는다** — 어린이 앱은 가족 정책상 SDK 수집도 앱의 수집이고, 스토어에
+  "수집 없음"으로 신고한다. 네이티브는 `Capacitor.isNativePlatform()`으로 가른다 (웹 빌드에도 `window.Capacitor`
+  shim이 있어 존재 여부로 판별하면 모든 브라우저가 걸린다). 키가 없어도 게임이 멈추지 않고 콘솔 로깅으로 대체한다.
+- **손안 화면 배치는 손안 화면에만** — 전체화면 3D + 떠 있는 HUD + ⚙️ 설정 모달은
+  `Capacitor.isNativePlatform()` **또는** 손가락 화면 + 짧은 변 ≤820px 일 때만 켠다
+  (`app/layout.js`의 `useAppLayout`). 터치 노트북·터치 모니터까지 접히면 안 되므로 크기로 거른다.
+  CSS는 예외 없이 `body.app-mobile` 스코프 안에, DOM 재배치는 `app/layout.js` 한 곳에.
+  스코프 없이 넣었다가 데스크톱 웹까지 같이 접힌 적이 있다.
+  **컨트롤을 복제하지 말 것** — 같은 id 가 둘이면 UI 가 잡은 쪽과 사용자가 누르는 쪽이 갈려서
+  눌러도 아무 일 없는 버튼이 생긴다. 복제 대신 원본 노드를 옮긴다. 검증: `?applayout=1`
+- **전체화면 배치는 가로 화면 설계다** — 앱은 `sensorLandscape` 로 잠겨 늘 가로지만 폰
+  브라우저는 세로로도 열린다. 폭 375px 에 280px 패널을 띄우면 전장에 95px 만 남는다.
+  세로는 `@media (orientation: portrait)` 로 예전처럼 한 줄로 쌓는다 — **회전할 때 DOM 을
+  도로 옮기지 말 것.** 옮긴 채로 두고 화면만 미디어 쿼리로 가르면 되돌릴 것이 없다.
+- **폰용 편의는 폰에서만** — 5초 자동 선택 해제 같은 것. 마우스에서는 고르고 고민하는 사이에 풀린다.
 - **화면 글자는 `tr('한국어', 'English')` 안에만** — 한글 문자열 리터럴이 tr 첫 인자 밖에 있으면
   `i18n:check` 가 실패한다. 화면에 안 나가는 한글(봇 프로필 열쇠 '고수', 키 자모 표)은 그 줄에 `i18n-ok`.
   기록 열쇠(수학 유형 이름 · 도감)는 한국어로 저장하고 보여 줄 때 사전(`T()`)으로 바꾼다 — 언어를
@@ -125,12 +174,13 @@ story.js              내러티브 텍스트 (이야기 비트 · 별지기 수�
 
 ## 커밋 메시지
 
-한국어 서술형 한 줄 — "무엇이 어떻게 되는가"를 문장으로.
-예: `폰에서 용사 배치를 손에 맞춘다`, `비례배분의 답이 질문을 따라간다`.
+영어로 작성한다. (Commit messages must be written in English.)
+예: `Fix champion placement on mobile touch`, `Match ratio answer options with question format`.
 
 ## 문서
 
 - `README.md` — 플레이어/방문자용 게임 소개 + 설계 결정 기록 (되도록 함께 갱신)
 - `CREDITS.md` — 방법론 출처
+- `PUBLISHING.md` — 배포 (웹 · itch.io zip `npm run package:web` · Steam 용 Electron `desktop/` · Play). `desktop/` 은 electron 을 루트 CI 에 끌어들이지 않으려고 따로 둔 하위 패키지다
 - 밸런스 기준선: 의도한 밸런스 변경이면 `node scripts/balance-bot.mjs 150 check`로 새 중앙값을 재고
   `scripts/balance-baseline.json`의 medians를 손으로 갱신한다

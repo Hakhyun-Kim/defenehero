@@ -399,7 +399,7 @@ export class UI {
       /* 주간 도전은 끝이 정해져 있다 — 몇 웨이브 남았는지 늘 보이게 */
       const of = state.challenge ? `/${state.challenge.endWave}` : '';
       el.waveBtn.textContent = tr(`▶ ${state.challenge ? '📅 ' : ''}${state.wave}${of}웨이브 시작!`,
-        `▶ ${state.challenge ? '📅 ' : ''}Start wave ${state.wave}${of}!`) + `${D.isBossWave(state.wave) ? ' 🐉' : ''} (Space)`;
+        `▶ ${state.challenge ? '📅 ' : ''}Start wave ${state.wave}${of}!`) + `${D.isBossWave(state.wave) ? ' 🐉' : ''}${this.touch ? '' : ' (Space)'}`;   // 폰에는 스페이스 키가 없다 — 글자만 길어져 두 줄로 접혔다
       el.waveBtn.classList.remove('hidden');
       el.waveInfo.classList.add('hidden');
     } else if (state.phase === 'wave') {

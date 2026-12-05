@@ -25,6 +25,15 @@ if (fs.existsSync('css')) {
   fs.cpSync('css', path.join(wwwDir, 'css'), { recursive: true });
 }
 
+// 홈 화면에 추가(PWA) 파일 — index.html 이 가리키므로 빠지면 404 가 난다.
+// 앱·itch.io·데스크톱에서는 서비스 워커를 등록하지 않지만(src/app/pwa.js) 아이콘은 그대로 쓰인다.
+for (const f of ['manifest.webmanifest', 'sw.js']) {
+  if (fs.existsSync(f)) fs.copyFileSync(f, path.join(wwwDir, f));
+}
+if (fs.existsSync('icons')) {
+  fs.cpSync('icons', path.join(wwwDir, 'icons'), { recursive: true });
+}
+
 // Copy dist folder
 if (fs.existsSync('dist')) {
   fs.cpSync('dist', path.join(wwwDir, 'dist'), { recursive: true });

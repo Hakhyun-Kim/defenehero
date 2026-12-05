@@ -22,3 +22,6 @@ www/
 
 # 배포용 묶음 (npm run package:web · desktop 빌드) — 매번 새로 만든다
 release/
+
+# 폰 화면 점검 스크린샷 (npm run mobile:check) — 매번 새로 찍는다
+mobile-shots/

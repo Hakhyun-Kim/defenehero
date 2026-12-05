@@ -19,6 +19,8 @@ npm run demo:check     #   데모를 Node 에서 끝까지 — api 계약 · 헛
 npm run storage:check  #   기기 저장소 — 깨진 localStorage 값으로도 켜지고, 기록이 왕복한다
 npm run i18n:check     #   영어판 — 영어 화면에 한국어가 새지 않는다 (소스 · index.html · 이야기 · 데이터 · 수학 문제)
 npm run balance:check  #   봇 시뮬레이션 60판 — 기준선(balance-baseline.json) ±5웨이브
+npm run mobile:check   # 폰 화면 점검 — UI·게임을 고쳤으면 커밋 전 필수 (아래 "모바일 필수")
+npm run icons          # icons/icon.svg → 홈 화면 아이콘 PNG 들 (아이콘을 고쳤을 때만)
 npm run balance        # 밸런스 리포트 (150판 × 3난이도 × 3실력)
 npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 정답률만 바꿔 "수학이 성을 지키나"를 잰다
 ```
@@ -30,6 +32,30 @@ npm run balance:report # 정책 비교 — 같은 시드·같은 플레이로 �
 
 URL 플래그: `?mute`(소리 끔) · `?gfx=high|lite|min` · `?decor=on|off`(배경 장식) ·
 `?weekly`·`?weekly=2026-W49`(주간 도전으로 바로) · `?lang=en|ko`(언어 — 🌐 버튼이 기기에 저장) · `?calm=1|0`(차분한 화면 강제) · `?mobile=1`(모바일 판정 강제) · `?hour=18.5`(시간대 강제) · `?rafshim`(숨김 탭 타이머).
+
+## 모바일 필수 — 작은 폰 화면에서 늘 테스트한다
+
+아이들은 대부분 **폰**으로 한다. 세로 **360x640** 이 최소 화면이고, 가로도 똑같이 돼야 한다.
+UI·게임(HTML·CSS·ui.js·layout·연출)을 고쳤으면 커밋 전에 **반드시** `npm run mobile:check` 를 돌리고,
+`mobile-shots/` 스크린샷을 눈으로 본 뒤 결과(통과 여부·고친 것)를 보고에 적는다.
+
+- 점검 크기: 360x640 · 640x360 · 390x844 · 844x390 × 한국어/영어 + 아이폰 SE(설치 안내). 터치(tap)로 누른다.
+- **가로 넘침 0** — 요소 하나라도 화면 밖으로 나가면 폰 브라우저가 페이지 전체를 축소해 모든 글자·버튼이 작아진다.
+- **보이는 버튼은 눌려야 한다** — 크기만 보지 말고 한가운데를 실제로 누른다(다른 요소가 덮고 있으면 실패).
+  가로 배치에서 웨이브 시작 버튼이 배치 안내 바 밑에 깔려 안 눌린 적이 있다.
+- 주요 버튼은 32px 이상(권장 44px). 키보드 안내(`(Space)` 등)는 손가락 화면에서 뺀다(`ui.touch`).
+- Playwright 는 개발 도구라 의존성에 없다 — 없으면 `npm i -D playwright && npx playwright install chromium`.
+  (클라우드 세션에는 전역 설치돼 있다: `NODE_PATH=$(npm root -g) npm run mobile:check`)
+- 새 HUD 요소를 전장 위에 띄우면: 가로 배치는 오른쪽 280px 판을 뺀 빈 곳 가운데(`--free-mid`)에,
+  세로 배치는 별지기 칩·웨이브 버튼과 겹치지 않게 둔다.
+
+## 홈 화면에 추가 (PWA)
+
+`manifest.webmanifest` · `sw.js` · `icons/` 가 저장소 루트에 있다 (GitHub Pages 가 그대로 서빙). 등록·설치 버튼은 `src/app/pwa.js`.
+- 서비스 워커는 **웹(https·localhost)에서만** — 안드로이드 앱(Capacitor)·데스크톱(Electron)·itch.io(iframe)·`?nosw` 에서는 등록하지 않는다.
+- 우리 파일은 **네트워크 먼저**(배포가 바로 보이게), 글꼴만 저장본 먼저. 저장 구조를 바꿀 때만 `CACHE` 이름을 올린다.
+- 아이콘 원본은 `icons/icon.svg` 하나 — 고치면 `npm run icons` 로 PNG 를 다시 찍어 함께 커밋한다.
+- 설치 권유는 폰 브라우저에서 3웨이브 뒤 **딱 한 번**(`mathdef_install_nudge`). 데모 중·이미 설치·앱 안 브라우저(카톡 등)에서는 안 띄운다. 아무것도 수집하지 않는다.
 
 ## 아키텍처 — 계층은 아래로만 의존한다
 

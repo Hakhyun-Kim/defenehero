@@ -19,7 +19,9 @@
     "demo:check": "node scripts/demo-check.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
     "storage:check": "node scripts/storage-check.mjs",
-    "balance:report": "node scripts/balance-report.mjs"
+    "balance:report": "node scripts/balance-report.mjs",
+    "mobile:check": "node scripts/mobile-check.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

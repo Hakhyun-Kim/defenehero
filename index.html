@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🏰 용사 수학 디펜스</title>
+<!-- 홈 화면에 추가(PWA) — 안드로이드 크롬은 manifest + 서비스 워커(sw.js)가 있어야 설치를 띄우고,
+     iOS 사파리는 manifest 아이콘 대신 apple-touch-icon 과 apple-* 메타를 본다. 등록은 src/app/pwa.js -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#bfe3ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="용사수학">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 폰트: Jua(제목) + Gaegu(숫자·문제) — 둘 다 SIL Open Font License 1.1 (CREDITS.md 참조) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,6 +98,12 @@
       </div>
       <div id="wavePreview" class="hidden"></div>
       <button id="waveBtn" class="wave-btn">▶ 1웨이브 시작!</button>
+      <!-- 홈 화면에 추가 권유 — 폰 브라우저에서 딱 한 번, 3웨이브를 넘긴 뒤 (src/app/pwa.js) -->
+      <div id="installChip" class="hidden">
+        <span>📲 홈 화면에 추가하면 앱처럼 바로 켤 수 있어요!</span>
+        <button id="installChipYes">추가하기</button>
+        <button id="installChipNo" aria-label="닫기">✕</button>
+      </div>
       <div id="coachChip" class="hidden">
         👋 <b>처음이시죠?</b> ① 오른쪽에서 용사 소환 → ② 용사 카드 클릭 → ③ 길 옆 <b>돌 발판</b>을 눌러 배치!<br>
         🧮 수학 문제를 풀면 골드와 좋은 용사가 나올 확률이 올라가요!
@@ -108,6 +125,8 @@
         <button data-d="hard">🔥 어려움</button>
       </div>
       <button id="helpBtn" class="helpbtn">❓ 조작법</button>
+      <!-- 설치할 수 있을 때만 보인다 (src/app/pwa.js). 손안 화면에서는 ⚙️ 설정 모달로 옮겨진다 -->
+      <button id="installBtn" class="helpbtn hidden">📲 홈 화면에 추가</button>
     </div>
     <div id="helpBox" class="helpbox hidden">
       <p>🖱 <b>배치</b> 벤치 카드 클릭 → 길 옆 <b>돌 발판</b> 클릭(🟦 찬 자리를 누르면 그 용사와 <b>교환</b>) ·
@@ -379,7 +398,23 @@
     <div class="opt-section"><h3>🌱 게임 난이도</h3><div data-mount="diff"></div></div>
     <div class="opt-section"><h3>📅 주간 도전</h3><div data-mount="weekly"></div></div>
     <div class="opt-section"><h3>❓ 도움말</h3><div data-mount="help"></div></div>
+    <div id="optInstall" class="opt-section hidden"><h3>📲 바로가기</h3><div data-mount="install"></div></div>
     <button id="optClose" class="big blue optclose">닫기 (Esc)</button>
+  </div>
+</div>
+
+<!-- 홈 화면에 추가 — 아이폰·아이패드 사파리용 안내.
+     사파리는 설치 창을 코드로 띄울 수 없어서(beforeinstallprompt 가 없다) 순서만 알려 준다. -->
+<div id="installModal" class="modal hidden">
+  <div class="modal-card install">
+    <h2>📲 홈 화면에 추가</h2>
+    <p class="install-lead">앱처럼 아이콘을 눌러 바로 시작할 수 있어요!</p>
+    <ol class="install-steps">
+      <li>화면 아래(또는 위)의 <b>공유 버튼</b> <span class="ios-share">⬆</span> 을 눌러요</li>
+      <li>목록을 내려 <b>홈 화면에 추가</b> 를 눌러요</li>
+      <li>오른쪽 위 <b>추가</b> 를 누르면 끝!</li>
+    </ol>
+    <button id="installClose" class="big blue">알겠어요</button>
   </div>
 </div>
 

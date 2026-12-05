@@ -16,7 +16,8 @@ import {
   codex, mathLog, earned, codexAddHero, codexAddKill, mathAdd, flushRecords, markDirty,
 } from './app/store.js';
 import { createMathFlow } from './app/mathflow.js';
-import { useAppLayout, applyAppLayout } from './app/layout.js';
+import { useAppLayout, applyAppLayout, isNativeApp } from './app/layout.js';
+import { setupPwa, installedToast } from './app/pwa.js';
 import { wantsCalm } from './app/visual-safety.js';
 import { SplashScreen } from '@capacitor/splash-screen';
 import Analytics from './analytics.js';
@@ -61,6 +62,16 @@ if (appLayout) {
  * (설정을 저장하지 않으므로 사용자가 평소 쓰던 소리 설정은 그대로 남는다) */
 if (urlParams.has('mute') || urlParams.has('rafshim')) forceMute();
 
+/* 홈 화면에 추가 — 폰 브라우저에서 아이가 다음부터 아이콘으로 바로 켜게 (app/pwa.js).
+ * 권유는 손안 배치일 때만: 넓은 화면에서 띠가 뜨면 그냥 방해다. */
+const pwa = setupPwa({
+  params: urlParams,
+  nativeApp: isNativeApp(),
+  handheld: appLayout,
+  isDemo: () => demo.active,
+  onInstalled: () => ui.toast(installedToast(), 'good'),
+});
+
 /* ---------- 모바일이면 배경 장식을 끈다 ----------
  * 잔디 14,000장 · 픽셀마다 도는 파도 셰이더 · 하늘 밴드는 데스크톱 GPU 기준으로
  * 만든 것들이라 폰에서는 프레임을 그대로 먹는다. 게다가 작은 화면에서는
@@ -78,6 +89,7 @@ function detectMobile() {
 }
 const urlDecor = urlParams.get('decor');
 const isMobile = detectMobile();
+ui.touch = isMobile;              // 키보드 단축키 안내(Space 등)를 손가락 화면에서는 뺀다
 const useDecor = urlDecor != null ? !/^(0|off|no|false)$/i.test(urlDecor)
                                   : (!isMobile && !store.decorOff);
 
@@ -709,6 +721,8 @@ function handleEvents(events) {
         if (!hasVictory && !state.challenge) {
           const key = Story.beatForWave(ev.wave);
           if (key) setTimeout(() => playStory(key), 700);
+          /* 이야기 창과 겹치지 않는 웨이브에서만 — 둘이 한꺼번에 뜨면 아이는 둘 다 안 읽는다 */
+          else setTimeout(() => pwa.maybeNudge(ev.wave), 1500);
         }
         break;
       case 'gameOver': onGameOver(); break;
@@ -1623,7 +1637,7 @@ if (urlParams.has('demo')) {
 window.__game = {
   get state() { return state; },
   get modal() { return flow.modal; },
-  E, D, renderer, ui, MathGen, SFX, demo,
+  E, D, renderer, ui, MathGen, SFX, demo, pwa,
   env: { isMobile, decor: useDecor, quality: renderer.quality },
   sfxCore: { getAc, getMaster, isSfxMuted, isMusicMuted },
   records: { codex, mathLog, earned },
