@@ -70,8 +70,19 @@ export function shareLabel() {
   return kakaoAvailable() ? tr('💬 카카오톡 공유', '💬 Share on KakaoTalk') : tr('🔗 친구에게 알리기', '🔗 Tell a friend');
 }
 
-/* 판 기록 → 메시지 글자. victory 면 30웨이브 완주. */
-export function shareText(state, { victory = false } = {}) {
+/* 위쪽 줄 버튼 — 판 기록 없이 게임만 소개한다 (결과 화면 버튼이 기록을 보낸다).
+ * 손안 화면 가로 배치에서는 줄에 자리가 없어 CSS 가 글자를 숨기고 💬 만 남긴다 — 그래서 두 조각으로 나눈다. */
+export function inviteLabelParts() {
+  return { icon: kakaoAvailable() ? '💬' : '🔗', text: tr('게임 공유', 'Share game') };
+}
+
+/* 판 기록 → 메시지 글자. victory 면 30웨이브 완주. invite 면 기록 없이 게임 소개. */
+export function shareText(state, { victory = false, invite = false } = {}) {
+  if (invite) return {
+    title: tr('🏰 용사 수학 디펜스 — 같이 해요!', '🏰 Hero Math Defense — play with me!'),
+    desc: tr('수학을 풀어 용사를 키우고 성을 지키는 초등 수학 디펜스 게임 · 설치 없이 무료',
+      'Solve math to power up heroes and defend the castle · free, no install'),
+  };
   const rate = state.solved ? Math.round((state.correct / state.solved) * 100) : 0;
   const title = victory
     ? tr('🌅 용사 수학 디펜스 30웨이브 완주!', '🌅 Cleared all 30 waves in Hero Math Defense!')

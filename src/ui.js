@@ -6,7 +6,7 @@ import * as E from './engine.js';
 import { combatLanePressure } from './app/combat-focus.js';
 import { createFlashGate } from './app/visual-safety.js';
 import { mountBoard } from './board.js';
-import { shareLabel, kakaoAvailable } from './app/share.js';
+import { shareLabel, kakaoAvailable, inviteLabelParts } from './app/share.js';
 import { tr, T as T_label } from './i18n.js';
 
 /* 데모 봇 프로필 이름은 스크립트 인자이기도 해서 한국어 그대로 두고, 보여 줄 때만 바꾼다 */
@@ -129,7 +129,7 @@ export class UI {
       'bookBtn', 'bookDot', 'bookModal', 'bookTabs', 'bookBody', 'bookClose',
       'optBtn', 'optModal', 'optClose',
       'victoryModal', 'victoryTitle', 'victoryStats', 'victoryShards', 'victoryMsg',
-      'victoryTrialBtn', 'victoryContinueBtn', 'victoryShareBtn', 'victoryTellBtn', 'tellBtn', 'loopChip',
+      'victoryTrialBtn', 'victoryContinueBtn', 'victoryShareBtn', 'victoryTellBtn', 'tellBtn', 'topTellBtn', 'loopChip',
       'revealCard', 'rarityFlash',
       'tabs', 'heroDot', 'combineDot', 'helpBtn', 'helpBox',
       'champChip', 'champFace', 'champName', 'champLv', 'champKoTag', 'champHpFill', 'champXpFill',
@@ -235,6 +235,14 @@ export class UI {
       b.classList.toggle('kakao', kakaoAvailable());
     }
     el.tellBtn.addEventListener('click', () => h.onTell(false));
+    {
+      const { icon, text } = inviteLabelParts();
+      el.topTellBtn.querySelector('.tell-ico').textContent = icon;
+      el.topTellBtn.querySelector('.tell-txt').textContent = text;
+      el.topTellBtn.title = text;
+      el.topTellBtn.classList.toggle('kakao', kakaoAvailable());
+      el.topTellBtn.addEventListener('click', () => h.onTell('invite'));
+    }
     el.victoryTellBtn.addEventListener('click', () => h.onTell(true));
     for (const b of [el.weeklyBtn, el.overWeeklyBtn, el.startWeeklyBtn]) b.addEventListener('click', h.onWeekly);
     el.overNormalBtn.addEventListener('click', h.onNormalGame);
@@ -1715,6 +1723,12 @@ export class UI {
 
   /* 친구에게 알리기의 결과 — 토스트는 모달 뒤에 깔려 안 보이므로 누른 버튼 글자로 알린다 */
   tellResult(how) {
+    if (how && how.invite) {
+      /* 위쪽 버튼 — 모달이 없으니 토스트가 보인다 */
+      if (how.result === 'copied') this.toast(tr('🔗 게임 주소를 복사했어요! 카톡에 붙여 넣어 보내 주세요', '🔗 Link copied! Paste it into a chat'), 'good');
+      else if (how.result === 'fail') this.toast(tr('게임 주소: play.metah.dev', 'Game link: play.metah.dev'), 'good');
+      return;
+    }
     const msg = how === 'copied' ? tr('✅ 주소 복사! 카톡에 붙여 넣기', '✅ Link copied! Paste it in a chat')
       : how === 'fail' ? tr('주소: play.metah.dev', 'Link: play.metah.dev') : null;
     if (!msg) return;

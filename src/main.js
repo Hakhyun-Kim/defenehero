@@ -1080,12 +1080,13 @@ const handlers = {
   },
   onShare() { ui.makeShareCard(state, store.best(state.difficulty)); },
   /* 친구에게 알리기 — 카톡 → 기기 공유창 → 링크 복사 (app/share.js). 연타로 공유창이 두 번 뜨지 않게 잠근다 */
-  async onTell(victory) {
+  async onTell(victory) {   // victory: true(완주) · false(함락) · 'invite'(위쪽 줄 — 기록 없이 게임 소개)
     if (handlers._telling) return;
     handlers._telling = true;
     SFX.tap();
     try {
-      ui.tellResult(await shareRun(state, { victory }));
+      if (victory === 'invite') ui.tellResult({ invite: true, result: await shareRun(state, { invite: true }) });
+      else ui.tellResult(await shareRun(state, { victory }));
     } finally { handlers._telling = false; }
   },
   onDragStart, onDragMove, onDragEnd,

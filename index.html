@@ -51,6 +51,8 @@
         <!-- 설정 버튼·모달은 손안 화면(앱 · 폰/태블릿 브라우저) 전용이다.
              넓은 화면에는 학년·소리·난이도가 그대로 놓여 있어서 모달로 감출 이유가 없다.
              app/layout.js 가 손안 화면에서만 이 버튼을 켜고 아래 mount 들을 채운다. -->
+        <!-- 게임 공유 — 처음부터 보이는 초대 버튼 (결과 화면의 버튼은 판 기록을 보낸다). 글자는 ui.js 가 채운다 -->
+        <button id="topTellBtn" class="tell" title="친구에게 게임 알리기"><span class="tell-ico">🔗</span><span class="tell-txt">게임 공유</span></button>
         <button id="optBtn" class="app-only" title="게임 설정">⚙️ 설정</button>
       </div>
     </header>

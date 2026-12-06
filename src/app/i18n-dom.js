@@ -104,6 +104,7 @@ export const TEXT_EN = {
   '💥 성이 함락되었어요…': '💥 The castle has fallen…',
   '📸 기록 카드': '📸 Record card',
   '🔗 친구에게 알리기': '🔗 Tell a friend',
+  '게임 공유': 'Share game',
   '🏰 보통 게임으로': '🏰 Back to a normal game',
   '🔄 처음부터 다시 도전! (Enter)': '🔄 Try again from the start! (Enter)',
   '📖 도감 · 기록': '📖 Codex · Records',
@@ -140,6 +141,7 @@ export const TEXT_EN = {
 };
 
 export const ATTR_EN = {
+  '친구에게 게임 알리기': 'Tell a friend about the game',
   '도감·업적·수학 기록 (B)': 'Codex, achievements, math records (B)',
   '이번 주 모두가 같은 판으로 시작하는 10웨이브 도전': 'A 10-wave challenge where everyone starts from the same board this week',
   '게임 설정': 'Game settings',
