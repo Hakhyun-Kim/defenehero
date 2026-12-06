@@ -6,4 +6,4 @@
  *
  * 비워 두면 카카오톡 버튼 대신 기기 공유창(Web Share)이나 링크 복사로 대신한다.
  * 키를 넣을 때 등록할 것: PUBLISHING.md 의 "카카오톡 공유" 절. */
-export const KAKAO_JS_KEY = '';
+export const KAKAO_JS_KEY = '3b1cdca45d94c69787ef6a4c7e73a8f4';
