@@ -25,3 +25,6 @@ release/
 
 # 폰 화면 점검 스크린샷 (npm run mobile:check) — 매번 새로 찍는다
 mobile-shots/
+
+# Xsolla sandbox service local data
+server/xsolla/.data/

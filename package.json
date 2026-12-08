@@ -21,7 +21,9 @@
     "storage:check": "node scripts/storage-check.mjs",
     "balance:report": "node scripts/balance-report.mjs",
     "mobile:check": "node scripts/mobile-check.mjs",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "xsolla:check": "node scripts/xsolla-check.mjs",
+    "xsolla:serve": "node --env-file-if-exists=.env server/xsolla/server.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
